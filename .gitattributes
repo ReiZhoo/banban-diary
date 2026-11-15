@@ -1,0 +1,24 @@
+# 统一换行符处理，避免 Windows/macOS 来回切换时整文件 diff
+* text=auto
+
+# 明确声明二进制，防止 Git 尝试做文本转换或生成文本 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.apk binary
+*.aab binary
+*.ico binary
+
+# 文档和代码统一 LF（Windows 上签出时会按 text=auto 处理）
+*.js   text eol=lf
+*.json text eol=lf
+*.vue  text eol=lf
+*.md   text eol=lf
+*.html text eol=lf
+*.css  text eol=lf

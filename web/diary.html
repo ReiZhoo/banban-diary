@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日记本</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zcool-kuaile@5/index.css">
+<style>
+:root{
+  --bg:#FDF9F0; --paper:#FFF7DE; --primary:#9A6B45; --text:#6B4F3F;
+  --subtle:#D2BC96; --accent:#E09A66; --green:#A5B494; --danger:#C0654A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'ZCOOL KuaiLe','Ma Shan Zheng','KaiTi','STKaiti','楷体',serif;
+  background:var(--bg); color:var(--text);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(210,188,150,.12) 31px 32px);
+  min-height:100vh;
+}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+/* 顶栏 */
+#topbar{display:flex;align-items:center;padding:14px 20px 6px}
+#topbar h1{font-size:24px;margin:0;color:var(--text);flex:1}
+#topbar button{background:none;border:none;padding:8px;cursor:pointer}
+#topbar svg{width:24px;height:24px;stroke:var(--primary)}
+/* 页面 */
+.page{display:none;flex:1;padding:8px 16px 90px;position:relative}
+.page.active{display:block}
+/* 手绘涂鸦点缀 */
+.doodle{position:absolute;pointer-events:none;opacity:.45;z-index:0;color:var(--subtle)}
+.doodle svg{display:block}
+.page > *:not(.doodle){position:relative;z-index:1}
+.doodle.a{top:6px;right:14px;transform:rotate(12deg)}
+.doodle.b{top:42%;left:6px;transform:rotate(-15deg)}
+.doodle.c{bottom:120px;right:20px;transform:rotate(-8deg);opacity:.4}
+.doodle.d{bottom:60px;left:24px;transform:rotate(10deg);opacity:.35}
+/* 卡片上的胶带贴纸 */
+.card{position:relative}
+.card::before{content:'';position:absolute;top:-9px;left:50%;width:64px;height:18px;
+  transform:translateX(-50%) rotate(-3deg);
+  background:rgba(224,154,102,.30);border:1.5px solid rgba(224,154,102,.45);border-radius:2px}
+.card:nth-child(even)::before{transform:translateX(-50%) rotate(2.5deg);
+  background:rgba(165,180,148,.30);border-color:rgba(165,180,148,.45)}
+/* 手绘分隔波浪线 */
+.squiggle{display:block;margin:26px auto 0;color:var(--subtle)}
+/* 手绘卡片 */
+.card{
+  background:var(--paper);
+  border:2px solid rgba(210,188,150,.7);
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+  padding:14px 16px;margin:10px 0;cursor:pointer;
+}
+.card:active{transform:scale(.98) rotate(.4deg)}
+.card .meta{display:flex;align-items:center;gap:8px;color:var(--primary);font-size:15px}
+.card .meta .spacer{flex:1}
+.card .meta svg{width:22px;height:22px}
+.card .body{margin-top:8px;font-size:17px;line-height:1.6;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.card .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1.5px solid var(--subtle)}
+/* 日历 */
+#cal-head{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 0}
+#cal-head .ym{font-size:21px;color:var(--text);min-width:120px;text-align:center}
+#cal-head button{background:none;border:2px solid var(--subtle);border-radius:50% 40% 55% 45%/45% 55% 40% 50%;
+  width:38px;height:38px;font-size:18px;color:var(--primary);cursor:pointer;font-family:inherit}
+#cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+#cal-grid .dow{text-align:center;color:var(--subtle);font-size:14px;padding:6px 0}
+.cal-cell{position:relative;aspect-ratio:1;border:none;background:none;font-family:inherit;
+  font-size:17px;color:var(--text);cursor:pointer;border-radius:12px}
+.cal-cell .ring{position:absolute;inset:3px;border:2.2px solid var(--primary);
+  border-radius:50% 45% 52% 48%/48% 52% 45% 55%}
+.cal-cell.today{color:var(--accent);font-weight:bold}
+.cal-cell.today::after{content:'';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
+  width:20px;height:3px;background:var(--accent);border-radius:3px}
+.cal-cell .dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:2px}
+.cal-cell .dots i{width:6px;height:6px;border-radius:50%;display:block}
+#btn-today{display:block;margin:10px auto 0;background:none;border:2px solid var(--primary);color:var(--primary);
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:6px 22px;font-size:15px;cursor:pointer;font-family:inherit}
+/* 列表页头部 */
+.day-head{text-align:center;color:var(--subtle);font-size:16px;padding:6px 0 2px}
+.empty{text-align:center;color:var(--subtle);padding:60px 0;font-size:16px}
+.empty svg{width:56px;height:56px;stroke:var(--subtle)}
+/* 悬浮加号 */
+#fab{position:fixed;bottom:26px;right:max(16px,calc(50% - 224px));width:56px;height:56px;
+  background:var(--primary);color:var(--bg);border:none;border-radius:45% 55% 48% 52%/52% 48% 55% 45%;
+  font-size:30px;cursor:pointer;box-shadow:0 3px 10px rgba(92,64,51,.25);display:none;z-index:20;font-family:inherit;line-height:1}
+#fab.show{display:block}
+#fab:active{transform:scale(.92) rotate(3deg)}
+/* 编辑页 */
+.field-label{color:var(--subtle);font-size:14px;margin:16px 0 6px}
+#edit-text{width:100%;min-height:150px;margin-top:16px;padding:12px;font-family:inherit;font-size:17px;line-height:1.7;
+  color:var(--text);background:var(--paper);border:2px solid var(--subtle);
+  border-radius:15px 225px 15px 255px/255px 15px 225px 15px;resize:vertical;outline:none}
+#edit-text:focus{border-color:var(--primary)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--paper);border:2px solid var(--subtle);
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:6px 14px;font-size:15px;
+  color:var(--text);cursor:pointer;font-family:inherit}
+.chip.on{border-color:var(--primary);color:var(--primary)}
+.chip svg{width:20px;height:20px}
+.picker-row{display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px solid transparent;
+  border-radius:40% 60% 55% 45%/50% 45% 60% 50%;padding:6px 8px;cursor:pointer;font-family:inherit;
+  color:var(--subtle);font-size:13px}
+.pick svg{width:30px;height:30px}
+.pick.on{border-color:var(--primary);color:var(--primary)}
+#edit-thumbs{display:flex;flex-wrap:wrap;gap:10px}
+#edit-thumbs .thumb{position:relative;width:88px;height:88px}
+#edit-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:1.5px solid var(--subtle)}
+#edit-thumbs .rm{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;
+  background:var(--text);color:var(--bg);border:none;font-size:13px;line-height:1;cursor:pointer}
+.btn-row{display:flex;gap:12px;margin-top:6px}
+.btn{flex:1;padding:12px;font-family:inherit;font-size:17px;cursor:pointer;
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;border:2px solid var(--primary)}
+.btn-primary{background:var(--primary);color:var(--bg)}
+.btn-ghost{background:transparent;color:var(--primary)}
+.btn-danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn:active{transform:scale(.97) rotate(.5deg)}
+/* 搜索 */
+#search-input{width:100%;padding:12px 14px;font-family:inherit;font-size:16px;color:var(--text);
+  background:var(--paper);border:2px solid var(--subtle);border-radius:15px 225px 15px 255px/255px 15px 225px 15px;outline:none}
+#search-input:focus{border-color:var(--primary)}
+/* 设置 */
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.switch{position:relative;width:52px;height:28px}
+.switch input{opacity:0;width:0;height:0}
+.switch .slider{position:absolute;inset:0;background:var(--subtle);border-radius:28px;cursor:pointer;transition:.2s}
+.switch .slider::before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:var(--bg);
+  border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:var(--primary)}
+.switch input:checked + .slider::before{transform:translateX(24px)}
+/* 弹窗 / 提示 */
+#modal-mask{display:none;position:fixed;inset:0;background:rgba(92,64,51,.35);z-index:50;
+  align-items:center;justify-content:center;padding:24px}
+#modal-mask.show{display:flex}
+#modal-box{background:var(--paper);border:2px solid var(--subtle);max-width:320px;width:100%;
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:24px;text-align:center;font-size:17px}
+#modal-box .btns{display:flex;gap:12px;margin-top:18px}
+#modal-box .btns .btn{font-size:16px;padding:9px}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);
+  padding:10px 22px;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;font-size:15px;
+  opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:80%;text-align:center}
+#banner{display:none;position:fixed;top:0;left:0;right:0;z-index:40;background:var(--paper);
+  border-bottom:2px dashed var(--accent);padding:12px 16px;text-align:center;color:var(--text);font-size:16px}
+#banner button{background:none;border:none;color:var(--accent);font-family:inherit;font-size:15px;cursor:pointer;margin-left:10px}
+.back-btn{background:none;border:none;color:var(--primary);font-family:inherit;font-size:16px;cursor:pointer;padding:6px 4px}
+</style>
+</head>
+<body>
+<noscript><div style="background:#B5564A;color:#fff;padding:12px;text-align:center">浏览器未开启 JavaScript，无法使用日记本</div></noscript>
+<div id="app">
+  <header id="topbar">
+    <button class="back-btn" id="btn-back" style="display:none">‹ 返回</button>
+    <h1 id="app-title">我的日记本</h1>
+    <div id="top-actions">
+      <button id="btn-search-nav" title="搜索"><svg viewBox="0 0 32 32" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="8"/><path d="M20 20 L27 27"/></svg></button>
+      <button id="btn-settings-nav" title="设置"><svg viewBox="0 0 32 32" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="16" r="4.5"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M25.2 6.8l-3.5 3.5M10.3 21.7l-3.5 3.5"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 日历首页 -->
+    <section id="page-home" class="page active">
+      <div class="doodle a"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 3 L19.5 11.5 L28.5 12 L21.5 18 L24 27 L16 22 L8 27 L10.5 18 L3.5 12 L12.5 11.5 Z"/></svg></div>
+      <div class="doodle b"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 16 a1.5 1.5 0 0 1 3 0 a3 3 0 0 1 -6 0 a4.5 4.5 0 0 1 9 0 a6 6 0 0 1 -12 0 a7.5 7.5 0 0 1 15 0"/></svg></div>
+      <div class="doodle c"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 27 C6 20 4 12 9 8.5 C12.5 6 15.5 8 16 11 C16.5 8 19.5 6 23 8.5 C28 12 26 20 16 27 Z"/></svg></div>
+      <div class="doodle d"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="15" r="3.5"/><circle cx="16" cy="7.5" r="4"/><circle cx="23.5" cy="13" r="4"/><circle cx="21" cy="21.5" r="4"/><circle cx="11" cy="21.5" r="4"/><circle cx="8.5" cy="13" r="4"/></svg></div>
+      <div id="cal-head">
+        <button id="cal-prev">‹</button>
+        <div class="ym" id="cal-ym"></div>
+        <button id="cal-next">›</button>
+      </div>
+      <div id="cal-grid"></div>
+      <button id="btn-today">回到今天</button>
+    </section>
+
+    <!-- 当天列表 -->
+    <section id="page-day" class="page">
+      <div class="day-head" id="day-title"></div>
+      <div id="day-list"></div>
+    </section>
+
+    <!-- 编辑 -->
+    <section id="page-edit" class="page">
+      <div class="chip-row" style="margin-top:4px">
+        <span class="chip" id="chip-time">🕐 时间</span>
+      </div>
+      <textarea id="edit-text" placeholder="今天发生了什么…"></textarea>
+      <div id="edit-thumbs"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-ghost" id="btn-camera">拍照</button>
+        <button class="btn btn-ghost" id="btn-gallery">相册</button>
+      </div>
+      <input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="file-gallery" accept="image/*" multiple hidden>
+      <svg class="squiggle" width="130" height="12" viewBox="0 0 64 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6 Q8 1 14 6 T26 6 T38 6 T50 6 T62 6"/></svg>
+      <div class="field-label">心情（再点一下取消）</div>
+      <div class="picker-row" id="mood-row"></div>
+      <div class="field-label">天气</div>
+      <div class="picker-row" id="weather-row"></div>
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn btn-danger" id="btn-delete" style="display:none">删掉</button>
+        <button class="btn btn-primary" id="btn-save">保存</button>
+      </div>
+    </section>
+
+    <!-- 搜索 -->
+    <section id="page-search" class="page">
+      <input id="search-input" placeholder="找找以前写过的…">
+      <div id="search-results"></div>
+    </section>
+
+    <!-- 设置 -->
+    <section id="page-settings" class="page">
+      <div class="doodle a"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 27 C6 20 4 12 9 8.5 C12.5 6 15.5 8 16 11 C16.5 8 19.5 6 23 8.5 C28 12 26 20 16 27 Z"/></svg></div>
+      <div class="doodle c"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 3 L19.5 11.5 L28.5 12 L21.5 18 L24 27 L16 22 L8 27 L10.5 18 L3.5 12 L12.5 11.5 Z"/></svg></div>
+      <div class="card" style="cursor:default">
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:18px">每日提醒</div>
+            <div style="color:var(--subtle);font-size:13px" id="rem-status">关闭中</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="rem-enabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="card" style="cursor:default">
+        <div style="font-size:17px;margin-bottom:8px">提醒时间</div>
+        <div class="chip-row" id="rem-times"></div>
+        <div class="chip-row" style="margin-top:10px">
+          <span class="chip" id="btn-add-time">＋ 添加时间</span>
+        </div>
+        <input type="time" id="time-picker" hidden>
+      </div>
+      <div class="card" style="cursor:default">
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:18px">保存后自动导出文件</div>
+            <div style="color:var(--subtle);font-size:13px">默认关闭。日常写日记不需要它（浏览器会自动保存）；要分享或备份时再手动导出</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="file-auto">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="card" style="cursor:default">
+        <div style="font-size:17px;margin-bottom:10px">数据</div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-bind-file">绑定原文件（电脑）</button>
+          <button class="btn btn-ghost" id="btn-export-file">导出日记本文件</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-export">导出JSON备份</button>
+          <button class="btn btn-ghost" id="btn-import">导入</button>
+        </div>
+        <input type="file" id="file-import" accept=".json,application/json" hidden>
+        <div style="color:var(--subtle);font-size:13px;margin-top:10px;line-height:1.6">
+          电脑上用 Chrome/Edge 打开时，点「绑定原文件」选中这个 HTML，
+          之后每次保存会自动把日记写回文件本体（手机浏览器不支持写回，用「导出日记本文件」代替）。
+          「日记本文件」里带着全部日记：发给别人或换手机，打开就能看、能继续写。
+          注意：发出去的就是你的全部日记哦。清除浏览器数据会删掉本机日记，记得留一份文件。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="fab">＋</button>
+</div>
+
+<div id="banner"></div>
+<div id="modal-mask"><div id="modal-box"></div></div>
+<div id="toast"></div>
+
+<script type="application/json" id="embedded-diary">[]</script>
+<script>
+/* 错误自报：任何脚本错误都显示在屏幕顶部，方便排查手机端问题 */
+window.addEventListener('error', function(e){
+  try {
+    var b = document.getElementById('banner');
+    if (b && b.style.display !== 'block') {
+      b.style.display = 'block';
+      b.textContent = '页面出错了：' + (e && e.message ? e.message : '未知错误');
+    }
+  } catch(_) {}
+});
+</script>
+<script>
+'use strict';
+/* ============ 图标（内联 SVG，手绘线条风） ============ */
+const CLOUD = 'M7 21 Q4 21 4.5 17.5 Q5 14.5 8.5 15 Q9 10.5 13.5 10.5 Q17.5 10.5 18.3 14 Q22.5 13 23.5 16.5 Q24.5 21 20.5 21 Z';
+const SVG_OPEN = (inner) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const MOODS = {
+  happy:{label:'开心',color:'#E09A66',svg:SVG_OPEN('<circle cx="16" cy="16" r="10"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="13" r="1.3" fill="currentColor" stroke="none"/><path d="M11.5 19 Q16 24 20.5 19"/>')},
+  calm:{label:'平静',color:'#A5B494',svg:SVG_OPEN('<circle cx="16" cy="16" r="10"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="13" r="1.3" fill="currentColor" stroke="none"/><path d="M11.5 20 L20.5 20"/>')},
+  sad:{label:'难过',color:'#8FA7C2',svg:SVG_OPEN('<circle cx="16" cy="16" r="10"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="13" r="1.3" fill="currentColor" stroke="none"/><path d="M11.5 21 Q16 17 20.5 21"/>')},
+  angry:{label:'生气',color:'#C0654A',svg:SVG_OPEN('<circle cx="16" cy="16" r="10"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="13" r="1.3" fill="currentColor" stroke="none"/><path d="M11.5 21 Q16 17 20.5 21"/><path d="M9.5 11.2 L13.5 10"/><path d="M22.5 11.2 L18.5 10"/>')},
+  tired:{label:'疲惫',color:'#C0A87E',svg:SVG_OPEN('<circle cx="16" cy="16" r="10"/><path d="M9.8 13 L14.2 13"/><path d="M17.8 13 L22.2 13"/><circle cx="16" cy="20.5" r="1.6"/>')}
+};
+const WEATHERS = {
+  sunny:{label:'晴',svg:SVG_OPEN('<circle cx="16" cy="14" r="5.5"/><path d="M23.5 14 L26.5 14"/><path d="M21.3 19.3 L23.4 21.4"/><path d="M16 21.5 L16 24.5"/><path d="M10.7 19.3 L8.6 21.4"/><path d="M8.5 14 L5.5 14"/><path d="M10.7 8.7 L8.6 6.6"/><path d="M16 6.5 L16 3.5"/><path d="M21.3 8.7 L23.4 6.6"/>')},
+  cloudy:{label:'多云',svg:SVG_OPEN(`<path d="${CLOUD}"/><path d="M12 8 Q14 5.5 17 6.5"/>`)},
+  overcast:{label:'阴',svg:SVG_OPEN(`<path d="${CLOUD}"/><path d="M6 25 L26 25"/>`)},
+  rainy:{label:'雨',svg:SVG_OPEN(`<path d="M7 17 Q4 17 4.5 13.5 Q5 10.5 8.5 11 Q9 6.5 13.5 6.5 Q17.5 6.5 18.3 10 Q22.5 9 23.5 12.5 Q24.5 17 20.5 17 Z"/><path d="M11 20 L9.5 24"/><path d="M16.5 20 L15 24"/><path d="M22 20 L20.5 24"/>`)},
+  snowy:{label:'雪',svg:SVG_OPEN(`<path d="M7 17 Q4 17 4.5 13.5 Q5 10.5 8.5 11 Q9 6.5 13.5 6.5 Q17.5 6.5 18.3 10 Q22.5 9 23.5 12.5 Q24.5 17 20.5 17 Z"/><circle cx="10.5" cy="22" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="25" r="1.2" fill="currentColor" stroke="none"/><circle cx="21.5" cy="22" r="1.2" fill="currentColor" stroke="none"/>`)},
+  foggy:{label:'雾',svg:SVG_OPEN('<path d="M6 13 L26 13"/><path d="M8 18 L24 18"/><path d="M10 23 L22 23"/>')}
+};
+const EDIT_ICON = SVG_OPEN('<path d="M6 26 L6 21 L20 7 L25 12 L11 26 Z"/><path d="M17 10 L22 15"/>');
+// 空状态插画：摊开的日记本 + 星星
+const BOOK_ART = `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M32 18 C26 12 16 11 8 13 L8 47 C16 45 26 46 32 52 C38 46 48 45 56 47 L56 13 C48 11 38 12 32 18 Z"/>
+<path d="M32 18 L32 52"/><path d="M14 23 L26 25"/><path d="M14 31 L26 33"/><path d="M38 25 L50 23"/><path d="M38 33 L50 31"/>
+<path d="M10 4 L11 7 L14 8 L11 9 L10 12 L9 9 L6 8 L9 7 Z"/><path d="M54 6 L54.8 8.2 L57 9 L54.8 9.8 L54 12 L53.2 9.8 L51 9 L53.2 8.2 Z"/>
+<path d="M52 34 C48.5 31.5 47.5 28.5 49.5 27 C51 26 52 27.2 52 28.5 C52 27.2 53 26 54.5 27 C56.5 28.5 55.5 31.5 52 34 Z"/>
+</svg>`;
+
+/* ============ 工具 ============ */
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const fmtDate = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOW = ['日','一','二','三','四','五','六'];
+let toastTimer = null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.opacity=1;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.opacity=0,2200); }
+function confirmBox(message, okLabel, onOk){
+  $('modal-box').innerHTML = `<div>${message}</div>
+    <div class="btns"><button class="btn btn-ghost" id="m-cancel">再想想</button>
+    <button class="btn btn-danger" id="m-ok">${okLabel}</button></div>`;
+  $('modal-mask').classList.add('show');
+  $('m-cancel').onclick = () => $('modal-mask').classList.remove('show');
+  $('m-ok').onclick = () => { $('modal-mask').classList.remove('show'); onOk(); };
+}
+$('modal-mask').addEventListener('click', e => { if(e.target===$('modal-mask')) $('modal-mask').classList.remove('show'); });
+
+/* ============ 数据层（IndexedDB） ============ */
+const DB = {
+  db: null,
+  open(){ return new Promise((res, rej) => {
+    const r = indexedDB.open('diary', 1);
+    r.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('entries')) {
+        const s = d.createObjectStore('entries', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('date', 'date');
+      }
+    };
+    r.onsuccess = () => { DB.db = r.result; res(); };
+    r.onerror = () => rej(r.error);
+  });},
+  all(){ return new Promise((res, rej) => {
+    const rq = DB.db.transaction('entries').objectStore('entries').getAll();
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });},
+  put(e){ return new Promise((res, rej) => {
+    const rq = DB.db.transaction('entries','readwrite').objectStore('entries').put(e);
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });},
+  del(id){ return new Promise((res, rej) => {
+    const rq = DB.db.transaction('entries','readwrite').objectStore('entries').delete(id);
+    rq.onsuccess = () => res(); rq.onerror = () => rej(rq.error);
+  });}
+};
+let entries = [];       // 全量内存副本（个人使用量级足够）
+let markMap = {};       // date -> {count, moods:Set}
+
+function rebuildMarks(){
+  markMap = {};
+  for (const e of entries) {
+    if (!markMap[e.date]) markMap[e.date] = { count: 0, moods: new Set() };
+    markMap[e.date].count++;
+    if (e.mood) markMap[e.date].moods.add(e.mood);
+  }
+}
+async function refreshEntries(){
+  entries = await DB.all();
+  rebuildMarks();
+}
+
+/* ============ 页面导航 ============ */
+const PAGES = ['home','day','edit','search','settings'];
+let currentPage = 'home';
+const TITLES = { home:'我的日记本', day:'', edit:'', search:'搜索', settings:'设置' };
+function showPage(name){
+  PAGES.forEach(p => $('page-'+p).classList.toggle('active', p===name));
+  currentPage = name;
+  $('app-title').textContent = TITLES[name] || '我的日记本';
+  $('btn-back').style.display = (name==='home') ? 'none' : 'inline';
+  $('top-actions').style.display = (name==='home') ? 'flex' : 'none';
+  const showFab = (name==='day') || (name==='home');
+  $('fab').classList.toggle('show', showFab);
+}
+$('btn-back').onclick = () => {
+  if (currentPage==='edit') { showPage('day'); renderDay(); }
+  else if (currentPage==='day') showPage('home');
+  else showPage('home');
+};
+$('btn-search-nav').onclick = () => { showPage('search'); $('search-input').value=''; renderSearch(''); };
+$('btn-settings-nav').onclick = () => { showPage('settings'); renderSettings(); };
+
+/* ============ 日历首页 ============ */
+let calYear, calMonth; // month: 0-11
+function initCalendar(){ const n = new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); }
+function renderCalendar(){
+  $('cal-ym').textContent = `${calYear}年${calMonth+1}月`;
+  const grid = $('cal-grid');
+  grid.innerHTML = '';
+  for (const d of ['一','二','三','四','五','六','日']) {
+    const el = document.createElement('div'); el.className='dow'; el.textContent=d; grid.appendChild(el);
+  }
+  const first = new Date(calYear, calMonth, 1);
+  let lead = (first.getDay() + 6) % 7; // 周一开头
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = fmtDate(new Date());
+  for (let i=0;i<lead;i++) grid.appendChild(document.createElement('div'));
+  for (let day=1; day<=daysInMonth; day++) {
+    const dateStr = `${calYear}-${pad(calMonth+1)}-${pad(day)}`;
+    const btn = document.createElement('button');
+    btn.className = 'cal-cell' + (dateStr===today ? ' today' : '');
+    btn.textContent = day;
+    const mark = markMap[dateStr];
+    if (mark) {
+      const dots = document.createElement('span'); dots.className='dots';
+      const colors = [...mark.moods].map(m => MOODS[m] ? MOODS[m].color : '#8B5E3C');
+      if (!colors.length) colors.push('#9A6B45');
+      colors.slice(0,3).forEach(c => { const i=document.createElement('i'); i.style.background=c; dots.appendChild(i); });
+      btn.appendChild(dots);
+    }
+    btn.onclick = () => openDay(dateStr);
+    grid.appendChild(btn);
+  }
+}
+$('cal-prev').onclick = () => { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); };
+$('cal-next').onclick = () => { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); };
+$('btn-today').onclick = () => { initCalendar(); renderCalendar(); };
+$('fab').onclick = () => {
+  if (currentPage==='home') openDay(fmtDate(new Date()));
+  else openEditor(stateDay);
+};
+
+/* ============ 当天列表 ============ */
+let stateDay = fmtDate(new Date());
+function openDay(dateStr){
+  stateDay = dateStr;
+  showPage('day');
+  renderDay();
+}
+function renderDay(){
+  const [y,m,d] = stateDay.split('-').map(Number);
+  $('day-title').textContent = `${m}月${d}日 星期${DOW[new Date(y,m-1,d).getDay()]}`;
+  const list = $('day-list');
+  const items = entries.filter(e => e.date===stateDay)
+    .sort((a,b) => (b.time||'').localeCompare(a.time||'') || (b.id-a.id));
+  list.innerHTML = '';
+  if (!items.length) {
+    list.innerHTML = `<div class="empty">${BOOK_ART}<div style="margin-top:10px">今天还没写点什么～</div></div>`;
+    return;
+  }
+  for (const e of items) {
+    const card = document.createElement('div'); card.className='card';
+    const moodColor = e.mood && MOODS[e.mood] ? MOODS[e.mood].color : 'transparent';
+    card.innerHTML = `
+      <div class="meta">
+        <span>${e.time||''}</span>
+        <span class="spacer"></span>
+        ${e.weather && WEATHERS[e.weather] ? `<span style="color:var(--subtle)">${WEATHERS[e.weather].svg}</span>` : ''}
+        ${e.mood && MOODS[e.mood] ? `<span style="color:${moodColor}">${MOODS[e.mood].svg}</span>` : ''}
+      </div>
+      ${e.text ? `<div class="body">${escapeHtml(e.text)}</div>` : ''}
+      ${e.images && e.images.length ? `<div class="thumbs">${e.images.slice(0,6).map(s=>`<img src="${s}">`).join('')}</div>` : ''}`;
+    card.onclick = () => openEditor(stateDay, e.id);
+    list.appendChild(card);
+  }
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============ 编辑页 ============ */
+let editingId = null;   // null=新建
+let editImages = [];    // dataURL 数组
+function openEditor(dateStr, id){
+  editingId = id || null;
+  const e = id ? entries.find(x => x.id===id) : null;
+  const now = new Date();
+  $('edit-text').value = e ? e.text : '';
+  editImages = e && e.images ? [...e.images] : [];
+  $('chip-time').dataset.value = e ? (e.time || `${pad(now.getHours())}:${pad(now.getMinutes())}`)
+                                    : `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  updateEditMood(e ? e.mood : null);
+  updateEditWeather(e ? e.weather : null);
+  $('btn-delete').style.display = e ? 'block' : 'none';
+  renderEditImages(); renderEditTime();
+  showPage('edit');
+}
+function renderEditTime(){
+  const [y,m,d] = stateDay.split('-').map(Number);
+  $('chip-time').textContent = `${m}月${d}日 ${$('chip-time').dataset.value}`;
+}
+let timePickerMode = 'edit'; // 'edit' 编辑条目时间 / 'reminder' 添加提醒
+$('chip-time').onclick = () => { timePickerMode='edit'; $('time-picker').hidden=false; $('time-picker').click(); };
+
+let editMood = null, editWeather = null;
+function updateEditMood(m){ editMood = m; renderMoodRow(); }
+function updateEditWeather(w){ editWeather = w; renderWeatherRow(); }
+function renderMoodRow(){
+  const row = $('mood-row'); row.innerHTML='';
+  for (const key of Object.keys(MOODS)) {
+    const b = document.createElement('button');
+    b.className = 'pick' + (editMood===key?' on':'');
+    b.innerHTML = MOODS[key].svg + `<span>${MOODS[key].label}</span>`;
+    b.onclick = () => updateEditMood(editMood===key ? null : key);
+    row.appendChild(b);
+  }
+}
+function renderWeatherRow(){
+  const row = $('weather-row'); row.innerHTML='';
+  for (const key of Object.keys(WEATHERS)) {
+    const b = document.createElement('button');
+    b.className = 'pick' + (editWeather===key?' on':'');
+    b.innerHTML = WEATHERS[key].svg + `<span>${WEATHERS[key].label}</span>`;
+    b.onclick = () => updateEditWeather(editWeather===key ? null : key);
+    row.appendChild(b);
+  }
+}
+function renderEditImages(){
+  const box = $('edit-thumbs'); box.innerHTML='';
+  editImages.forEach((src, i) => {
+    const t = document.createElement('div'); t.className='thumb';
+    t.innerHTML = `<img src="${src}"><button class="rm">✕</button>`;
+    t.querySelector('.rm').onclick = () => confirmBox('删掉这张图片吗？','删掉',()=>{
+      editImages.splice(i,1); renderEditImages();
+    });
+    box.appendChild(t);
+  });
+}
+function handleFiles(files){
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    compressImage(f, (dataUrl) => { editImages.push(dataUrl); renderEditImages(); });
+  }
+}
+function compressImage(file, cb){
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const MAX = 800;
+    let w = img.width, h = img.height;
+    if (Math.max(w,h) > MAX) { const r = MAX/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+    const canvas = document.createElement('canvas'); canvas.width=w; canvas.height=h;
+    canvas.getContext('2d').drawImage(img,0,0,w,h);
+    cb(canvas.toDataURL('image/jpeg', 0.65));
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+$('btn-camera').onclick = () => $('file-camera').click();
+$('btn-gallery').onclick = () => $('file-gallery').click();
+$('file-camera').onchange = (e) => { handleFiles(e.target.files); e.target.value=''; };
+$('file-gallery').onchange = (e) => { handleFiles(e.target.files); e.target.value=''; };
+$('btn-save').onclick = async () => {
+  const text = $('edit-text').value.trim();
+  if (!text && !editImages.length) { toast('写点什么或加张图片再保存吧'); return; }
+  const rec = editingId ? entries.find(x => x.id===editingId) : null;
+  const entry = {
+    ...(rec ? { id: rec.id, createdAt: rec.createdAt } : { createdAt: new Date().toISOString() }),
+    date: stateDay,
+    time: $('chip-time').dataset.value,
+    text,
+    images: editImages,
+    mood: editMood,
+    weather: editWeather
+  };
+  try {
+    await DB.put(entry);
+    await refreshEntries();
+    toast(rec ? '已保存' : '记好啦');
+  } catch(e) {
+    // 浏览器存储不可用：内存模式兜底，靠导出文件保存
+    if (!rec) entry.id = memSeq--;
+    entries = entries.filter(x => x.createdAt !== entry.createdAt).concat([entry]);
+    rebuildMarks();
+    toast('已保存。此浏览器存不了数据，请把导出的文件发给自己保存');
+    showPage('day'); renderDay();
+    downloadDiaryHtml();
+    return;
+  }
+  if (fileAuto()) downloadDiaryHtml(); // 每次保存同步导出最新文件
+  silentSaveToFile(); // 已绑定原文件时（电脑）静默写回
+  showPage('day'); renderDay();
+};
+$('btn-delete').onclick = () => {
+  if (!editingId) return;
+  confirmBox('删掉这条日记吗？删了就找不回来啦','删掉', async () => {
+    try {
+      await DB.del(editingId);
+      await refreshEntries();
+    } catch(e) {
+      entries = entries.filter(x => x.id !== editingId);
+      rebuildMarks();
+    }
+    toast('已删除');
+    showPage('day'); renderDay();
+    if (fileAuto()) downloadDiaryHtml();
+    silentSaveToFile();
+  });
+};
+
+/* ============ 搜索 ============ */
+function renderSearch(keyword){
+  const box = $('search-results'); box.innerHTML='';
+  const q = keyword.trim();
+  if (!q) { box.innerHTML = '<div class="empty">输入关键字开始搜索</div>'; return; }
+  const hits = entries.filter(e => e.text && e.text.includes(q))
+    .sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||''));
+  if (!hits.length) { box.innerHTML = '<div class="empty">没有找到相关日记</div>'; return; }
+  for (const e of hits) {
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <div class="meta"><span>${e.date} ${e.time||''}</span><span class="spacer"></span>
+        ${e.mood && MOODS[e.mood] ? `<span style="color:${MOODS[e.mood].color}">${MOODS[e.mood].svg}</span>`:''}</div>
+      <div class="body">${escapeHtml(e.text)}</div>`;
+    card.onclick = () => { stateDay = e.date; openEditor(e.date, e.id); };
+    box.appendChild(card);
+  }
+}
+$('search-input').addEventListener('input', e => renderSearch(e.target.value));
+
+/* ============ 设置 & 提醒 ============ */
+const REM = {
+  get enabled(){ return localStorage.getItem('rem_enabled')==='1'; },
+  set enabled(v){ localStorage.setItem('rem_enabled', v?'1':'0'); },
+  get times(){ try { return JSON.parse(localStorage.getItem('rem_times')||'["21:00"]'); } catch(e) { return ['21:00']; } },
+  set times(v){ localStorage.setItem('rem_times', JSON.stringify(v)); }
+};
+function renderSettings(){
+  $('rem-enabled').checked = REM.enabled;
+  $('rem-status').textContent = REM.enabled ? '已开启，到点会提醒你' : '关闭中';
+  $('file-auto').checked = fileAuto();
+  const box = $('rem-times'); box.innerHTML='';
+  REM.times.forEach(t => {
+    const chip = document.createElement('span'); chip.className='chip on';
+    chip.innerHTML = `${t} <button style="background:none;border:none;color:inherit;cursor:pointer;font-family:inherit;padding:0 2px">✕</button>`;
+    chip.querySelector('button').onclick = () => {
+      REM.times = REM.times.filter(x => x!==t); renderSettings();
+    };
+    box.appendChild(chip);
+  });
+}
+$('rem-enabled').onchange = async (e) => {
+  REM.enabled = e.target.checked;
+  if (REM.enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch(e) {}
+  }
+  renderSettings();
+  toast(REM.enabled ? '已开启，每天到点叫你写日记' : '已关闭提醒');
+};
+$('file-auto').onchange = (e) => {
+  localStorage.setItem('file_auto', e.target.checked ? '1' : '0');
+  toast(e.target.checked ? '已开启：每次保存都会导出最新文件' : '已关闭自动导出，需要时去设置里手动导出');
+};
+$('btn-add-time').onclick = () => { timePickerMode='reminder'; $('time-picker').hidden=false; $('time-picker').click(); };
+$('time-picker').addEventListener('change', () => {
+  const v = $('time-picker').value;
+  if (!v) return;
+  if (timePickerMode === 'edit') {
+    $('chip-time').dataset.value = v;
+    renderEditTime();
+  } else {
+    if (!REM.times.includes(v)) { REM.times = [...REM.times, v].sort(); toast(`已添加 ${v}`); }
+    else toast('这个时间已经加过啦');
+    renderSettings();
+  }
+});
+// 每天到点提醒：当天没写才提醒；应用内横幅必出，系统通知尽力而为
+const notifiedKey = (t) => `notified_${fmtDate(new Date())}_${t}`;
+function checkReminders(){
+  if (!REM.enabled) return;
+  const now = new Date();
+  const hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  if (!REM.times.includes(hhmm)) return;
+  const todayStr = fmtDate(now);
+  if (entries.some(e => e.date===todayStr)) return;
+  if (localStorage.getItem(notifiedKey(hhmm))) return;
+  localStorage.setItem(notifiedKey(hhmm), '1');
+  showBanner('到点啦～今天还没写日记哦，记一笔吧？');
+  if (typeof Notification !== 'undefined' && Notification.permission==='granted') {
+    try { new Notification('该写日记啦', { body:'记下今天的心情和故事吧～' }); } catch(e) {}
+  }
+}
+function showBanner(text){
+  const b = $('banner');
+  b.innerHTML = `<span>${text}</span><button id="banner-go">去写</button><button id="banner-x">知道了</button>`;
+  b.style.display='block';
+  $('banner-go').onclick = () => { b.style.display='none'; openDay(fmtDate(new Date())); };
+  $('banner-x').onclick = () => { b.style.display='none'; };
+}
+setInterval(checkReminders, 20 * 1000);
+
+/* ============ 导出 / 导入 ============ */
+// 把当前全部日记嵌入 HTML 本体，导出"自带数据"的完整日记本文件
+function fileAuto(){ return localStorage.getItem('file_auto') === '1'; } // 默认关，避免每次保存弹下载
+function currentHtmlWithData(){
+  // 把日记 JSON 里的结束标签转义，防止破坏文件里的脚本块结构
+  $('embedded-diary').textContent = JSON.stringify(entries).replace(/<\//g, '<\\/');
+  const banner = $('banner'), mask = $('modal-mask'), t = $('toast');
+  const oldB = banner.style.display, oldM = mask.className, oldT = t.style.opacity;
+  banner.style.display = 'none'; mask.classList.remove('show'); t.style.opacity = 0;
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  banner.style.display = oldB; mask.className = oldM; t.style.opacity = oldT;
+  return html;
+}
+function downloadDiaryHtml(){
+  const name = 'diary-' + fmtDate(new Date()).replace(/-/g,'') + '.html';
+  const blob = new Blob([currentHtmlWithData()], { type:'text/html' });
+  // 手机上优先调系统分享面板：可直接发给微信/保存到文件管理器
+  try {
+    const shareFile = new File([blob], name, { type:'text/html' });
+    if (navigator.canShare && navigator.canShare({ files:[shareFile] }) && /Mobi|Android/i.test(navigator.userAgent)) {
+      navigator.share({ files:[shareFile], title:'日记本备份' }).catch(() => {});
+      return;
+    }
+  } catch(e) { /* 分享不可用则走下载 */ }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$('btn-export-file').onclick = () => { downloadDiaryHtml(); toast('已导出带日记的文件，发给别人就能看'); };
+$('btn-bind-file').onclick = bindFile;
+
+let memSeq = -1; // 浏览器存储不可用时的内存模式自增 id
+
+/* ---- 原文件写回（File System Access API，电脑 Chrome/Edge 专属） ---- */
+const FS = {
+  db: null,
+  open(){ return new Promise((res) => { const r = indexedDB.open('diary_fs', 1);
+    r.onupgradeneeded = (e) => { const d = e.target.result;
+      if (!d.objectStoreNames.contains('handles')) d.createObjectStore('handles'); };
+    r.onsuccess = () => { FS.db = r.result; res(); }; r.onerror = () => res(); }); },
+  get(){ return new Promise((res) => { if (!FS.db) return res(null);
+    const rq = FS.db.transaction('handles').objectStore('handles').get('file');
+    rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); },
+  set(h){ return new Promise((res) => { if (!FS.db) return res();
+    const rq = FS.db.transaction('handles','readwrite').objectStore('handles').put(h,'file');
+    rq.onsuccess = () => res(); rq.onerror = () => res(); }); },
+  clear(){ return new Promise((res) => { if (!FS.db) return res();
+    const rq = FS.db.transaction('handles','readwrite').objectStore('handles').delete('file');
+    rq.onsuccess = () => res(); rq.onerror = () => res(); }); }
+};
+function fsSupported(){ return !!(window.showOpenFilePicker || window.showSaveFilePicker); }
+async function writeDataToFile(handle){
+  const file = await handle.getFile();
+  const text = await file.text();
+  const re = /(<script type="application\/json" id="embedded-diary">)[\s\S]*?(<\/script>)/;
+  if (!re.test(text)) throw new Error('所选文件不是本日记本');
+  const payload = JSON.stringify(entries).replace(/<\//g, '<\\/');
+  // 用函数替换，避免日记内容里的 $ 字符被当成替换模式
+  const replaced = text.replace(re, (m, p1, p2) => p1 + payload + p2);
+  const w = await handle.createWritable();
+  await w.write(replaced);
+  await w.close();
+}
+async function bindFile(){
+  if (!fsSupported()) { toast('此浏览器不支持写回文件：手机浏览器都不支持，电脑 Chrome/Edge 可以'); return; }
+  try {
+    let handle = null;
+    if (window.showOpenFilePicker){
+      const picked = await window.showOpenFilePicker({ types:[{ description:'日记本 HTML', accept:{ 'text/html':['.html','.htm'] } }], multiple:false });
+      handle = picked[0];
+    } else {
+      handle = await window.showSaveFilePicker({ suggestedName:'diary.html', types:[{ description:'日记本 HTML', accept:{ 'text/html':['.html','.htm'] } }] });
+    }
+    let perm = 'granted';
+    try { perm = await handle.queryPermission({ mode:'readwrite' }); } catch(e) {}
+    if (perm !== 'granted') {
+      try { perm = await handle.requestPermission({ mode:'readwrite' }); } catch(e) { perm = 'denied'; }
+      if (perm !== 'granted') { toast('未授权写入文件'); return; }
+    }
+    await writeDataToFile(handle);
+    await FS.set(handle);
+    toast('已绑定原文件，以后每次保存自动写入');
+  } catch(e) {
+    if (e && e.name === 'AbortError') { toast('已取消'); return; }
+    toast('绑定失败：' + (e && e.message || e));
+  }
+}
+async function silentSaveToFile(){
+  try {
+    if (!fsSupported()) return;
+    const handle = await FS.get();
+    if (!handle) return;
+    let perm = 'granted';
+    try { perm = await handle.queryPermission({ mode:'readwrite' }); } catch(e) { return; }
+    if (perm !== 'granted') {
+      try { perm = await handle.requestPermission({ mode:'readwrite' }); } catch(e) { return; }
+      if (perm !== 'granted') return;
+    }
+    await writeDataToFile(handle);
+    toast('已同步写入原文件');
+  } catch(e) { /* 静默失败，不打断保存流程 */ }
+}
+
+$('btn-export').onclick = () => {
+  const blob = new Blob([JSON.stringify(entries, null, 1)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `diary-backup-${fmtDate(new Date()).replace(/-/g,'')}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出备份文件');
+};
+$('btn-import').onclick = () => $('file-import').click();
+$('file-import').onchange = (e) => {
+  const file = e.target.files[0]; e.target.value='';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error('bad');
+      const exist = new Set(entries.map(x => x.createdAt));
+      let n = 0;
+      for (const item of data) {
+        if (!item || !item.date || typeof item.createdAt !== 'string') continue;
+        if (exist.has(item.createdAt)) continue;
+        const { id, ...rest } = item;
+        await DB.put({ ...rest, images: rest.images || [], text: rest.text || '' });
+        n++;
+      }
+      await refreshEntries();
+      toast(`导入完成，新增 ${n} 条`);
+      renderCalendar();
+    } catch(e) { toast('导入失败，文件不对哦'); }
+  };
+  reader.readAsText(file);
+};
+
+/* ============ 启动 ============ */
+function loadEmbedded(){
+  try {
+    const raw = ($('embedded-diary').textContent || '[]').replace(/<\\\//g, '</');
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data.filter(e => e && e.date && typeof e.createdAt === 'string') : [];
+  } catch(e) { return []; }
+}
+(async function main(){
+  // 先画日历（无打点），不让数据加载卡住首屏
+  initCalendar();
+  renderCalendar();
+  FS.open();
+  const embedded = loadEmbedded();
+  try {
+    // 数据加载限时 4 秒，超时视为存储不可用
+    await Promise.race([
+      (async () => { await DB.open(); await refreshEntries(); })(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('storage timeout')), 4000))
+    ]);
+    // 文件里带了日记（别人发来的/自己导出的）→ 合并进本地
+    if (embedded.length) {
+      const exist = new Set(entries.map(x => x.createdAt));
+      let added = 0;
+      for (const it of embedded) {
+        if (!exist.has(it.createdAt)) {
+          const { id, ...rest } = it;
+          await DB.put({ ...rest, images: rest.images || [], text: rest.text || '' });
+          added++;
+        }
+      }
+      if (added) { await refreshEntries(); setTimeout(() => toast('从文件恢复了 ' + added + ' 条日记'), 800); }
+    }
+    renderCalendar(); // 数据就绪后带打点重画
+    checkReminders(); // 打开时也检查一次（补上错过的提醒）
+  } catch(err) {
+    // 浏览器存储不可用：直接用文件自带数据进入内存模式
+    entries = embedded;
+    rebuildMarks();
+    renderCalendar();
+    setTimeout(() => showBanner('此浏览器存不了数据：可以正常写，但每次保存后要靠导出的文件保存日记。建议用 Chrome/Edge 打开'), 600);
+  }
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    setTimeout(() => showBanner('微信里打开无法保存日记，请点右上角「···」选择「在浏览器打开」'), 600);
+  }
+})();
+</script>
+</body>
+</html>

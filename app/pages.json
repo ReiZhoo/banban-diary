@@ -1,0 +1,15 @@
+{
+  "pages": [
+    { "path": "pages/home/home", "style": { "navigationBarTitleText": "我的日记本" } },
+    { "path": "pages/day/day", "style": { "navigationBarTitleText": "当天日记" } },
+    { "path": "pages/edit/edit", "style": { "navigationBarTitleText": "写日记" } },
+    { "path": "pages/search/search", "style": { "navigationBarTitleText": "搜索" } },
+    { "path": "pages/settings/settings", "style": { "navigationBarTitleText": "设置" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "日记本",
+    "navigationBarBackgroundColor": "#9A6B45",
+    "backgroundColor": "#FDF9F0"
+  }
+}

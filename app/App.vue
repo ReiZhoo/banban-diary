@@ -1,0 +1,102 @@
+<script>
+export default {
+  onLaunch() {
+    // 手绘风字体（离线内嵌）。App 端 /static 根路径无效，必须换算成本地绝对路径
+    let src = 'url("/static/ZCOOLKuaiLe-Regular.ttf")'
+    // eslint-disable-next-line
+    if (typeof plus !== 'undefined') {
+      try {
+        // eslint-disable-next-line
+        src = 'url("' + plus.io.convertLocalFileSystemURL('_www/static/ZCOOLKuaiLe-Regular.ttf') + '")'
+      } catch (e) {}
+    }
+    uni.loadFontFace({
+      family: 'KuaiLe',
+      source: src,
+      success() { console.log('手写字体加载成功') },
+      fail() { console.log('字体加载失败，回退楷体') }
+    })
+    const notify = require('./common/notify.js')
+    notify.refreshReminders()
+  },
+  onShow() {},
+  onHide() {},
+  onError(err) {
+    // 出错时把原因显示出来，避免只给一片空白
+    try {
+      uni.showModal({ title: '页面出错了', content: String(err || '未知错误').slice(0, 300), showCancel: false })
+    } catch (e) {}
+    console.error('APP ERROR:', err)
+  },
+}
+</script>
+
+<style>
+/* 全局手绘风：米白纸底 + 棕色系 + 手写字体 */
+@font-face {
+  font-family: 'KuaiLe';
+  /* App 端 /static 根路径在真机上无效；用 ~@ 别名指向会被构建系统处理的目录 */
+  src: url('~@/common/fonts/ZCOOLKuaiLe-Regular.ttf') format('truetype');
+  font-weight: normal;
+}
+page, view, text, textarea, input, button {
+  box-sizing: border-box;
+  font-family: 'KuaiLe', 'KaiTi', 'STKaiti', '楷体', serif;
+}
+page {
+  background-color: #FDF9F0;
+  color: #6B4F3F;
+  font-size: 30rpx;
+}
+/* 纸张横线纹理 */
+.paper-lines {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 62rpx, rgba(210,188,150,0.12) 62rpx 64rpx);
+}
+.page-root { position: relative; min-height: 100%; }
+.screen { position: relative; z-index: 1; }
+/* 卡片上的胶带贴纸（与 HTML 版一致） */
+.tape {
+  position: absolute; top: -14rpx; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  width: 128rpx; height: 34rpx;
+  background-color: rgba(224,154,102,0.3);
+  border: 2rpx solid rgba(224,154,102,0.45);
+}
+.tape-green {
+  background-color: rgba(165,180,148,0.3);
+  border-color: rgba(165,180,148,0.45);
+  transform: translateX(-50%) rotate(2.5deg);
+}
+/* 角落涂鸦点缀（与 HTML 版一致） */
+.doodle { position: absolute; color: #D2BC96; z-index: 2; }
+.doodle-star { top: 8rpx; right: 20rpx; font-size: 44rpx; transform: rotate(12deg); }
+.doodle-heart { bottom: 200rpx; right: 36rpx; font-size: 40rpx; transform: rotate(-8deg); }
+.doodle-flower { bottom: 120rpx; left: 40rpx; font-size: 42rpx; transform: rotate(10deg); }
+.doodle-spiral { top: 42%; left: 12rpx; font-size: 44rpx; transform: rotate(-15deg); }
+.paper-card {
+  position: relative;
+  background-color: #FFF7DE;
+  border: 3rpx solid rgba(210, 188, 150, 0.7);
+  border-radius: 30rpx 10rpx 28rpx 12rpx / 12rpx 28rpx 10rpx 30rpx;
+  padding: 24rpx;
+  margin: 20rpx 0;
+}
+.btn-hand {
+  border: 3rpx solid #9A6B45;
+  border-radius: 30rpx 10rpx 28rpx 12rpx / 12rpx 28rpx 10rpx 30rpx;
+  color: #9A6B45;
+  background-color: transparent;
+  font-size: 30rpx;
+  padding: 18rpx 0;
+  text-align: center;
+}
+.btn-hand-primary {
+  background-color: #9A6B45;
+  color: #FDF9F0;
+}
+.btn-hand-danger {
+  border-color: #C0654A;
+  color: #C0654A;
+}
+.muted { color: #D2BC96; font-size: 26rpx; }
+</style>

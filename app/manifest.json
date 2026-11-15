@@ -1,0 +1,49 @@
+{
+  "name": "日记本",
+  "appid": "",
+  "description": "个人离线手绘风日记本",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3,
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "waiting": true,
+      "autoclose": true,
+      "delay": 0
+    },
+    "modules": {
+      "Push": {}
+    },
+    "distribute": {
+      "icons": {
+        "android": {
+          "ldpi": "static/icons/48.png",
+          "mdpi": "static/icons/48.png",
+          "hdpi": "static/icons/72.png",
+          "xhdpi": "static/icons/96.png",
+          "xxhdpi": "static/icons/144.png",
+          "xxxhdpi": "static/icons/192.png"
+        }
+      },
+      "android": {
+        "permissions": [
+          "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+          "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/>"
+        ]
+      },
+      "ios": {},
+      "sdkConfigs": {}
+    }
+  },
+  "quickapp": {},
+  "mp-weixin": {
+    "appid": "",
+    "setting": { "urlCheck": false },
+    "usingComponents": true
+  },
+  "vueVersion": "2"
+}

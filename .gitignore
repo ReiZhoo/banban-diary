@@ -1,0 +1,37 @@
+# ---------- HBuilderX ----------
+# 编译产物 / 真机基座临时文件，每次打包都会重新生成，不要入库
+unpackage/
+.hbuilderx/
+
+# ---------- 依赖 ----------
+node_modules/
+
+# ---------- 打包产物 ----------
+dist/
+*.apk
+*.aab
+*.wgt
+*.jks
+*.keystore
+
+# ---------- 编辑器 / 系统 ----------
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 日志 ----------
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# ---------- 本地临时文件 ----------
+*.tmp
+*.bak
+*~
+
+# ---------- 用户导出的日记备份 ----------
+# 里面是私人日记内容，绝不入库
+diary_backup_*.json
+diary-*.html
