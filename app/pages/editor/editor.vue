@@ -89,6 +89,7 @@
           <picker mode="time" :value="form[f.key] || '12:00'" @change="setValue(f.key, $event.detail.value)">
             <view class="time-pick">{{ form[f.key] || '选择时间' }}</view>
           </picker>
+          <view class="nextday-btn" :class="{ on: form.next_day }" @click="form.next_day = !form.next_day">第二天</view>
         </view>
 
         <field-control
@@ -234,7 +235,10 @@ export default {
     applyDefaults(query) {
       const f = this.form
       const key = this.typeKey
-      if (key === 'diary') f.date = (query && query.date) || todayStr()
+      if (key === 'diary') {
+        f.date = (query && query.date) || todayStr()
+        if (f.next_day === undefined) f.next_day = false
+      }
       if (key === 'shopping') f.purchased_at = nowISO()
       if (key === 'pet') {
         const base = (query && query.date) ? composeISO(query.date, fmtTime(new Date())) : nowISO()
@@ -441,7 +445,12 @@ export default {
 }
 .save-btn { font-size: 32rpx; padding: 22rpx 0; }
 .wrap { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
-.time-field { padding: 4rpx 0; }
+.time-field { padding: 4rpx 0; display: flex; align-items: center; }
+.nextday-btn {
+  margin-left: 16rpx; padding: 10rpx 20rpx; border: 2rpx dashed var(--line, #C9B79A);
+  border-radius: 14rpx; font-size: 24rpx; color: var(--ink-soft, #9A7B5E);
+}
+.nextday-btn.on { background-color: var(--accent, #E09A66); color: #fff; border-color: var(--accent, #E09A66); }
 .time-pick {
   display: inline-block; padding: 14rpx 26rpx; border: 2rpx dashed var(--line, #C9B79A);
   border-radius: 14rpx; font-size: 28rpx; color: var(--ink-strong, #4F3A2E);

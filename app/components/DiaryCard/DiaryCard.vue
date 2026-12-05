@@ -11,7 +11,7 @@
     </view>
     <view class="diary-date">
       <text class="date-main">{{ shortDayText(d.date) }}</text>
-      <text class="date-sub">{{ weekdayText(d.date) }}<text v-if="d.time"> · {{ d.time }}</text></text>
+      <text class="date-sub">{{ weekdayText(d.date) }}<text v-if="d.time"> · {{ d.time }}</text><text v-if="d.next_day" class="next-day-tag">第二天</text></text>
     </view>
     <block-view v-if="hasBlocks(d.content)" :value="d.content"></block-view>
     <view class="diary-doodle" v-if="!thumb">✿</view>
@@ -117,4 +117,5 @@ export default {
     radial-gradient(circle at 72% 30%, rgba(255, 255, 255, 0.85) 0 3rpx, transparent 3.5rpx),
     radial-gradient(circle at 88% 72%, rgba(255, 255, 255, 0.8) 0 2.6rpx, transparent 3rpx);
   background-size: 48rpx 44rpx;
-}</style>
+}.next-day-tag { margin-left: 8rpx; padding: 0 10rpx; border-radius: 8rpx; background-color: var(--accent, #E09A66); color: #fff; font-size: 18rpx; }
+</style>

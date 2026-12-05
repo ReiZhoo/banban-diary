@@ -59,9 +59,9 @@ export function dayTimeKey(record) {
     t = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2)
   }
   const parts = t.split(':')
-  let mins = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0)
-  if (mins < 5 * 60) mins += 24 * 60
-  return mins
+  const mins = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0)
+  // 只有明确标记「第二天」的记录才排到当天最后，其余按正常时间
+  return d.next_day ? 100000 + mins : mins
 }
 
 export function sortDayRecords(records) {

@@ -374,13 +374,20 @@ check('appearance: 贴纸文件存在', ['search', 'more', 'add', 'cat', 'note',
 check('appearance: staticFileUrl 输出 /static 路径', appearance.staticFileUrl('covers/a/diary.svg') === '/static/covers/a/diary.svg')
 check('appearance: coverArtOf 按类型映射', appearance.coverArtOf('b', 'shopping') === '/static/covers/b/shopping.svg' && appearance.coverArtOf('b', 'review_film') === '/static/covers/b/review_film.svg' && appearance.coverArtOf('x', 'nope') === '/static/covers/a/custom.svg')
 // ---------- 日记时间排序 / 0-5 点深夜 ----------
-check('sort: 一天多条按时间排序，0-5 点排最后', (function () {
+check('sort: 一天多条按时间排序', (function () {
   const list = [
     { id: 'a', data: { time: '00:30' }, occurredAt: '2026-12-05T16:30:00.000Z' },
     { id: 'b', data: { time: '14:00' }, occurredAt: '2026-12-05T06:00:00.000Z' },
     { id: 'c', data: { time: '23:00' }, occurredAt: '2026-12-05T15:00:00.000Z' }
   ]
-  return sortMod.sortDayRecords(list).map(function (r) { return r.id }).join(',') === 'b,c,a'
+  return sortMod.sortDayRecords(list).map(function (r) { return r.id }).join(',') === 'a,b,c'
+})())
+check('sort: 标记第二天的记录排最后', (function () {
+  const list = [
+    { id: 'tag', data: { time: '09:00', next_day: true }, occurredAt: '2026-12-05T01:00:00.000Z' },
+    { id: 'late', data: { time: '23:00' }, occurredAt: '2026-12-05T15:00:00.000Z' }
+  ]
+  return sortMod.sortDayRecords(list).map(function (r) { return r.id }).join(',') === 'late,tag'
 })())
 check('schema: 日记 occurredAt 使用 time', (function () {
   const d = new Date(schema.resolveOccurredAt('diary', { date: '2026-12-05', time: '14:30' }))
