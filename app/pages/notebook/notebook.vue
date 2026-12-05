@@ -61,8 +61,8 @@
           <view v-if="!dayRecords.length" class="empty small">
             <text class="muted">{{ listMode === 'calendar' ? '这一天还没写，点右上角记一条' : '这一天还没有打卡' }}</text>
           </view>
-          <view v-for="r in dayRecords" :key="r.id" @click="openRecord(r)">
-            <record-card :record="r" :notebook="notebook"></record-card>
+          <view v-for="(r, i) in dayRecords" :key="r.id" @click="openRecord(r)">
+            <record-card :record="r" :notebook="notebook" :tape-index="i"></record-card>
           </view>
         </view>
       </template>

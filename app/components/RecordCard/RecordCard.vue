@@ -1,6 +1,6 @@
 <template>
   <view class="record-card">
-    <diary-card v-if="type === 'diary'" :record="record" :notebook="notebook" :mode="mode"></diary-card>
+    <diary-card v-if="type === 'diary'" :record="record" :notebook="notebook" :mode="mode" :tape-index="tapeIndex"></diary-card>
     <receipt-card v-else-if="type === 'shopping'" :record="record" :notebook="notebook" :mode="mode"></receipt-card>
     <drink-tag-card v-else-if="type === 'drink'" :record="record" :notebook="notebook" :mode="mode"></drink-tag-card>
     <ticket-card v-else-if="type === 'review' && kind === 'film'" :record="record" :notebook="notebook" :mode="mode"></ticket-card>
@@ -35,7 +35,8 @@ export default {
   props: {
     record: { type: Object, default: function () { return {} } },
     notebook: { type: Object, default: function () { return {} } },
-    mode: { type: String, default: 'full' }
+    mode: { type: String, default: 'full' },
+    tapeIndex: { type: Number, default: -1 }
   },
   computed: {
     type() {
