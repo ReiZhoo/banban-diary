@@ -209,7 +209,7 @@ export default {
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
     },
     routeSegments() {
-      const A = 26
+      const A = 44
       const verts = []
       this.gridLayout.segments.forEach(function (s, si) {
         const dx = s.x2 - s.x1
