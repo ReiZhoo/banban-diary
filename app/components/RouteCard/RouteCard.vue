@@ -209,34 +209,48 @@ export default {
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
     },
     routeSegments() {
-      if (this.places.length !== 2) {
-        const out = []
-        this.gridLayout.segments.forEach(function (s, si) {
-          const dx = s.x2 - s.x1
-          const dy = s.y2 - s.y1
-          const len = Math.sqrt(dx * dx + dy * dy) || 1
-          const nx = -dy / len
-          const ny = dx / len
-          const sign = si % 2 === 0 ? 1 : -1
-          const amp = Math.min(64, len * 0.35)
-          const cx = (s.x1 + s.x2) / 2 + nx * amp * sign
-          const cy = (s.y1 + s.y2) / 2 + ny * amp * sign
-          const steps = 14
-          let prev = null
-          for (let k = 0; k <= steps; k++) {
-            const t = k / steps
-            const mt = 1 - t
-            const x = mt * mt * s.x1 + 2 * mt * t * cx + t * t * s.x2
-            const y = mt * mt * s.y1 + 2 * mt * t * cy + t * t * s.y2
-            if (prev) out.push({ x1: prev.x, y1: prev.y, x2: x, y2: y })
-            prev = { x: x, y: y }
+      const A = 26
+      const verts = []
+      this.gridLayout.segments.forEach(function (s, si) {
+        const dx = s.x2 - s.x1
+        const dy = s.y2 - s.y1
+        const len = Math.sqrt(dx * dx + dy * dy) || 1
+        const nx = -dy / len
+        const ny = dx / len
+        const sign = si % 2 === 0 ? 1 : -1
+        function at (t, off) {
+          return { x: s.x1 + dx * t + nx * off, y: s.y1 + dy * t + ny * off }
+        }
+        if (si === 0) verts.push({ x: s.x1, y: s.y1 })
+        verts.push(at(1 / 3, A * sign))
+        verts.push(at(2 / 3, -A * sign))
+        verts.push({ x: s.x2, y: s.y2 })
+      })
+      const n = verts.length
+      const pts = []
+      const steps = 8
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = verts[Math.max(0, i - 1)]
+        const p1 = verts[i]
+        const p2 = verts[i + 1]
+        const p3 = verts[Math.min(n - 1, i + 2)]
+        for (let k = 0; k < steps; k++) {
+          const t = k / steps
+          const t2 = t * t
+          const t3 = t2 * t
+          const f = function (a, b, c, d) {
+            return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3)
           }
-        })
-        return out
+          pts.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) })
+        }
       }
-      return this.waveSegments()
-    },
-    waveSegments() {
+      pts.push(verts[n - 1])
+      const out = []
+      for (let i = 1; i < pts.length; i++) {
+        out.push({ x1: pts[i - 1].x, y1: pts[i - 1].y, x2: pts[i].x, y2: pts[i].y })
+      }
+      return out
+    },    waveSegments() {
       const out = []
       this.gridLayout.segments.forEach(function (s, si) {
         const dx = s.x2 - s.x1
