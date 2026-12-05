@@ -164,10 +164,10 @@
         </view>
       </template>
 
-      <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord"><view v-if="fabStyle" class="fab-art" :style="fabStyle"></view><text v-else class="fab-plus">＋</text></view>
       <export-canvas ref="exporter"></export-canvas>
       <app-ui ref="ui"></app-ui>
     </view>
+    <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord" :style="fabBoxStyle"><view v-if="fabStyle" class="fab-art" :style="fabArtStyle"></view><text v-else class="fab-plus">＋</text></view>
   </view>
 </template>
 
@@ -221,6 +221,13 @@ export default {
     fabStyle() {
       const raw = FAB_ICONS[this.type]
       return raw ? { backgroundImage: 'url("' + raw + '")' } : null
+    },
+    fabBoxStyle() {
+      return { position: 'absolute', right: '10rpx', bottom: '10rpx', width: '260rpx', height: '260rpx', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }
+    },
+    fabArtStyle() {
+      const raw = FAB_ICONS[this.type]
+      return raw ? { width: '234rpx', height: '234rpx', backgroundImage: 'url("' + raw + '")', backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center center' , transform: 'translateZ(0)' } : null
     },
     typeLabel() {
       return fullLabel(this.type, this.notebook ? this.notebook.kind : '')
@@ -583,6 +590,6 @@ export default {
   box-shadow: none;
 }
 .fab-art { width: 234rpx; height: 234rpx; background-size: contain; background-repeat: no-repeat; background-position: center center; }
-.fab { z-index: 999; }
+.fab { z-index: 9999; }
 .fab-plus { font-size: 110rpx; line-height: 1; color: var(--primary, #9A6B45); }
 </style>

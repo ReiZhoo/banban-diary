@@ -79,7 +79,7 @@ page {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;
   background-image: repeating-linear-gradient(to bottom, transparent 0 62rpx, var(--paper-line, rgba(210,188,150,0.12)) 62rpx 64rpx);
 }
-.page-root { position: relative; min-height: 100%; background-color: var(--bg, #FDF9F0); }
+.page-root { position: relative; min-height: 100vh; background-color: var(--bg, #FDF9F0); }
 .screen { position: relative; z-index: 1; }
 /* 卡片上的胶带贴纸（与 HTML 版一致） */
 .tape {
