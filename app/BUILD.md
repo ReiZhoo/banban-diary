@@ -4,7 +4,7 @@
 
 ## 版本与证书（2.0 必读）
 
-- `app/manifest.json`：`versionName = 2.4.6`，`versionCode = 212`，`appid = __UNI__BC148BA`。
+- `app/manifest.json`：`versionName = 2.4.7`，`versionCode = 213`，`appid = __UNI__BC148BA`。
 - **DCloud 已停止「Android 公共测试证书」用于新应用**。打包时如果还选公共测试证书，会报：
   > [Error] Android公共测试证书存在安全隐患，新应用不再支持使用此证书提交打包
   必须改用「**云端证书**」（免费，按 appid 生成）或「**自有证书**」（上传自己的 .keystore）。
@@ -39,7 +39,7 @@
 ## 三、确认 appid 与版本
 
 1. 双击 `app/manifest.json` →「基础配置」确认 appid 为 `__UNI__BC148BA`。
-2. 确认「应用版本名称」2.4.6、「应用版本号」205（必须比旧包大）。
+2. 确认「应用版本名称」2.4.7、「应用版本号」205（必须比旧包大）。
 3. 若 appid 提示不属于当前账号，点「重新获取」会换 appid——**换 appid 等于换应用**，旧数据无法自动继承，只能走上面的导出/导入。
 
 ## 四、云打包
