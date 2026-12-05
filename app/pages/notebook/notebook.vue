@@ -61,9 +61,17 @@
           <view v-if="!dayRecords.length" class="empty small">
             <text class="muted">{{ listMode === 'calendar' ? '这一天还没写，点右上角记一条' : '这一天还没有打卡' }}</text>
           </view>
-          <view v-for="(r, i) in dayRecords" :key="r.id" @click="openRecord(r)" @longpress.stop="deleteRecordById(r)">
+          <view
+            class="day-item"
+            v-for="(r, i) in dayRecords"
+            :key="r.id"
+            @click="onDayRecordTap(r)"
+            @longpress.stop="onDayRecordLongPress(r)"
+          >
             <record-card :record="r" :notebook="notebook" :tape-index="i"></record-card>
           </view>
+          <!-- 宠物页的记录卡点一下直接进编辑，长按删掉，这里给一句能发现的手势提示 -->
+          <view class="day-tip muted" v-if="listMode === 'checkin' && dayRecords.length">点一下编辑 · 长按删除</view>
         </view>
       </template>
 
@@ -167,7 +175,7 @@
       <export-canvas ref="exporter"></export-canvas>
       <app-ui ref="ui"></app-ui>
     </view>
-    <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord" :style="fabBoxStyle"><text v-if="!fabStyle" class="fab-plus">＋</text></view>
+    <view class="fab" :class="'fab-ic-' + type" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord"><text v-if="!hasFabIcon" class="fab-plus">＋</text></view>
   </view>
 </template>
 
@@ -211,43 +219,20 @@ export default {
       tab: 'walk',
       drinkTab: 'list',
       compareIds: [],
-      rangeDraft: { min: '', max: '' }
+      rangeDraft: { min: '', max: '' },
+      longPressedAt: 0
     }
   },
   computed: {
     type() {
       return this.notebook ? this.notebook.type : 'custom'
     },
-    fabStyle() {
-      const raw = FAB_ICONS[this.type]
-      return raw ? { backgroundImage: 'url("' + raw + '")' } : null
-    },
-    fabBoxStyle() {
-      const raw = FAB_ICONS[this.type]
-      if (!raw) return null
-      return {
-        position: 'fixed', right: '10rpx', bottom: '10rpx',
-        width: '260rpx', height: '260rpx',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        zIndex: 9999,
-        backgroundColor: '#FDF9F0',
-        backgroundImage: 'url("' + raw + '")',
-        backgroundSize: '234rpx 234rpx',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center center',
-        WebkitMaskImage: 'url("' + raw + '")',
-        maskImage: 'url("' + raw + '")',
-        WebkitMaskSize: '234rpx 234rpx',
-        maskSize: '234rpx 234rpx',
-        WebkitMaskRepeat: 'no-repeat',
-        maskRepeat: 'no-repeat',
-        WebkitMaskPosition: 'center center',
-        maskPosition: 'center center'
-      }
-    },
-    fabArtStyle() {
-      const raw = FAB_ICONS[this.type]
-      return raw ? { width: '234rpx', height: '234rpx', backgroundImage: 'url("' + raw + '")', backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center center' , transform: 'translateZ(0)' } : null
+    // 新建图标走「类名 + CSS 背景图」：路径由编译期解析，运行时不做任何图片路径计算。
+    // 之前用 inline style 塞 base64（style 过长整段失效）、用 -webkit-mask（合成层丢失）、
+    // 用 <image :src>（组件在 fixed 容器里不渲染）三种画法，在安卓 WebView 上都表现为
+    // 「图标看不见但点击正常」。现在这条路径不依赖上述任何机制。
+    hasFabIcon() {
+      return !!FAB_ICONS[this.type]
     },
     typeLabel() {
       return fullLabel(this.type, this.notebook ? this.notebook.kind : '')
@@ -412,8 +397,31 @@ export default {
       }).then(function (ok) {
         if (!ok || !self.state) return
         self.state.records = self.state.records.filter(function (x) { return x.id !== r.id })
-        saveState(self.state).then(function () { self.uiToast('已删除') })
+        saveState(self.state).then(function () {
+          self.uiToast('已删除')
+          // 删完要重新取数据，否则列表里还留着这条（之前只在重进页面时才消失）
+          self.load()
+        }).catch(function () {
+          self.uiToast('删除失败')
+        })
       })
+    },
+    // 宠物页：点记录直接进编辑页（不再先过一道只读详情）
+    onDayRecordTap(r) {
+      if (this.justLongPressed()) return
+      if (this.listMode === 'checkin') {
+        this.openEditor({ recordId: r.id })
+        return
+      }
+      this.openRecord(r)
+    },
+    onDayRecordLongPress(r) {
+      this.longPressedAt = Date.now()
+      this.deleteRecordById(r)
+    },
+    // 长按之后如果系统又补发一次 click，别顺手把编辑页推开
+    justLongPressed() {
+      return this.longPressedAt && Date.now() - this.longPressedAt < 700
     },
     openRecord(r) {
       uni.navigateTo({ url: '/pages/record/record?recordId=' + r.id })
@@ -432,6 +440,7 @@ export default {
     addStatus() { this.openEditor({ subtype: 'status' }) },
     openEditor(extra) {
       let url = '/pages/editor/editor?notebookId=' + this.notebookId
+      if (extra && extra.recordId) url += '&recordId=' + extra.recordId
       if (extra && extra.date) url += '&date=' + extra.date
       if (extra && extra.subtype) url += '&subtype=' + extra.subtype
       if (extra && extra.kind) url += '&subtype=' + extra.kind
@@ -561,6 +570,7 @@ export default {
 .tab.on { background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); border-color: var(--primary, #9A6B45); }
 .cal-hint { text-align: center; margin-top: 10rpx; }
 .day-box { margin-top: 18rpx; }
+.day-tip { text-align: center; font-size: 20rpx; margin-top: 12rpx; }
 .day-head { display: flex; align-items: center; margin-top: 18rpx; }
 .day-title { font-size: 30rpx; color: var(--primary, #9A6B45); }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; }
@@ -603,13 +613,21 @@ export default {
 .range-tip { display: block; font-size: 20rpx; margin-top: 8rpx; }
 
 .fab {
-  position: fixed; right: 10rpx; bottom: 10rpx; z-index: 40;
-  width: 260rpx; height: 260rpx; display: flex; align-items: center; justify-content: center;
-  background-color: transparent;
+  position: fixed; right: 12rpx; bottom: 12rpx; z-index: 9999;
+  width: 180rpx; height: 180rpx; display: flex; align-items: center; justify-content: center;
+  background-color: transparent; background-repeat: no-repeat;
+  background-position: center center; background-size: contain;
   border-radius: 0;
   box-shadow: none;
 }
-.fab-art { width: 234rpx; height: 234rpx; background-size: contain; background-repeat: no-repeat; background-position: center center; }
-.fab { z-index: 9999; }
+/* 新建图标：编译期解析的相对路径背景图（见 common/fab-icons.js 的说明）。
+   不用 <image> 组件、不用 inline style，避免运行时路径解析/组件渲染在安卓 WebView 上失效。 */
+.fab-ic-diary { background-image: url('../../static/fab/diary.png'); }
+.fab-ic-drink { background-image: url('../../static/fab/drink.png'); }
+.fab-ic-pet { background-image: url('../../static/fab/pet.png'); }
+.fab-ic-recipe { background-image: url('../../static/fab/recipe.png'); }
+.fab-ic-review { background-image: url('../../static/fab/review.png'); }
+.fab-ic-shopping { background-image: url('../../static/fab/shopping.png'); }
+.fab-ic-travel { background-image: url('../../static/fab/travel.png'); }
 .fab-plus { font-size: 110rpx; line-height: 1; color: var(--primary, #9A6B45); }
 </style>
