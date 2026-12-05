@@ -3,25 +3,20 @@
     <view v-if="type === 'search'" class="ic ic-search">
       <view class="ic-glass"></view>
       <view class="ic-handle"></view>
-      <sticker class="ic-deco" name="wand" :size="32" :rotate="10"></sticker>
     </view>
     <view v-else-if="type === 'more'" class="ic ic-more">
       <view class="ic-dot"></view>
       <view class="ic-dot"></view>
       <view class="ic-dot"></view>
-      <sticker class="ic-deco more" name="clip" :size="30" :rotate="-14"></sticker>
     </view>
     <text v-else class="ic-back">‹</text>
   </view>
 </template>
 
 <script>
-import Sticker from '@/components/Sticker/Sticker.vue'
-
-// 顶栏图标：手绘放大镜 / 三个点 / 返回，角上贴一颗小贴纸做点缀。
+// 顶栏图标：手绘放大镜 / 三个点 / 返回
 export default {
   name: 'IconBtn',
-  components: { Sticker },
   props: {
     type: { type: String, default: 'search' }
   }
@@ -49,7 +44,5 @@ export default {
   width: 10rpx; height: 10rpx; border-radius: 50%;
   background-color: var(--nav-ink, #FFF7DE); margin: 0 4rpx;
 }
-.ic-deco { position: absolute; right: -10rpx; top: -10rpx; }
-.ic-deco.more { right: -12rpx; top: -12rpx; }
 .ic-back { font-size: 52rpx; line-height: 1; color: var(--nav-ink, #FFF7DE); margin-top: -6rpx; }
 </style>

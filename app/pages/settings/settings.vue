@@ -88,7 +88,6 @@
       <view class="paper-card" @longpress="goSelftest">
         <view class="title">关于</view>
         <view class="muted info">斑斑的日记 {{ appVersion }}（数据字典 v3）· 长按这张卡片可打开自检页</view>
-        <sticker name="bunny" :size="92" :rotate="8" class="about-sticker"></sticker>
       </view>
 
       <app-ui ref="ui"></app-ui>
@@ -107,10 +106,9 @@ import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
 import UiArt from '@/components/UiArt/UiArt.vue'
-import Sticker from '@/components/Sticker/Sticker.vue'
 
 export default {
-  components: { TimePicker, ToggleSwitch, UiArt, Sticker, 'app-ui': AppUI },
+  components: { TimePicker, ToggleSwitch, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -128,7 +126,7 @@ export default {
   onShow() {
     this.syncTheme()
     const self = this
-    self.appVersion = '2.4.4'
+    self.appVersion = '2.4.5'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })

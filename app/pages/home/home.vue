@@ -15,8 +15,6 @@
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
 
-      <sticker class="deco-cloud" name="cloud" :size="120" :opacity="0.5"></sticker>
-      <sticker class="deco-heart" name="heart" :size="58" :rotate="12" :opacity="0.75"></sticker>
 
       <view v-if="migrationError" class="paper-card err-card">
         <view class="err-title">旧数据迁移失败</view>
@@ -31,7 +29,6 @@
         <text class="muted">正在打开书架…</text>
       </view>
       <view v-else-if="!notebooks.length" class="empty">
-        <sticker name="note" :size="140" :rotate="-6"></sticker>
         <text class="muted">书架还是空的，点右下角 ＋ 建一个本子</text>
       </view>
 
@@ -61,7 +58,6 @@
 
       <view class="count-line bottom">
         <text class="app-sub">{{ notebooks.length }} 个本子</text>
-        <sticker name="cat" :size="64" :rotate="-8"></sticker>
       </view>
 
       <view v-if="sortMode" class="sort-tip">
@@ -138,11 +134,10 @@ import IconBtn from '@/components/IconBtn/IconBtn.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
 import UiArt from '@/components/UiArt/UiArt.vue'
-import Sticker from '@/components/Sticker/Sticker.vue'
 import { uiVariant, shelfCols } from '@/common/theme-ui.js'
 
 export default {
-  components: { PromptDialog, NotebookCover, IconBtn, UiArt, Sticker, 'app-ui': AppUI },
+  components: { PromptDialog, NotebookCover, IconBtn, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {

@@ -273,4 +273,16 @@ page {
 .page-root .dialog, .page-root .tp-card,
 .page-root .dt-card, .page-root .picker { background-color: var(--dialog-bg, #FDF9F0); }
 
+
+/* 纯净模式：隐藏胶带、涂鸦、封面挂饰等装饰图案 */
+.tape,
+.doodle,
+.doodle-heart,
+.nbc-doodle,
+.nbc-charm,
+.nbc-sticker,
+.jv-spark,
+.jv-cat,
+.jv-tape,
+.journal-head-line { display: none !important; }
 </style>

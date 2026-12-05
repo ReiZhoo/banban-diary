@@ -4,7 +4,6 @@
     <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view class="ed-head">
-        <sticker class="ed-icon" name="pencil" :size="34"></sticker>
         <text v-if="notebook" class="ed-sub">{{ notebook.title }}</text>
       </view>
 
@@ -20,14 +19,12 @@
 
       <view class="field" v-for="f in visibleFields" :key="f.key">
         <view class="field-label">
-          <sticker class="field-icon" :name="fieldIcon(f)" :size="30"></sticker>
           <text>{{ f.label }}</text>
           <text v-if="requiredOf(f)" class="req">*</text>
         </view>
 
         <view v-if="f.kind === 'items'" class="items-box">
           <view v-if="!(form[f.key] && form[f.key].length)" class="items-empty">
-            <sticker class="items-empty-icon" name="bag" :size="56"></sticker>
             <view class="btn-hand" @click="addItem(f.key)">＋ 加一件商品</view>
             <text class="muted scroll-hint">一件商品一张卡，可以左右滑</text>
           </view>
@@ -115,13 +112,12 @@ const OCCURRED_TYPES = ['drink', 'recipe', 'custom']
 
 import FieldControl from '@/components/FieldControl/FieldControl.vue'
 import DateTimeField from '@/components/DateTimeField/DateTimeField.vue'
-import Sticker from '@/components/Sticker/Sticker.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
 import UiArt from '@/components/UiArt/UiArt.vue'
 
 export default {
-  components: { FieldControl, DateTimeField, UiArt, Sticker, 'app-ui': AppUI },
+  components: { FieldControl, DateTimeField, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -183,10 +179,6 @@ export default {
     this.load(query || {})
   },
   methods: {
-    fieldIcon(f) {
-      const m = { text: 'pencil', longtext: 'note', number: 'ruler', money: 'ruler', datetime: 'clock', select: 'star', multi: 'star', bool: 'heart', checks: 'heart', rating: 'star', image: 'camera', images: 'camera', pairs: 'clip', items: 'bag', places: 'bag' }
-      return m[f.kind] || 'star'
-    },
     load(query) {
       const self = this
       ensureReady().then(function (res) {

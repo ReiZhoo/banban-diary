@@ -59,7 +59,6 @@
             <view class="btn-hand mini" @click="addRecord">＋ 记一条</view>
           </view>
           <view v-if="!dayRecords.length" class="empty small">
-            <sticker name="panda" :size="80" :rotate="-6"></sticker>
             <text class="muted">{{ listMode === 'calendar' ? '这一天还没写，点右上角记一条' : '这一天还没有打卡' }}</text>
           </view>
           <view v-for="r in dayRecords" :key="r.id" @click="openRecord(r)">
@@ -192,10 +191,9 @@ import IconBtn from '@/components/IconBtn/IconBtn.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
 import UiArt from '@/components/UiArt/UiArt.vue'
-import Sticker from '@/components/Sticker/Sticker.vue'
 
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, UiArt, Sticker, 'app-ui': AppUI },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {

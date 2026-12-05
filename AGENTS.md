@@ -19,7 +19,7 @@
 - 卡片组件：`components/<Name>Card/<Name>Card.vue`，由 `components/RecordCard` 按类型（感想再按 kind）分发。
 - 封面画风：`common/covers.js` + `components/NotebookCover`（书架与新建选择器共用）；本子可带 `notebook.coverStyle`（a/b/c，封面贴纸样式，长按本子切换）。
 - 主题化 UI：`components/AppUI`（弹窗/菜单/Toast/Loading）+ `common/ui-mixin.js`（页面混入 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`）、`components/IconBtn`（放大镜/三个点）、`components/TimePicker`、`components/ToggleSwitch`。
-- 外观（2.4）：`common/themes.js` 只剩「原木」token；`common/appearance.js` 管主题色（7 套马卡龙色，改 `--primary/--accent/--dialog-bg/--nav-bg`）、壁纸（`static/wallpapers`）、本子样式（`static/covers/{a,b,c}`）。页面 `:class="styleClass" :style="themeStyle"`，`.paper-lines` 绑 `wallpaperStyle`；设置页在 `pages/settings`。
+- 外观（2.4）：`common/themes.js` 只剩「原木」token；`common/appearance.js` 管主题色（6 套取自壁纸的配色，改 `--primary/--accent/--dialog-bg/--nav-bg`）、壁纸（`static/wallpapers`）、本子样式（`static/covers/{a,b,c}`）。页面 `:class="styleClass" :style="themeStyle"`，`.paper-lines` 绑 `wallpaperStyle`；设置页在 `pages/settings`。
 - 导出：`common/export/draw.js`（指令）→ `styles.js`（各样式，感想按 kind 分发）→ `components/ExportCanvas.vue`（落图）。
 - 数据：`common/store.js`（v3 原子写/迁移/备份）、`common/migrate.js`（v2→v3 + 结构归一）、`common/import.js`（导入旧备份）。
 - 奶茶：`common/drinks.js`（统计/历史建议）+ `components/DrinkStats`；宠物：`common/pet.js`（遛狗两态、体重基线、曲线取点）+ `common/chart.js`（平滑曲线）；历史复选：`common/suggest.js`。
@@ -50,7 +50,8 @@
 - **改 JSON 后检查 BOM**：`manifest.json` / `pages.json` 必须无 BOM；`tools/verify-vue.ps1` 本身要带 BOM（Windows PowerShell 5.1 才认中文）。
 - **自定义组件事件不要用 `tap`**：`<icon-btn @tap="...">` 会被 uni-app 当成原生事件，组件里的 `$emit('tap')` 不触发（已踩过：左上角放大镜点了没反应）。改用 `@select` 这类自定义事件名。
 - **computed 按对象引用缓存**：同一个对象只改字段（如 `notebook.coverStyle`）不会触发依赖它的 computed 重算；computed 里要显式读那个字段（`nb.coverStyle`），或者整体换新对象。
-- **`v-if`/`v-else-if`/`v-else` 中间不能插别的元素**：装饰贴纸插在条件链中间会让模板编译失败、整页白屏（已踩过：书架空白页）。装饰要放在条件链外。
+- **纯净模式**：App.vue 末尾统一隐藏 `.tape/.doodle/.nbc-doodle/.nbc-charm/.jv-*`；页面里不要再加贴纸装饰（Sticker 组件保留但不再使用）。
+- **`v-if` / `v-else-if` / `v-else` 中间不能插别的元素**：装饰贴纸插在条件链中间会让模板编译失败、整页白屏（已踩过：书架空白页）。装饰要放在条件链外。
 - **排序模式下要隐藏右下角 ＋**，并把提示条放在 z-index 60：否则「完成」按钮与 ＋ 重叠，点完成会打开新建面板（已踩过）。
 - **拖动排序用 FLIP**：改数组前后各量一次 `.slot` 的 rect，给其他卡片反向 translate + 0.18s 过渡，30ms 后清空；被拖卡片 `transition:none` 跟手。不要退回「直接换位置」。
 - **主题化 UI 统一入口**：页面 `mixins: [uiMixin]` + 模板末尾 `<app-ui ref="ui" />`，用 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`，不要再写 `uni.showModal/showActionSheet/picker`（`App.vue` 崩溃兜底除外）。
