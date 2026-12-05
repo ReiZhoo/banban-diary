@@ -167,7 +167,7 @@
       <export-canvas ref="exporter"></export-canvas>
       <app-ui ref="ui"></app-ui>
     </view>
-    <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord" :style="fabBoxStyle"><view v-if="fabStyle" class="fab-art" :style="fabArtStyle"></view><text v-else class="fab-plus">＋</text></view>
+    <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord" :style="fabBoxStyle"><text v-if="!fabStyle" class="fab-plus">＋</text></view>
   </view>
 </template>
 
@@ -223,7 +223,27 @@ export default {
       return raw ? { backgroundImage: 'url("' + raw + '")' } : null
     },
     fabBoxStyle() {
-      return { position: 'absolute', right: '10rpx', bottom: '10rpx', width: '260rpx', height: '260rpx', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }
+      const raw = FAB_ICONS[this.type]
+      if (!raw) return null
+      return {
+        position: 'fixed', right: '10rpx', bottom: '10rpx',
+        width: '260rpx', height: '260rpx',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        zIndex: 9999,
+        backgroundColor: '#FDF9F0',
+        backgroundImage: 'url("' + raw + '")',
+        backgroundSize: '234rpx 234rpx',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center center',
+        WebkitMaskImage: 'url("' + raw + '")',
+        maskImage: 'url("' + raw + '")',
+        WebkitMaskSize: '234rpx 234rpx',
+        maskSize: '234rpx 234rpx',
+        WebkitMaskRepeat: 'no-repeat',
+        maskRepeat: 'no-repeat',
+        WebkitMaskPosition: 'center center',
+        maskPosition: 'center center'
+      }
     },
     fabArtStyle() {
       const raw = FAB_ICONS[this.type]
