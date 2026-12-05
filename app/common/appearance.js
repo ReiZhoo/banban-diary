@@ -2,15 +2,14 @@
 // 主题色只改导航栏 / 弹窗 / 主色点缀；壁纸是页面底图；本子样式决定书架封面的贴纸插画。
 
 export const COLOR_PRESETS = [
-  { id: 'wood', name: '原木棕', nav: '#E6C9A8', ink: '#6B4F3F', primary: '#B98A5E', accent: '#E8B48C', dialog: '#FFF7E4' },
-  { id: 'sakura', name: '樱花粉', nav: '#F6C9D2', ink: '#7A4A52', primary: '#C9838E', accent: '#F0A9B4', dialog: '#FFF1F2' },
-  { id: 'mint', name: '薄荷绿', nav: '#C4DFCB', ink: '#3F5A4A', primary: '#76A886', accent: '#9CC7A8', dialog: '#F2FBF3' },
-  { id: 'sky', name: '雾霾蓝', nav: '#C2DAE9', ink: '#3E5A6B', primary: '#7FA6BE', accent: '#A8C8DB', dialog: '#F2F9FC' },
-  { id: 'grape', name: '葡萄紫', nav: '#DCC7E0', ink: '#5B3B53', primary: '#A57BAE', accent: '#C9A6D3', dialog: '#FBF3FC' },
-  { id: 'butter', name: '奶油黄', nav: '#F5E6B8', ink: '#6B5326', primary: '#C09A55', accent: '#E7C784', dialog: '#FFFBE8' },
-  { id: 'coral', name: '豆沙红', nav: '#F2C8BC', ink: '#7A4438', primary: '#C08070', accent: '#E3A695', dialog: '#FFF4F0' },
+  { id: 'cream', name: '柔米白', nav: '#EADFCB', ink: '#6B4F3F', primary: '#B79A72', accent: '#DEC8A5', dialog: '#FBF3E4' },
+  { id: 'milk', name: '雾米色', nav: '#E3DCCF', ink: '#5E564A', primary: '#A99B84', accent: '#D3C6B0', dialog: '#F8F4EC' },
+  { id: 'pink', name: '白点粉', nav: '#F6C9D2', ink: '#7A4A52', primary: '#C9838E', accent: '#F0A9B4', dialog: '#FFF1F2' },
+  { id: 'green', name: '白点绿', nav: '#C4DFCB', ink: '#3F5A4A', primary: '#76A886', accent: '#9CC7A8', dialog: '#F2FBF3' },
+  { id: 'yellow', name: '白点黄', nav: '#F5E6B8', ink: '#6B5326', primary: '#C09A55', accent: '#E7C784', dialog: '#FFFBE8' },
+  { id: 'gray', name: '白点灰', nav: '#D9D5CF', ink: '#4A4642', primary: '#8C8680', accent: '#B5AFA8', dialog: '#F7F4F0' }
 ]
-export const DEFAULT_COLOR = 'wood'
+export const DEFAULT_COLOR = 'cream'
 
 export const WALLPAPERS = [
   { id: 'none', name: '无', file: '' },

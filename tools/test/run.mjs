@@ -348,7 +348,7 @@ check('theme: styleClassOf 输出样式类', themesMod.styleClassOf(themesMod.th
 
 // ---------- 外观（主题色 / 壁纸 / 本子样式） ----------
 const appearance = await import('../../app/common/appearance.js')
-check('appearance: 7 套主题色且 id 唯一', appearance.COLOR_PRESETS.length === 7 && (function () {
+check('appearance: 6 套壁纸同源配色且 id 唯一', appearance.COLOR_PRESETS.length === 6 && (function () {
   const ids = appearance.COLOR_PRESETS.map(function (c) { return c.id })
   return ids.every(function (id, i) { return ids.indexOf(id) === i })
 })())

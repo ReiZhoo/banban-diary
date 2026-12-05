@@ -38,7 +38,7 @@
       <view class="paper-card">
         <view class="tape tape-green"></view>
         <view class="title">主题色</view>
-        <view class="muted info">换导航栏与弹窗的颜色，纸张和本子不变</view>
+        <view class="muted info">取自现有壁纸的颜色，可自由选择</view>
         <view class="color-grid">
           <view
             class="color-item"
@@ -128,7 +128,7 @@ export default {
   onShow() {
     this.syncTheme()
     const self = this
-    self.appVersion = '2.4.3'
+    self.appVersion = '2.4.4'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })
@@ -239,7 +239,7 @@ export default {
 /* 主题选择 */
 /* 主题色 */
 .color-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
-.color-item { width: 25%; display: flex; flex-direction: column; align-items: center; margin-bottom: 18rpx; }
+.color-item { width: 33.3%; display: flex; flex-direction: column; align-items: center; margin-bottom: 18rpx; }
 .color-dot {
   width: 84rpx; height: 84rpx; border-radius: 50%;
   border: 3rpx solid var(--line, #C9B79A); overflow: hidden;

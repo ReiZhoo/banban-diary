@@ -28,8 +28,7 @@ export default {
     return {
       themeId: getThemeId(),
       colorId: getColorId(),
-      wallpaperId: getWallpaperId(),
-
+      wallpaperId: getWallpaperId()
     }
   },
   computed: {
@@ -55,7 +54,8 @@ export default {
         backgroundImage: 'url("' + staticFileUrl(w.file) + '")',
         backgroundSize: 'cover',
         backgroundPosition: 'center center',
-        backgroundRepeat: 'no-repeat'
+        backgroundRepeat: 'no-repeat',
+        opacity: 0.62
       }
     }
   },
@@ -79,14 +79,14 @@ export default {
         })
       } catch (e) {}
     },
+    setWallpaperTheme(id) {
+      this.wallpaperId = setWallpaperId(id)
+      return wallpaperById(this.wallpaperId)
+    },
     setColorTheme(id) {
       this.colorId = setColorId(id)
       this.applyNavColor(this.colorTheme)
       return this.colorTheme
-    },
-    setWallpaperTheme(id) {
-      this.wallpaperId = setWallpaperId(id)
-      return wallpaperById(this.wallpaperId)
     },
     uiToast(text, duration) {
       const ui = this.$refs.ui
