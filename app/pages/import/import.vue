@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="card paper-card">
@@ -42,11 +42,16 @@
 import { ensureReady, saveState } from '@/common/store.js'
 import { parseBackup, mergeBackup } from '@/common/import.js'
 import uiMixin from '@/common/ui-mixin.js'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 export default {
+  components: { 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return { text: '', importing: false }
+  },
+  onShow() {
+    this.syncTheme()
   },
   methods: {
     readClipboard() {
@@ -170,11 +175,11 @@ export default {
 .wrap { padding: 20rpx 24rpx calc(180rpx + env(safe-area-inset-bottom)); }
 .title { font-size: 34rpx; margin-bottom: 8rpx; }
 .tip { line-height: 1.7; margin-bottom: 12rpx; }
-.warn { color: #C0654A; }
+.warn { color: var(--danger, #C0654A); }
 .ipt {
-  width: 100%; min-height: 420rpx; background-color: #FFF7DE;
-  border: 3rpx solid #D2BC96; border-radius: 20rpx;
-  padding: 18rpx; font-size: 24rpx; line-height: 1.5; color: #6B4F3F;
+  width: 100%; min-height: 420rpx; background-color: var(--card, #FFF7DE);
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 20rpx;
+  padding: 18rpx; font-size: 24rpx; line-height: 1.5; color: var(--ink, #6B4F3F);
 }
 .ops { display: flex; margin-top: 16rpx; }
 .ops .btn-hand { flex: 1; margin: 0 8rpx; font-size: 27rpx; }
@@ -182,7 +187,7 @@ export default {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
   background-color: rgba(253, 249, 240, 0.96);
-  border-top: 2rpx dashed #E6D6BA;
+  border-top: 2rpx dashed var(--line-soft, #E6D6BA);
 }
 .run { font-size: 32rpx; padding: 22rpx 0; }
 </style>

@@ -84,7 +84,7 @@ export default {
 <style>
 .card-drink {
   position: relative; margin: 20rpx 0; overflow: hidden;
-  border: 3rpx solid #C9B79A;
+  border: 3rpx solid var(--line, #C9B79A);
   border-radius: 10rpx 24rpx 12rpx 22rpx / 22rpx 12rpx 24rpx 10rpx;
   box-shadow: 2rpx 4rpx 0 rgba(154, 107, 69, 0.12);
   transform: rotate(-0.4deg);
@@ -94,7 +94,7 @@ export default {
 .perf { display: flex; justify-content: space-between; padding: 6rpx 10rpx 0; }
 .perf-dot {
   width: 12rpx; height: 12rpx; border-radius: 50%;
-  border: 2rpx solid #B79A72; opacity: 0.7;
+  border: 2rpx solid var(--ink-soft, #B79A72); opacity: 0.7;
 }
 .tag-inner { padding: 8rpx 20rpx 14rpx; }
 .tag-head { display: flex; align-items: baseline; justify-content: space-between; }
@@ -105,7 +105,7 @@ export default {
 .tag-check { display: flex; align-items: center; margin: 0 12rpx 4rpx 0; }
 .box {
   width: 24rpx; height: 24rpx; line-height: 22rpx; text-align: center;
-  border: 2rpx solid #B79A72; border-radius: 4rpx; font-size: 18rpx;
+  border: 2rpx solid var(--ink-soft, #B79A72); border-radius: 4rpx; font-size: 18rpx;
   margin-right: 6rpx; color: #7A5B47;
 }
 .check-text { font-size: 22rpx; }

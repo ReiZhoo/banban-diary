@@ -18,9 +18,11 @@
 import { saveImage, resolvePath, removeImage } from '@/common/store.js'
 import { arrayOf } from '@/common/util.js'
 import uiMixin from '@/common/ui-mixin.js'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 export default {
   name: 'ImageField',
+  components: { 'app-ui': AppUI },
   mixins: [uiMixin],
   props: {
     value: { type: [String, Array], default: '' },
@@ -77,10 +79,10 @@ export default {
 </script>
 
 <style>
-.img-field { background-color: #FFF7DE; border: 3rpx solid #D2BC96; border-radius: 24rpx; padding: 16rpx; }
+.img-field { background-color: var(--card, #FFF7DE); border: 3rpx solid var(--muted, #D2BC96); border-radius: 24rpx; padding: 16rpx; }
 .thumbs { display: flex; flex-wrap: wrap; }
 .thumb-box { position: relative; }
-.thumb { width: 150rpx; height: 150rpx; border-radius: 14rpx; border: 2rpx solid #D2BC96; margin: 0 12rpx 12rpx 0; }
+.thumb { width: 150rpx; height: 150rpx; border-radius: 14rpx; border: 2rpx solid var(--muted, #D2BC96); margin: 0 12rpx 12rpx 0; }
 .ops { display: flex; align-items: center; }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; margin-right: 14rpx; }
 .tip { margin-left: 10rpx; }

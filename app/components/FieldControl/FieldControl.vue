@@ -228,40 +228,40 @@ export default {
 <style>
 .fc { width: 100%; }
 .fc-input {
-  width: 100%; background-color: #FFF7DE; border: 3rpx solid #D2BC96;
+  width: 100%; background-color: var(--card, #FFF7DE); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 20rpx 8rpx 18rpx 10rpx / 10rpx 18rpx 8rpx 20rpx;
-  padding: 16rpx 20rpx; font-size: 30rpx; color: #6B4F3F; height: 88rpx;
+  padding: 16rpx 20rpx; font-size: 30rpx; color: var(--ink, #6B4F3F); height: 88rpx;
 }
 .fc-num-row { display: flex; align-items: center; }
-.money-sign { font-size: 30rpx; color: #9A6B45; margin-right: 8rpx; }
+.money-sign { font-size: 30rpx; color: var(--primary, #9A6B45); margin-right: 8rpx; }
 .fc-num { flex: 1; }
 .fc-chips { display: flex; flex-wrap: wrap; }
 .fc-chip {
-  font-size: 25rpx; color: #9A6B45; border: 3rpx solid #D2BC96;
+  font-size: 25rpx; color: var(--primary, #9A6B45); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 20rpx 8rpx 18rpx 10rpx / 10rpx 18rpx 8rpx 20rpx;
   padding: 8rpx 22rpx; margin: 0 12rpx 12rpx 0;
 }
-.fc-chip.on { background-color: #9A6B45; color: #FDF9F0; border-color: #9A6B45; }
+.fc-chip.on { background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); border-color: var(--primary, #9A6B45); }
 .fc-bool { display: flex; align-items: center; }
 .fc-toggle {
   position: relative; width: 92rpx; height: 50rpx; border-radius: 26rpx;
-  border: 3rpx solid #C9B79A; background-color: #F3E8D2;
+  border: 3rpx solid var(--line, #C9B79A); background-color: var(--bg-soft, #F3E8D2);
   transition: background-color 0.15s;
 }
-.fc-toggle.on { background-color: #A5B494; border-color: #8FA07F; }
+.fc-toggle.on { background-color: var(--green, #A5B494); border-color: var(--green, #8FA07F); }
 .fc-knob {
   position: absolute; top: 4rpx; left: 4rpx; width: 36rpx; height: 36rpx;
-  border-radius: 50%; background-color: #FFFDF4; border: 2rpx solid #C9B79A;
+  border-radius: 50%; background-color: var(--card-soft, #FFFDF4); border: 2rpx solid var(--line, #C9B79A);
   transition: left 0.15s;
 }
-.fc-toggle.on .fc-knob { left: 48rpx; border-color: #8FA07F; }
-.fc-bool-text { margin-left: 14rpx; font-size: 26rpx; color: #9A6B45; }
+.fc-toggle.on .fc-knob { left: 48rpx; border-color: var(--green, #8FA07F); }
+.fc-bool-text { margin-left: 14rpx; font-size: 26rpx; color: var(--primary, #9A6B45); }
 .fc-text-wrap { width: 100%; }
 .fc-suggest {
-  background-color: #FBF4E4; border: 2rpx dashed #D2BC96; border-radius: 16rpx;
+  background-color: var(--bg-soft, #FBF4E4); border: 2rpx dashed var(--muted, #D2BC96); border-radius: 16rpx;
   padding: 10rpx 12rpx 2rpx; margin-bottom: 10rpx;
 }
-.fc-suggest-label { font-size: 20rpx; color: #B79A72; display: block; margin-bottom: 6rpx; }
+.fc-suggest-label { font-size: 20rpx; color: var(--ink-soft, #B79A72); display: block; margin-bottom: 6rpx; }
 .fc-chip-small { font-size: 22rpx; padding: 4rpx 16rpx; margin: 0 10rpx 8rpx 0; }
 .fc-checks { width: 100%; }
 .fc-box { margin-right: 6rpx; font-size: 24rpx; }
@@ -269,7 +269,7 @@ export default {
 .fc-check-input { flex: 1; }
 .fc-add-btn {
   margin-left: 12rpx; padding: 0 24rpx; height: 88rpx; line-height: 82rpx;
-  border: 3rpx solid #9A6B45; border-radius: 20rpx 8rpx 18rpx 10rpx;
-  color: #9A6B45; font-size: 26rpx;
+  border: 3rpx solid var(--primary, #9A6B45); border-radius: 20rpx 8rpx 18rpx 10rpx;
+  color: var(--primary, #9A6B45); font-size: 26rpx;
 }
 </style>

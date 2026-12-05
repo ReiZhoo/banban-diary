@@ -85,22 +85,22 @@ export default {
   padding-top: 16vh;
 }
 .dialog {
-  width: 660rpx; background-color: #FDF9F0;
-  border: 3rpx solid #D2BC96;
+  width: 660rpx; background-color: var(--bg, #FDF9F0);
+  border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 34rpx 12rpx 30rpx 14rpx / 14rpx 30rpx 12rpx 34rpx;
   padding: 34rpx 30rpx 30rpx;
 }
-.dlg-title { font-size: 34rpx; color: #6B4F3F; margin-bottom: 26rpx; text-align: center; }
+.dlg-title { font-size: 34rpx; color: var(--ink, #6B4F3F); margin-bottom: 26rpx; text-align: center; }
 .ipt {
-  background-color: #FFF7DE; border: 3rpx solid #D2BC96;
+  background-color: var(--card, #FFF7DE); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 20rpx; padding: 22rpx 24rpx; width: 100%;
-  font-size: 38rpx; height: 104rpx; color: #6B4F3F;
+  font-size: 38rpx; height: 104rpx; color: var(--ink, #6B4F3F);
 }
 .dlg-row { display: flex; margin-top: 30rpx; }
 .half { flex: 1; margin: 0 10rpx; }
 .dlg-second { margin-top: 22rpx; display: flex; align-items: center; }
-.dlg-label { font-size: 26rpx; color: #9A6B45; margin-right: 16rpx; flex-shrink: 0; }
+.dlg-label { font-size: 26rpx; color: var(--primary, #9A6B45); margin-right: 16rpx; flex-shrink: 0; }
 .ipt-second { flex: 1; width: auto; text-align: center; font-size: 34rpx; height: 88rpx; padding: 0 10rpx; }
-.dlg-hint { font-size: 20rpx; color: #C9B79A; margin-left: 14rpx; }
-.dlg-error { display: block; text-align: center; font-size: 22rpx; color: #C0654A; margin-top: 12rpx; }
+.dlg-hint { font-size: 20rpx; color: var(--line, #C9B79A); margin-left: 14rpx; }
+.dlg-error { display: block; text-align: center; font-size: 22rpx; color: var(--danger, #C0654A); margin-top: 12rpx; }
 </style>

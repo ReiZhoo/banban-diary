@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
@@ -35,6 +35,29 @@
       </view>
 
       <view class="paper-card">
+        <view class="tape tape-green"></view>
+        <view class="title">主题</view>
+        <view class="muted info">换一套纸张与墨色，本子和记录都不变</view>
+        <view class="theme-grid">
+          <view
+            class="theme-item"
+            v-for="t in themes"
+            :key="t.id"
+            :class="{ on: themeId === t.id }"
+            @click="pickTheme(t)"
+          >
+            <view class="theme-swatch" :style="{ backgroundColor: t.colors.bg, borderColor: t.colors.line }">
+              <view class="swatch-card" :style="{ backgroundColor: t.colors.card }"></view>
+              <view class="swatch-dot" :style="{ backgroundColor: t.colors.primary }"></view>
+              <view class="swatch-dot small" :style="{ backgroundColor: t.colors.accent }"></view>
+            </view>
+            <text class="theme-name">{{ t.name }}</text>
+            <text class="theme-desc">{{ t.desc }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="paper-card">
         <view class="title">数据</view>
         <view class="muted info">
           新数据存在 App 私有文件 diary_data_v3.json 里，卸载会删除；旧版 diary_data.json 原样保留不覆盖。
@@ -58,13 +81,15 @@
 <script>
 import { getSettings, saveSettings } from '@/common/notify.js'
 import { ensureReady, exportBackup, exportLegacyV2 } from '@/common/store.js'
+import { THEMES } from '@/common/themes.js'
 import uiMixin from '@/common/ui-mixin.js'
 
 import TimePicker from '@/components/TimePicker/TimePicker.vue'
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch.vue'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 export default {
-  components: { TimePicker, ToggleSwitch },
+  components: { TimePicker, ToggleSwitch, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -75,14 +100,22 @@ export default {
       appVersion: ''
     }
   },
+  computed: {
+    themes() { return THEMES }
+  },
   onShow() {
+    this.syncTheme()
     const self = this
-    self.appVersion = '2.2.0'
+    self.appVersion = '2.3.0'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })
   },
   methods: {
+    pickTheme(t) {
+      this.switchTheme(t.id)
+      this.uiToast('已切换主题：' + t.name)
+    },
     onToggleEnabled(v) {
       this.settings.enabled = !!v
       saveSettings(this.settings)
@@ -160,12 +193,37 @@ export default {
 .chips { display: flex; flex-wrap: wrap; }
 .chip {
   display: inline-flex; align-items: center;
-  background-color: #FFF7DE; border: 3rpx solid #D2BC96;
+  background-color: var(--card, #FFF7DE); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 30rpx 10rpx 28rpx 12rpx / 12rpx 28rpx 10rpx 30rpx;
   padding: 8rpx 24rpx; margin: 8rpx 12rpx 0 0; font-size: 28rpx;
 }
-.chip.on { border-color: #9A6B45; color: #9A6B45; }
-.chip-x { color: #C0654A; }
+.chip.on { border-color: var(--primary, #9A6B45); color: var(--primary, #9A6B45); }
+.chip-x { color: var(--danger, #C0654A); }
 .info { line-height: 1.7; margin-top: 6rpx; }
 .switch-wrap { transform: scale(0.72); transform-origin: right center; width: 84rpx; height: 44rpx; }
+
+/* 主题选择 */
+.theme-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
+.theme-item {
+  width: 48%; margin: 0 4% 20rpx 0;
+  display: flex; flex-direction: column;
+}
+.theme-item:nth-child(2n) { margin-right: 0; }
+.theme-swatch {
+  position: relative; height: 126rpx; border: 3rpx solid var(--line, #C9B79A);
+  border-radius: 18rpx 8rpx 16rpx 10rpx; overflow: hidden; padding: 14rpx;
+}
+.theme-item.on .theme-swatch { box-shadow: 0 0 0 4rpx var(--primary, #9A6B45); }
+.swatch-card {
+  width: 70%; height: 64rpx; border-radius: 8rpx;
+  border: 2rpx solid var(--line-soft, #EFE2CA);
+}
+.swatch-dot {
+  position: absolute; right: 18rpx; bottom: 18rpx;
+  width: 30rpx; height: 30rpx; border-radius: 50%;
+}
+.swatch-dot.small { right: 56rpx; width: 22rpx; height: 22rpx; bottom: 22rpx; }
+.theme-name { font-size: 26rpx; color: var(--ink, #6B4F3F); margin-top: 8rpx; }
+.theme-desc { font-size: 20rpx; color: var(--ink-soft, #9A7B5E); margin-top: 2rpx; }
+.theme-item.on .theme-name { color: var(--primary, #9A6B45); }
 </style>

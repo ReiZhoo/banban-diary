@@ -68,24 +68,24 @@ export default {
 <style>
 .card-pet { padding-top: 26rpx; }
 .walk-head { display: flex; align-items: baseline; }
-.pet-date { font-size: 30rpx; color: #9A6B45; }
-.pet-week { margin-left: 10rpx; font-size: 22rpx; color: #D2BC96; }
+.pet-date { font-size: 30rpx; color: var(--primary, #9A6B45); }
+.pet-week { margin-left: 10rpx; font-size: 22rpx; color: var(--muted, #D2BC96); }
 .walk-state {
-  margin-left: auto; font-size: 21rpx; color: #FFFDF4; background-color: #A5B494;
+  margin-left: auto; font-size: 21rpx; color: var(--card-soft, #FFFDF4); background-color: var(--green, #A5B494);
   border-radius: 14rpx; padding: 2rpx 14rpx;
 }
-.walk-state.off { background-color: #C4B8A8; color: #FFFDF4; }
+.walk-state.off { background-color: var(--muted, #C4B8A8); color: var(--card-soft, #FFFDF4); }
 .walk-meta { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
-.meta-chip { font-size: 23rpx; color: #A5B494; margin-right: 14rpx; }
-.walk-photo { width: 100%; border-radius: 14rpx; margin-top: 12rpx; border: 2rpx solid #D2BC96; }
+.meta-chip { font-size: 23rpx; color: var(--green, #A5B494); margin-right: 14rpx; }
+.walk-photo { width: 100%; border-radius: 14rpx; margin-top: 12rpx; border: 2rpx solid var(--muted, #D2BC96); }
 .weight-row { display: flex; align-items: flex-end; }
-.weight-num { font-size: 64rpx; color: #A5B494; line-height: 1; }
-.weight-unit { font-size: 26rpx; color: #D2BC96; margin-left: 8rpx; }
+.weight-num { font-size: 64rpx; color: var(--green, #A5B494); line-height: 1; }
+.weight-unit { font-size: 26rpx; color: var(--muted, #D2BC96); margin-left: 8rpx; }
 .status-head { display: flex; align-items: baseline; justify-content: space-between; }
-.status-title { font-size: 32rpx; color: #6B4F3F; }
+.status-title { font-size: 32rpx; color: var(--ink, #6B4F3F); }
 .status-chips { display: flex; flex-wrap: wrap; margin-top: 12rpx; }
 .health-chip {
-  font-size: 23rpx; color: #7C8C6C; border: 2rpx solid #A5B494;
+  font-size: 23rpx; color: var(--green, #7C8C6C); border: 2rpx solid var(--green, #A5B494);
   border-radius: 16rpx; padding: 4rpx 16rpx; margin: 0 10rpx 10rpx 0;
 }
 </style>

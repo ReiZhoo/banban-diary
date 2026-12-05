@@ -106,25 +106,25 @@ export default {
 <style>
 .dt-field { display: flex; align-items: center; flex-wrap: wrap; }
 .dt-chip {
-  background-color: #FFF7DE; border: 3rpx solid #D2BC96;
+  background-color: var(--card, #FFF7DE); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 20rpx 8rpx 18rpx 10rpx / 10rpx 18rpx 8rpx 20rpx;
-  padding: 14rpx 22rpx; font-size: 27rpx; color: #6B4F3F; margin-right: 14rpx;
+  padding: 14rpx 22rpx; font-size: 27rpx; color: var(--ink, #6B4F3F); margin-right: 14rpx;
   min-height: 76rpx; display: flex; align-items: center;
 }
-.dt-chip.time { color: #9A6B45; }
+.dt-chip.time { color: var(--primary, #9A6B45); }
 .dt-mask {
   position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 935;
   background-color: rgba(60, 40, 30, 0.4);
   display: flex; align-items: center; justify-content: center; padding: 0 30rpx;
 }
 .dt-card {
-  width: 100%; max-width: 680rpx; background-color: #FDF9F0;
-  border: 3rpx solid #C9B79A; border-radius: 30rpx 14rpx 28rpx 16rpx / 16rpx 28rpx 14rpx 30rpx;
+  width: 100%; max-width: 680rpx; background-color: var(--bg, #FDF9F0);
+  border: 3rpx solid var(--line, #C9B79A); border-radius: 30rpx 14rpx 28rpx 16rpx / 16rpx 28rpx 14rpx 30rpx;
   padding: 28rpx 24rpx 22rpx;
   box-shadow: 0 16rpx 40rpx rgba(92, 64, 51, 0.18);
 }
-.dt-title { text-align: center; font-size: 28rpx; color: #9A6B45; margin-bottom: 8rpx; }
-.dt-selected { text-align: center; font-size: 23rpx; color: #B79A72; margin-top: 8rpx; }
+.dt-title { text-align: center; font-size: 28rpx; color: var(--primary, #9A6B45); margin-bottom: 8rpx; }
+.dt-selected { text-align: center; font-size: 23rpx; color: var(--ink-soft, #B79A72); margin-top: 8rpx; }
 .dt-ops { display: flex; margin-top: 18rpx; }
 .half { flex: 1; margin: 0 8rpx; }
 </style>

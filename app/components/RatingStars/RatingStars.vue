@@ -52,9 +52,9 @@ export default {
 .star-fill {
   position: absolute; left: 0; top: 0; height: 48rpx; overflow: hidden; white-space: nowrap;
 }
-.star-on { font-size: 40rpx; color: #E09A66; width: 44rpx; text-align: center; display: block; }
+.star-on { font-size: 40rpx; color: var(--accent, #E09A66); width: 44rpx; text-align: center; display: block; }
 .tap { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2; }
 .tap.left { left: 0; }
 .tap.right { right: 0; }
-.num { margin-left: 12rpx; color: #9A6B45; font-size: 28rpx; }
+.num { margin-left: 12rpx; color: var(--primary, #9A6B45); font-size: 28rpx; }
 </style>

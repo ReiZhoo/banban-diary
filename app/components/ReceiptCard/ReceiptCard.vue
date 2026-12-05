@@ -47,40 +47,40 @@ export default {
 /* 锯齿边：纸色半圆压在同色系深一点的底上，边缘才看得出来 */
 .serrate {
   height: 18rpx;
-  background-color: #DCC0A0;
-  background-image: radial-gradient(circle at 50% 100%, #FFFDF7 0 10rpx, transparent 11rpx);
+  background-color: var(--line-soft, #DCC0A0);
+  background-image: radial-gradient(circle at 50% 100%, var(--card-soft, #FFFDF7) 0 10rpx, transparent 11rpx);
   background-size: 24rpx 18rpx;
   background-repeat: repeat-x;
 }
 .serrate.bottom {
   transform: rotate(180deg);
-  background-color: #DCC0A0;
+  background-color: var(--line-soft, #DCC0A0);
 }
 .receipt-body {
-  background-color: #FFFDF7;
-  border-left: 3rpx dashed #C9A87C;
-  border-right: 3rpx dashed #C9A87C;
+  background-color: var(--card-soft, #FFFDF7);
+  border-left: 3rpx dashed var(--line, #C9A87C);
+  border-right: 3rpx dashed var(--line, #C9A87C);
   padding: 20rpx 26rpx;
 }
-.shop { text-align: center; font-size: 36rpx; color: #6B4F3F; letter-spacing: 2rpx; }
+.shop { text-align: center; font-size: 36rpx; color: var(--ink, #6B4F3F); letter-spacing: 2rpx; }
 .meta { display: flex; justify-content: center; align-items: center; margin: 10rpx 0 18rpx; }
-.meta-text { font-size: 23rpx; color: #A58B6B; }
+.meta-text { font-size: 23rpx; color: var(--ink-soft, #A58B6B); }
 .tag {
-  margin-left: 12rpx; font-size: 22rpx; color: #9A6B45;
-  border: 2rpx solid #D2BC96; border-radius: 14rpx; padding: 0 10rpx;
+  margin-left: 12rpx; font-size: 22rpx; color: var(--primary, #9A6B45);
+  border: 2rpx solid var(--muted, #D2BC96); border-radius: 14rpx; padding: 0 10rpx;
 }
-.item { padding: 10rpx 0; border-bottom: 2rpx dashed #EFE2CA; }
+.item { padding: 10rpx 0; border-bottom: 2rpx dashed var(--line-soft, #EFE2CA); }
 .item:last-child { border-bottom: none; }
 .item-line { display: flex; justify-content: space-between; align-items: baseline; }
-.item-name { font-size: 30rpx; color: #4F3A2E; }
-.item-price { font-size: 28rpx; color: #9A6B45; }
+.item-name { font-size: 30rpx; color: var(--ink-strong, #4F3A2E); }
+.item-price { font-size: 28rpx; color: var(--primary, #9A6B45); }
 .item-sub { display: flex; align-items: center; margin-top: 4rpx; }
-.qty { font-size: 22rpx; color: #A58B6B; margin-right: 12rpx; }
-.rating { font-size: 22rpx; color: #A58B6B; margin-right: 12rpx; }
+.qty { font-size: 22rpx; color: var(--ink-soft, #A58B6B); margin-right: 12rpx; }
+.rating { font-size: 22rpx; color: var(--ink-soft, #A58B6B); margin-right: 12rpx; }
 .chip {
-  font-size: 20rpx; color: #E09A66; border: 2rpx solid #E09A66;
+  font-size: 20rpx; color: var(--accent, #E09A66); border: 2rpx solid var(--accent, #E09A66);
   border-radius: 12rpx; padding: 0 10rpx; margin-right: 10rpx;
 }
-.note { margin-top: 16rpx; padding-top: 12rpx; border-top: 2rpx dashed #EFE2CA; }
-.receipt-foot { text-align: center; color: #D2BC96; font-size: 22rpx; margin-top: 18rpx; letter-spacing: 4rpx; }
+.note { margin-top: 16rpx; padding-top: 12rpx; border-top: 2rpx dashed var(--line-soft, #EFE2CA); }
+.receipt-foot { text-align: center; color: var(--muted, #D2BC96); font-size: 22rpx; margin-top: 18rpx; letter-spacing: 4rpx; }
 </style>

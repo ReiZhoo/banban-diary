@@ -30,17 +30,17 @@ export default {
 .ic-search { position: relative; width: 44rpx; height: 44rpx; }
 .ic-glass {
   position: absolute; left: 3rpx; top: 3rpx; width: 28rpx; height: 28rpx;
-  border: 4rpx solid #9A6B45; border-radius: 50%;
+  border: 4rpx solid var(--primary, #9A6B45); border-radius: 50%;
   background-color: rgba(255, 247, 222, 0.6);
 }
 .ic-handle {
   position: absolute; right: 5rpx; bottom: 5rpx; width: 18rpx; height: 4rpx;
-  background-color: #9A6B45; border-radius: 3rpx;
+  background-color: var(--primary, #9A6B45); border-radius: 3rpx;
   transform: rotate(45deg); transform-origin: right center;
 }
 .ic-more { display: flex; align-items: center; }
 .ic-dot {
-  width: 11rpx; height: 11rpx; border-radius: 50%; background-color: #9A6B45;
+  width: 11rpx; height: 11rpx; border-radius: 50%; background-color: var(--primary, #9A6B45);
   margin: 0 3rpx;
 }
 </style>

@@ -49,11 +49,11 @@ export default {
 </script>
 
 <style>
-.pair-editor { background-color: #FFFDF4; border: 3rpx solid #EFE2CA; border-radius: 20rpx; padding: 14rpx; }
-.pair { border-bottom: 2rpx dashed #EFE2CA; padding-bottom: 10rpx; margin-bottom: 10rpx; }
+.pair-editor { background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 20rpx; padding: 14rpx; }
+.pair { border-bottom: 2rpx dashed var(--line-soft, #EFE2CA); padding-bottom: 10rpx; margin-bottom: 10rpx; }
 .pair-row { display: flex; align-items: center; }
-.pair-label { flex: 1; font-size: 26rpx; color: #6B4F3F; background-color: #FFF7DE; border-radius: 12rpx; padding: 8rpx 14rpx; }
-.pair-del { width: 48rpx; text-align: center; color: #C0654A; font-size: 26rpx; }
-.pair-text { width: 100%; font-size: 26rpx; color: #6B4F3F; margin-top: 8rpx; min-height: 70rpx; }
+.pair-label { flex: 1; font-size: 26rpx; color: var(--ink, #6B4F3F); background-color: var(--card, #FFF7DE); border-radius: 12rpx; padding: 8rpx 14rpx; }
+.pair-del { width: 48rpx; text-align: center; color: var(--danger, #C0654A); font-size: 26rpx; }
+.pair-text { width: 100%; font-size: 26rpx; color: var(--ink, #6B4F3F); margin-top: 8rpx; min-height: 70rpx; }
 .mini { font-size: 23rpx; padding: 8rpx 20rpx; }
 </style>

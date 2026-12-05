@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
 
@@ -180,9 +180,10 @@ import WeightChart from '@/components/WeightChart/WeightChart.vue'
 import DrinkStats from '@/components/DrinkStats/DrinkStats.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
 import IconBtn from '@/components/IconBtn/IconBtn.vue'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -290,6 +291,7 @@ export default {
     this.notebookId = (query && query.notebookId) || ''
   },
   onShow() {
+    this.syncTheme()
     this.load()
   },
   methods: {
@@ -460,71 +462,71 @@ export default {
 .nb-head { display: flex; align-items: center; margin-bottom: 12rpx; }
 .nb-mark {
   width: 80rpx; height: 80rpx; line-height: 76rpx; text-align: center;
-  border: 3rpx solid #D2BC96; border-radius: 22rpx 34rpx 20rpx 30rpx / 30rpx 20rpx 34rpx 22rpx;
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 22rpx 34rpx 20rpx 30rpx / 30rpx 20rpx 34rpx 22rpx;
   font-size: 34rpx; margin-right: 16rpx;
 }
 .nb-title-box { display: flex; flex-direction: column; }
-.nb-title { font-size: 36rpx; color: #6B4F3F; }
-.nb-sub { font-size: 21rpx; color: #D2BC96; margin-top: 2rpx; }
+.nb-title { font-size: 36rpx; color: var(--ink, #6B4F3F); }
+.nb-sub { font-size: 21rpx; color: var(--muted, #D2BC96); margin-top: 2rpx; }
 .flex1 { flex: 1; }
 .top-btn {
   width: 58rpx; height: 58rpx; line-height: 54rpx; text-align: center;
-  border: 3rpx solid #D2BC96; color: #9A6B45; font-size: 26rpx;
+  border: 3rpx solid var(--muted, #D2BC96); color: var(--primary, #9A6B45); font-size: 26rpx;
   border-radius: 40% 60% 55% 45% / 50% 45% 60% 50%;
 }
 .tabs { display: flex; justify-content: center; margin: 6rpx 0 14rpx; }
 .tab {
-  padding: 10rpx 30rpx; margin: 0 10rpx; font-size: 27rpx; color: #9A6B45;
-  border: 3rpx solid #D2BC96; border-radius: 24rpx 10rpx 22rpx 12rpx / 12rpx 22rpx 10rpx 24rpx;
+  padding: 10rpx 30rpx; margin: 0 10rpx; font-size: 27rpx; color: var(--primary, #9A6B45);
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 24rpx 10rpx 22rpx 12rpx / 12rpx 22rpx 10rpx 24rpx;
 }
-.tab.on { background-color: #9A6B45; color: #FDF9F0; border-color: #9A6B45; }
+.tab.on { background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); border-color: var(--primary, #9A6B45); }
 .cal-hint { text-align: center; margin-top: 10rpx; }
 .day-box { margin-top: 18rpx; }
 .day-head { display: flex; align-items: center; margin-top: 18rpx; }
-.day-title { font-size: 30rpx; color: #9A6B45; }
+.day-title { font-size: 30rpx; color: var(--primary, #9A6B45); }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; }
 .empty { display: flex; flex-direction: column; align-items: center; padding: 120rpx 0; }
 .empty.small { padding: 40rpx 0; }
-.empty-face { font-size: 110rpx; color: #D2BC96; margin-bottom: 18rpx; }
+.empty-face { font-size: 110rpx; color: var(--muted, #D2BC96); margin-bottom: 18rpx; }
 .grid2 { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .cell { width: 48.5%; margin-bottom: 20rpx; overflow: hidden; }
 .row-cell { margin-bottom: 6rpx; }
-.todo-box { margin-top: 16rpx; background-color: #FFFDF4; border: 3rpx solid #EFE2CA; border-radius: 24rpx; overflow: hidden; }
+.todo-box { margin-top: 16rpx; background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 24rpx; overflow: hidden; }
 .todo-tip { text-align: center; margin-top: 14rpx; }
 .export-btn { margin-top: 20rpx; }
 .compare { margin: 10rpx 0; }
-.compare-title { font-size: 24rpx; color: #A5B494; }
+.compare-title { font-size: 24rpx; color: var(--green, #A5B494); }
 .chips { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
 .chip {
-  font-size: 23rpx; color: #9A6B45; border: 3rpx solid #D2BC96;
+  font-size: 23rpx; color: var(--primary, #9A6B45); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 20rpx; padding: 6rpx 20rpx; margin: 0 12rpx 10rpx 0;
 }
-.chip.on { background-color: #A5B494; color: #FFFDF4; border-color: #A5B494; }
+.chip.on { background-color: var(--green, #A5B494); color: var(--card-soft, #FFFDF4); border-color: var(--green, #A5B494); }
 
 /* 体重基线 */
 .range-box {
   margin: 14rpx 0 6rpx; padding: 16rpx 18rpx;
-  background-color: #FBFDF4; border: 3rpx dashed #CBD6BF; border-radius: 20rpx;
+  background-color: var(--card-soft, #FBFDF4); border: 3rpx dashed #CBD6BF; border-radius: 20rpx;
 }
 .range-head { display: flex; align-items: baseline; justify-content: space-between; }
-.range-title { font-size: 24rpx; color: #7C8C6C; }
-.range-state { font-size: 22rpx; color: #A5B494; }
-.range-state.off { color: #C4B8A8; }
+.range-title { font-size: 24rpx; color: var(--green, #7C8C6C); }
+.range-state { font-size: 22rpx; color: var(--green, #A5B494); }
+.range-state.off { color: var(--muted, #C4B8A8); }
 .range-row { display: flex; align-items: center; margin-top: 12rpx; }
 .range-input {
   width: 150rpx; height: 76rpx; line-height: 76rpx; text-align: center;
-  background-color: #FFFDF4; border: 3rpx solid #CBD6BF; border-radius: 14rpx;
-  font-size: 30rpx; color: #5F6B4F;
+  background-color: var(--card-soft, #FFFDF4); border: 3rpx solid #CBD6BF; border-radius: 14rpx;
+  font-size: 30rpx; color: var(--ink, #5F6B4F);
 }
-.range-tilde { margin: 0 12rpx; color: #A5B494; }
-.range-unit { margin-left: 8rpx; font-size: 23rpx; color: #A5B494; }
-.range-save { margin-left: auto; border-color: #A5B494; color: #7C8C6C; }
+.range-tilde { margin: 0 12rpx; color: var(--green, #A5B494); }
+.range-unit { margin-left: 8rpx; font-size: 23rpx; color: var(--green, #A5B494); }
+.range-save { margin-left: auto; border-color: var(--green, #A5B494); color: var(--green, #7C8C6C); }
 .range-tip { display: block; font-size: 20rpx; margin-top: 8rpx; }
 
 .fab {
   position: fixed; right: 40rpx; bottom: 70rpx; z-index: 40;
   width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
-  background-color: #9A6B45; color: #FDF9F0; font-size: 56rpx;
+  background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); font-size: 56rpx;
   border-radius: 45% 55% 48% 52% / 52% 48% 55% 45%;
   box-shadow: 0 6rpx 20rpx rgba(92, 64, 51, 0.3);
 }

@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view v-if="!record" class="empty">
@@ -35,9 +35,10 @@ import uiMixin from '@/common/ui-mixin.js'
 
 import RecordCard from '@/components/RecordCard/RecordCard.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 export default {
-  components: { RecordCard, ExportCanvas },
+  components: { RecordCard, ExportCanvas, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -61,6 +62,7 @@ export default {
     this.recordId = (query && query.recordId) || ''
   },
   onShow() {
+    this.syncTheme()
     this.load()
   },
   methods: {
@@ -154,8 +156,8 @@ export default {
 <style>
 .wrap { padding: 20rpx 24rpx 60rpx; }
 .rec-head { display: flex; align-items: baseline; margin-bottom: 8rpx; }
-.rec-title { font-size: 32rpx; color: #6B4F3F; }
-.rec-sub { margin-left: 12rpx; font-size: 21rpx; color: #D2BC96; }
+.rec-title { font-size: 32rpx; color: var(--ink, #6B4F3F); }
+.rec-sub { margin-left: 12rpx; font-size: 21rpx; color: var(--muted, #D2BC96); }
 .ops { display: flex; margin-top: 26rpx; }
 .ops .btn-hand { flex: 1; margin: 0 8rpx; font-size: 28rpx; }
 .empty { display: flex; justify-content: center; padding: 200rpx 0; }

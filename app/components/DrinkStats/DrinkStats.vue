@@ -119,48 +119,48 @@ export default {
 <style>
 .ds { margin-top: 8rpx; }
 .ds-summary {
-  display: flex; background-color: #FBFDF4; border: 3rpx solid #D6E0C9;
+  display: flex; background-color: var(--card-soft, #FBFDF4); border: 3rpx solid #D6E0C9;
   border-radius: 22rpx 10rpx 20rpx 12rpx / 12rpx 20rpx 10rpx 22rpx;
   padding: 18rpx 10rpx; margin-bottom: 14rpx;
 }
 .sum-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
-.sum-num { font-size: 34rpx; color: #5F6B4F; }
-.sum-label { font-size: 20rpx; color: #A5B494; margin-top: 2rpx; }
+.sum-num { font-size: 34rpx; color: var(--ink, #5F6B4F); }
+.sum-label { font-size: 20rpx; color: var(--green, #A5B494); margin-top: 2rpx; }
 .ds-tabs { display: flex; justify-content: center; margin-bottom: 12rpx; }
 .ds-tab {
-  padding: 8rpx 24rpx; margin: 0 8rpx; font-size: 24rpx; color: #7C8C6C;
+  padding: 8rpx 24rpx; margin: 0 8rpx; font-size: 24rpx; color: var(--green, #7C8C6C);
   border: 3rpx solid #CBD6BF; border-radius: 22rpx 10rpx 20rpx 12rpx;
 }
-.ds-tab.on { background-color: #A5B494; color: #FFFDF4; border-color: #A5B494; }
+.ds-tab.on { background-color: var(--green, #A5B494); color: var(--card-soft, #FFFDF4); border-color: var(--green, #A5B494); }
 
-.freq { background-color: #FFFDF4; border: 3rpx solid #E6E0CC; border-radius: 20rpx; padding: 14rpx 12rpx; }
+.freq { background-color: var(--card-soft, #FFFDF4); border: 3rpx solid #E6E0CC; border-radius: 20rpx; padding: 14rpx 12rpx; }
 .freq-switch { display: flex; justify-content: flex-end; }
-.fs { font-size: 21rpx; color: #B79A72; padding: 4rpx 16rpx; border: 2rpx solid #E6D6BA; border-radius: 16rpx; margin-left: 8rpx; }
-.fs.on { color: #FFFDF4; background-color: #E09A66; border-color: #E09A66; }
+.fs { font-size: 21rpx; color: var(--ink-soft, #B79A72); padding: 4rpx 16rpx; border: 2rpx solid var(--line-soft, #E6D6BA); border-radius: 16rpx; margin-left: 8rpx; }
+.fs.on { color: var(--card-soft, #FFFDF4); background-color: var(--accent, #E09A66); border-color: var(--accent, #E09A66); }
 .bars { display: flex; align-items: flex-end; justify-content: space-between; height: 220rpx; margin-top: 16rpx; }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.bar-num { font-size: 17rpx; color: #C9A87C; margin-bottom: 2rpx; }
+.bar-num { font-size: 17rpx; color: var(--line, #C9A87C); margin-bottom: 2rpx; }
 .bar {
   width: 62%; max-width: 26rpx; min-height: 3rpx;
-  background-color: #E09A66; border-radius: 8rpx 8rpx 2rpx 2rpx;
+  background-color: var(--accent, #E09A66); border-radius: 8rpx 8rpx 2rpx 2rpx;
 }
-.bar.zero { background-color: #EFE2CA; }
-.bar-label { font-size: 16rpx; color: #C9B79A; margin-top: 6rpx; }
+.bar.zero { background-color: var(--line-soft, #EFE2CA); }
+.bar-label { font-size: 16rpx; color: var(--line, #C9B79A); margin-top: 6rpx; }
 .freq-tip { display: block; text-align: center; margin-top: 10rpx; font-size: 21rpx; }
 
-.rank { background-color: #FFFDF4; border: 3rpx solid #E6E0CC; border-radius: 20rpx; padding: 10rpx 16rpx; }
-.rank-row { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 2rpx dashed #EFE2CA; }
+.rank { background-color: var(--card-soft, #FFFDF4); border: 3rpx solid #E6E0CC; border-radius: 20rpx; padding: 10rpx 16rpx; }
+.rank-row { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 2rpx dashed var(--line-soft, #EFE2CA); }
 .rank-row:last-child { border-bottom: none; }
 .rank-no {
-  width: 40rpx; font-size: 26rpx; color: #C9B79A; text-align: center;
+  width: 40rpx; font-size: 26rpx; color: var(--line, #C9B79A); text-align: center;
 }
-.rank-no.top { color: #E09A66; }
+.rank-no.top { color: var(--accent, #E09A66); }
 .rank-main { flex: 1; margin: 0 12rpx; }
 .rank-line { display: flex; align-items: baseline; justify-content: space-between; }
-.rank-name { font-size: 26rpx; color: #6B4F3F; }
-.rank-count { font-size: 21rpx; color: #A5B494; }
+.rank-name { font-size: 26rpx; color: var(--ink, #6B4F3F); }
+.rank-count { font-size: 21rpx; color: var(--green, #A5B494); }
 .rank-bar { height: 10rpx; background-color: #F1E8D5; border-radius: 6rpx; margin-top: 6rpx; }
-.rank-fill { height: 10rpx; background-color: #A5B494; border-radius: 6rpx; }
-.rank-spend { font-size: 21rpx; color: #B79A72; }
+.rank-fill { height: 10rpx; background-color: var(--green, #A5B494); border-radius: 6rpx; }
+.rank-spend { font-size: 21rpx; color: var(--ink-soft, #B79A72); }
 .ds-empty { text-align: center; padding: 40rpx 0; }
 </style>

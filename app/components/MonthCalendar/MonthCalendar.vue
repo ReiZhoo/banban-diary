@@ -71,24 +71,24 @@ export default {
 .cal-head { display: flex; align-items: center; justify-content: center; }
 .nav-btn {
   width: 64rpx; height: 64rpx; line-height: 60rpx; text-align: center;
-  border: 3rpx solid #D2BC96; border-radius: 40% 60% 55% 45% / 50% 45% 60% 50%;
-  color: #9A6B45; font-size: 36rpx; margin: 0 30rpx;
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 40% 60% 55% 45% / 50% 45% 60% 50%;
+  color: var(--primary, #9A6B45); font-size: 36rpx; margin: 0 30rpx;
 }
 .ym { font-size: 40rpx; min-width: 220rpx; text-align: center; }
 .grid { display: flex; flex-wrap: wrap; margin-top: 16rpx; }
-.dow { width: 14.28%; text-align: center; color: #D2BC96; font-size: 26rpx; padding: 12rpx 0; }
+.dow { width: 14.28%; text-align: center; color: var(--muted, #D2BC96); font-size: 26rpx; padding: 12rpx 0; }
 .cell { width: 14.28%; height: 84rpx; display: flex; align-items: center; justify-content: center; }
 .ring {
   position: relative; width: 76rpx; height: 76rpx;
-  border: 4rpx solid #9A6B45;
+  border: 4rpx solid var(--primary, #9A6B45);
   border-radius: 50% 45% 52% 48% / 48% 52% 45% 55%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.ring-walked { border-color: #A5B494; background-color: rgba(165, 180, 148, 0.16); }
-.ring-missed { border-color: #C4B8A8; border-style: dashed; background-color: rgba(196, 184, 168, 0.12); }
+.ring-walked { border-color: var(--green, #A5B494); background-color: rgba(165, 180, 148, 0.16); }
+.ring-missed { border-color: var(--muted, #C4B8A8); border-style: dashed; background-color: rgba(196, 184, 168, 0.12); }
 .ring-missed .daynum { color: #B3A595; }
 .daynum { font-size: 30rpx; }
-.daynum.today { color: #E09A66; }
+.daynum.today { color: var(--accent, #E09A66); }
 .dots { display: flex; }
 .dot { width: 10rpx; height: 10rpx; border-radius: 50%; margin: 0 3rpx; margin-top: 4rpx; }
 </style>

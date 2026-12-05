@@ -23,7 +23,7 @@ export default {
 
 <style>
 .card-generic { padding-top: 26rpx; }
-.g-title { font-size: 36rpx; color: #6B4F3F; margin-bottom: 10rpx; }
-.g-date { display: block; font-size: 20rpx; color: #D2BC96; margin-bottom: 6rpx; }
-.g-body .bv-line { font-size: 28rpx; color: #6B4F3F; }
+.g-title { font-size: 36rpx; color: var(--ink, #6B4F3F); margin-bottom: 10rpx; }
+.g-date { display: block; font-size: 20rpx; color: var(--muted, #D2BC96); margin-bottom: 6rpx; }
+.g-body .bv-line { font-size: 28rpx; color: var(--ink, #6B4F3F); }
 </style>

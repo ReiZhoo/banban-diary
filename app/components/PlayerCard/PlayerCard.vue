@@ -55,37 +55,37 @@ export default {
 
 <style>
 .card-player {
-  margin: 20rpx 0; background-color: #FFF9EC;
-  border: 3rpx solid #D9C6A6; border-radius: 30rpx 12rpx 28rpx 14rpx / 14rpx 28rpx 12rpx 30rpx;
+  margin: 20rpx 0; background-color: var(--card-soft, #FFF9EC);
+  border: 3rpx solid var(--line, #D9C6A6); border-radius: 30rpx 12rpx 28rpx 14rpx / 14rpx 28rpx 12rpx 30rpx;
   padding: 24rpx;
 }
 .player-top { display: flex; }
 .player-cover {
   width: 190rpx; height: 190rpx; border-radius: 20rpx; overflow: hidden;
-  background-color: #F1E4CD; border: 3rpx solid #D9C6A6;
+  background-color: var(--bg-soft, #F1E4CD); border: 3rpx solid var(--line, #D9C6A6);
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .cover-img { width: 100%; height: 100%; }
-.cover-fallback { font-size: 90rpx; color: #D2BC96; }
+.cover-fallback { font-size: 90rpx; color: var(--muted, #D2BC96); }
 .player-info { flex: 1; min-width: 0; margin-left: 24rpx; display: flex; flex-direction: column; }
-.p-name { font-size: 36rpx; color: #4F3A2E; word-break: break-all; }
-.p-artist { font-size: 24rpx; color: #A58B6B; margin-top: 4rpx; }
+.p-name { font-size: 36rpx; color: var(--ink-strong, #4F3A2E); word-break: break-all; }
+.p-artist { font-size: 24rpx; color: var(--ink-soft, #A58B6B); margin-top: 4rpx; }
 .p-bar {
-  position: relative; height: 8rpx; background-color: #EADCC4; border-radius: 4rpx;
+  position: relative; height: 8rpx; background-color: var(--line-soft, #EADCC4); border-radius: 4rpx;
   margin-top: 26rpx; width: 100%;
 }
-.p-bar-fill { height: 8rpx; background-color: #E09A66; border-radius: 4rpx; }
+.p-bar-fill { height: 8rpx; background-color: var(--accent, #E09A66); border-radius: 4rpx; }
 .p-dot {
   position: absolute; top: -6rpx; width: 20rpx; height: 20rpx; border-radius: 50%;
-  background-color: #E09A66; margin-left: -10rpx;
+  background-color: var(--accent, #E09A66); margin-left: -10rpx;
 }
 .p-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 14rpx; }
-.p-time { font-size: 22rpx; color: #D2BC96; }
+.p-time { font-size: 22rpx; color: var(--muted, #D2BC96); }
 .p-play {
   width: 64rpx; height: 64rpx; line-height: 60rpx; text-align: center;
-  border-radius: 50%; background-color: #9A6B45; color: #FFF7DE; font-size: 26rpx;
+  border-radius: 50%; background-color: var(--primary, #9A6B45); color: var(--card, #FFF7DE); font-size: 26rpx;
 }
-.p-date { margin-top: 8rpx; font-size: 20rpx; color: #D2BC96; }
-.p-review { margin-top: 16rpx; padding-top: 12rpx; border-top: 2rpx dashed #E6D6BA; }
+.p-date { margin-top: 8rpx; font-size: 20rpx; color: var(--muted, #D2BC96); }
+.p-review { margin-top: 16rpx; padding-top: 12rpx; border-top: 2rpx dashed var(--line-soft, #E6D6BA); }
 .p-review .bv-line { font-size: 27rpx; color: #7A5B47; }
 </style>

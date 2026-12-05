@@ -180,13 +180,13 @@ export default {
 </script>
 
 <style>
-.chart-box { margin: 16rpx 0; background-color: #FFFDF4; border: 3rpx solid #D2BC96; border-radius: 24rpx; padding: 16rpx; }
+.chart-box { margin: 16rpx 0; background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--muted, #D2BC96); border-radius: 24rpx; padding: 16rpx; }
 .chart-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 8rpx 6rpx; }
-.chart-title { font-size: 24rpx; color: #9A6B45; }
-.chart-range { font-size: 20rpx; color: #A5B494; }
+.chart-title { font-size: 24rpx; color: var(--primary, #9A6B45); }
+.chart-range { font-size: 20rpx; color: var(--green, #A5B494); }
 .chart { display: block; }
 .legend { display: flex; flex-wrap: wrap; margin-top: 10rpx; }
 .legend-item { display: flex; align-items: center; margin-right: 18rpx; }
 .legend-dot { width: 14rpx; height: 14rpx; border-radius: 50%; margin-right: 8rpx; }
-.legend-text { font-size: 21rpx; color: #6B4F3F; }
+.legend-text { font-size: 21rpx; color: var(--ink, #6B4F3F); }
 </style>

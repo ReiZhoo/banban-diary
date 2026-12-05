@@ -43,35 +43,35 @@ export default {
 
 <style>
 .card-ticket {
-  display: flex; margin: 20rpx 0; background-color: #FFF9EC;
-  border: 3rpx solid #D9C6A6;
+  display: flex; margin: 20rpx 0; background-color: var(--card-soft, #FFF9EC);
+  border: 3rpx solid var(--line, #D9C6A6);
   border-radius: 18rpx 26rpx 18rpx 26rpx;
   overflow: hidden;
 }
 .ticket-main { flex: 1; min-width: 0; padding: 24rpx 24rpx 22rpx; }
-.ticket-head { font-size: 22rpx; letter-spacing: 8rpx; color: #C0654A; }
-.ticket-title { font-size: 40rpx; color: #4F3A2E; margin: 8rpx 0 6rpx; word-break: break-all; }
+.ticket-head { font-size: 22rpx; letter-spacing: 8rpx; color: var(--danger, #C0654A); }
+.ticket-title { font-size: 40rpx; color: var(--ink-strong, #4F3A2E); margin: 8rpx 0 6rpx; word-break: break-all; }
 .ticket-rating { margin-bottom: 10rpx; }
 .ticket-meta { display: flex; flex-direction: column; }
-.row { font-size: 24rpx; color: #A58B6B; line-height: 1.6; word-break: break-all; }
+.row { font-size: 24rpx; color: var(--ink-soft, #A58B6B); line-height: 1.6; word-break: break-all; }
 .tags { display: flex; flex-wrap: wrap; margin-top: 6rpx; }
 .tag {
-  font-size: 20rpx; color: #A5B494; border: 2rpx solid #A5B494;
+  font-size: 20rpx; color: var(--green, #A5B494); border: 2rpx solid var(--green, #A5B494);
   border-radius: 12rpx; padding: 0 10rpx; margin-right: 8rpx;
 }
-.ticket-review { margin-top: 14rpx; padding-top: 12rpx; border-top: 2rpx dashed #E6D6BA; }
+.ticket-review { margin-top: 14rpx; padding-top: 12rpx; border-top: 2rpx dashed var(--line-soft, #E6D6BA); }
 .ticket-review .bv-line { font-size: 27rpx; color: #7A5B47; }
 .ticket-stub {
-  position: relative; width: 132rpx; flex-shrink: 0; border-left: 3rpx dashed #D9C6A6;
+  position: relative; width: 132rpx; flex-shrink: 0; border-left: 3rpx dashed var(--line, #D9C6A6);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 20rpx 8rpx;
 }
 .notch {
   position: absolute; width: 30rpx; height: 30rpx; border-radius: 50%;
-  background-color: #FDF9F0; border: 3rpx solid #D9C6A6;
+  background-color: var(--bg, #FDF9F0); border: 3rpx solid var(--line, #D9C6A6);
 }
 .notch.top { top: -20rpx; left: -18rpx; }
 .notch.bottom { bottom: -20rpx; left: -18rpx; }
-.stub-price { font-size: 28rpx; color: #C0654A; }
-.stub-code { margin-top: 10rpx; font-size: 19rpx; color: #D2BC96; }
+.stub-price { font-size: 28rpx; color: var(--danger, #C0654A); }
+.stub-code { margin-top: 10rpx; font-size: 19rpx; color: var(--muted, #D2BC96); }
 </style>

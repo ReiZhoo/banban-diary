@@ -95,25 +95,25 @@ export default {
   display: flex; align-items: center; justify-content: center; padding: 0 32rpx;
 }
 .tp-card {
-  width: 100%; max-width: 660rpx; background-color: #FDF9F0;
-  border: 3rpx solid #C9B79A; border-radius: 30rpx 14rpx 28rpx 16rpx / 16rpx 28rpx 14rpx 30rpx;
+  width: 100%; max-width: 660rpx; background-color: var(--bg, #FDF9F0);
+  border: 3rpx solid var(--line, #C9B79A); border-radius: 30rpx 14rpx 28rpx 16rpx / 16rpx 28rpx 14rpx 30rpx;
   padding: 28rpx 24rpx 24rpx;
   box-shadow: 0 16rpx 40rpx rgba(92, 64, 51, 0.18);
 }
-.tp-title { text-align: center; font-size: 28rpx; color: #9A6B45; }
-.tp-preview { text-align: center; font-size: 62rpx; color: #6B4F3F; line-height: 1.2; margin: 6rpx 0 10rpx; }
-.tp-label { display: block; font-size: 21rpx; color: #B79A72; margin: 10rpx 0 6rpx; }
+.tp-title { text-align: center; font-size: 28rpx; color: var(--primary, #9A6B45); }
+.tp-preview { text-align: center; font-size: 62rpx; color: var(--ink, #6B4F3F); line-height: 1.2; margin: 6rpx 0 10rpx; }
+.tp-label { display: block; font-size: 21rpx; color: var(--ink-soft, #B79A72); margin: 10rpx 0 6rpx; }
 .tp-row { white-space: nowrap; width: 100%; }
 .tp-chip {
   display: inline-block; width: 84rpx; text-align: center;
   margin-right: 10rpx; padding: 12rpx 0; font-size: 27rpx;
-  color: #9A6B45; border: 3rpx solid #E6D6BA; border-radius: 16rpx;
-  background-color: #FFF7DE;
+  color: var(--primary, #9A6B45); border: 3rpx solid var(--line-soft, #E6D6BA); border-radius: 16rpx;
+  background-color: var(--card, #FFF7DE);
 }
-.tp-chip.on { background-color: #9A6B45; border-color: #9A6B45; color: #FDF9F0; }
+.tp-chip.on { background-color: var(--primary, #9A6B45); border-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); }
 .tp-fine { display: flex; align-items: center; justify-content: center; margin-top: 16rpx; }
 .tp-fine .mini { font-size: 24rpx; padding: 8rpx 24rpx; }
-.tp-now { font-size: 30rpx; color: #6B4F3F; margin: 0 24rpx; min-width: 120rpx; text-align: center; }
+.tp-now { font-size: 30rpx; color: var(--ink, #6B4F3F); margin: 0 24rpx; min-width: 120rpx; text-align: center; }
 .tp-ops { display: flex; margin-top: 20rpx; }
 .half { flex: 1; margin: 0 8rpx; }
 </style>

@@ -82,18 +82,18 @@ export default {
 </script>
 
 <style>
-.block-editor { background-color: #FFF7DE; border: 3rpx solid #D2BC96; border-radius: 24rpx; padding: 18rpx; }
+.block-editor { background-color: var(--card, #FFF7DE); border: 3rpx solid var(--muted, #D2BC96); border-radius: 24rpx; padding: 18rpx; }
 .blk { margin-bottom: 12rpx; }
 .blk-text {
   width: 100%; min-height: 120rpx; font-size: 30rpx; line-height: 1.7;
-  color: #6B4F3F; background-color: transparent;
+  color: var(--ink, #6B4F3F); background-color: transparent;
 }
 .blk-img-box { position: relative; display: inline-block; }
-.blk-img { width: 420rpx; border-radius: 14rpx; border: 2rpx solid #D2BC96; }
+.blk-img { width: 420rpx; border-radius: 14rpx; border: 2rpx solid var(--muted, #D2BC96); }
 .blk-del {
   position: absolute; right: -14rpx; top: -14rpx; width: 48rpx; height: 48rpx;
   line-height: 44rpx; text-align: center; border-radius: 50%;
-  background-color: #C0654A; color: #FFF7DE; font-size: 26rpx;
+  background-color: var(--danger, #C0654A); color: var(--card, #FFF7DE); font-size: 26rpx;
 }
 .blk-ops { display: flex; margin-top: 8rpx; }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; margin-right: 14rpx; }

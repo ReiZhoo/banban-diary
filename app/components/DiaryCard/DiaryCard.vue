@@ -25,7 +25,7 @@ export default {
 <style>
 .card-diary { padding-top: 30rpx; }
 .diary-date { display: flex; align-items: baseline; margin-bottom: 14rpx; }
-.date-main { font-size: 38rpx; color: #9A6B45; }
-.date-sub { margin-left: 14rpx; font-size: 24rpx; color: #D2BC96; }
-.diary-doodle { position: absolute; right: 24rpx; bottom: 18rpx; color: #D2BC96; font-size: 34rpx; opacity: 0.6; }
+.date-main { font-size: 38rpx; color: var(--primary, #9A6B45); }
+.date-sub { margin-left: 14rpx; font-size: 24rpx; color: var(--muted, #D2BC96); }
+.diary-doodle { position: absolute; right: 24rpx; bottom: 18rpx; color: var(--muted, #D2BC96); font-size: 34rpx; opacity: 0.6; }
 </style>

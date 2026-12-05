@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="st-head">
@@ -29,8 +29,10 @@ import { toggleWalk, walkStateByDate, normalizeWeightRange, weightRangeOf } from
 import { smoothSegments } from '@/common/chart.js'
 import { drinkStats } from '@/common/drinks.js'
 import { toggleToken } from '@/common/suggest.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 export default {
+  mixins: [uiMixin],
   data() {
     return { results: [] }
   },
@@ -40,6 +42,7 @@ export default {
     }
   },
   onShow() {
+    this.syncTheme()
     this.run()
   },
   methods: {
@@ -162,12 +165,12 @@ export default {
 <style>
 .wrap { padding: 20rpx 24rpx; }
 .st-head { display: flex; align-items: baseline; margin-bottom: 16rpx; }
-.st-title { font-size: 36rpx; color: #6B4F3F; }
-.st-sub { margin-left: 12rpx; font-size: 22rpx; color: #D2BC96; }
-.st-item { display: flex; align-items: flex-start; padding: 12rpx 0; border-bottom: 2rpx dashed #EFE2CA; }
-.st-mark { width: 40rpx; color: #A5B494; font-size: 28rpx; }
-.st-item.bad .st-mark { color: #C0654A; }
+.st-title { font-size: 36rpx; color: var(--ink, #6B4F3F); }
+.st-sub { margin-left: 12rpx; font-size: 22rpx; color: var(--muted, #D2BC96); }
+.st-item { display: flex; align-items: flex-start; padding: 12rpx 0; border-bottom: 2rpx dashed var(--line-soft, #EFE2CA); }
+.st-mark { width: 40rpx; color: var(--green, #A5B494); font-size: 28rpx; }
+.st-item.bad .st-mark { color: var(--danger, #C0654A); }
 .st-body { flex: 1; }
-.st-name { font-size: 26rpx; color: #6B4F3F; }
-.st-detail { display: block; font-size: 22rpx; color: #C0654A; margin-top: 4rpx; }
+.st-name { font-size: 26rpx; color: var(--ink, #6B4F3F); }
+.st-detail { display: block; font-size: 22rpx; color: var(--danger, #C0654A); margin-top: 4rpx; }
 </style>

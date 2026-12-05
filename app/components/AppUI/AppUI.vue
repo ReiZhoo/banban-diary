@@ -56,7 +56,7 @@ export default {
   methods: {
     noop() {},
     // ---------- 弹窗 ----------
-    alert(opts) {
+    openAlert(opts) {
       const o = opts || {}
       return this.openDialog({
         title: o.title || '提示',
@@ -66,7 +66,7 @@ export default {
         danger: false
       })
     },
-    confirm(opts) {
+    openConfirm(opts) {
       const o = opts || {}
       return this.openDialog({
         title: o.title || '确认',
@@ -96,7 +96,7 @@ export default {
     },
 
     // ---------- 操作菜单 ----------
-    sheet(opts) {
+    openSheet(opts) {
       const self = this
       const o = opts || {}
       const items = (o.items || []).map(function (it) {
@@ -120,7 +120,7 @@ export default {
     },
 
     // ---------- 轻提示 ----------
-    toast(text, duration) {
+    showToast(text, duration) {
       if (!text) return
       this.toast.text = String(text)
       this.toast.visible = true
@@ -132,7 +132,7 @@ export default {
     },
 
     // ---------- 加载 ----------
-    loading(text) {
+    showLoading(text) {
       this.loading.text = text || '处理中'
       this.loading.visible = true
     },
@@ -156,47 +156,47 @@ export default {
 
 .ui-dialog {
   width: 100%; max-width: 640rpx;
-  background-color: #FDF9F0;
-  border: 3rpx solid #C9B79A;
+  background-color: var(--bg, #FDF9F0);
+  border: 3rpx solid var(--line, #C9B79A);
   border-radius: 30rpx 14rpx 28rpx 16rpx / 16rpx 28rpx 14rpx 30rpx;
   padding: 34rpx 30rpx 26rpx;
   box-shadow: 0 16rpx 40rpx rgba(92, 64, 51, 0.18);
 }
-.ui-dialog-title { font-size: 34rpx; color: #6B4F3F; line-height: 1.4; }
-.ui-dialog-content { display: block; margin-top: 16rpx; font-size: 27rpx; color: #9A7B5E; line-height: 1.65; word-break: break-all; }
+.ui-dialog-title { font-size: 34rpx; color: var(--ink, #6B4F3F); line-height: 1.4; }
+.ui-dialog-content { display: block; margin-top: 16rpx; font-size: 27rpx; color: var(--ink-soft, #9A7B5E); line-height: 1.65; word-break: break-all; }
 .ui-dialog-ops { display: flex; margin-top: 30rpx; }
 .ui-btn {
   flex: 1; text-align: center; padding: 20rpx 0; font-size: 30rpx;
-  border: 3rpx solid #C9B79A; border-radius: 26rpx 10rpx 24rpx 12rpx;
-  color: #9A6B45; background-color: transparent;
+  border: 3rpx solid var(--line, #C9B79A); border-radius: 26rpx 10rpx 24rpx 12rpx;
+  color: var(--primary, #9A6B45); background-color: transparent;
 }
 .ui-btn + .ui-btn { margin-left: 18rpx; }
-.ui-btn-solid { background-color: #9A6B45; border-color: #9A6B45; color: #FDF9F0; }
-.ui-btn-danger { background-color: #C0654A; border-color: #C0654A; color: #FDF9F0; }
-.ui-btn-ghost { color: #9A6B45; }
+.ui-btn-solid { background-color: var(--primary, #9A6B45); border-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); }
+.ui-btn-danger { background-color: var(--danger, #C0654A); border-color: var(--danger, #C0654A); color: var(--bg, #FDF9F0); }
+.ui-btn-ghost { color: var(--primary, #9A6B45); }
 
 .ui-sheet {
-  width: 100%; background-color: #FDF9F0;
+  width: 100%; background-color: var(--bg, #FDF9F0);
   border-radius: 30rpx 30rpx 0 0;
   padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
-  border-top: 3rpx solid #C9B79A;
+  border-top: 3rpx solid var(--line, #C9B79A);
   box-shadow: 0 -10rpx 30rpx rgba(92, 64, 51, 0.14);
 }
-.ui-sheet-title { text-align: center; font-size: 24rpx; color: #B79A72; padding: 14rpx 0 18rpx; }
+.ui-sheet-title { text-align: center; font-size: 24rpx; color: var(--ink-soft, #B79A72); padding: 14rpx 0 18rpx; }
 .ui-sheet-item {
-  text-align: center; font-size: 31rpx; color: #6B4F3F;
-  padding: 24rpx 0; border-top: 2rpx dashed #EFE2CA;
+  text-align: center; font-size: 31rpx; color: var(--ink, #6B4F3F);
+  padding: 24rpx 0; border-top: 2rpx dashed var(--line-soft, #EFE2CA);
 }
 .ui-sheet-item:first-child { border-top: none; }
-.ui-sheet-danger { color: #C0654A; }
-.ui-sheet-cancel { margin-top: 12rpx; color: #9A6B45; border-top: 3rpx solid #EFE2CA; }
+.ui-sheet-danger { color: var(--danger, #C0654A); }
+.ui-sheet-cancel { margin-top: 12rpx; color: var(--primary, #9A6B45); border-top: 3rpx solid var(--line-soft, #EFE2CA); }
 
 .ui-toast {
   position: fixed; left: 50%; bottom: 22%;
   transform: translateX(-50%);
   max-width: 72%; padding: 18rpx 30rpx;
   background-color: rgba(60, 40, 30, 0.86);
-  color: #FFF7DE; font-size: 26rpx; line-height: 1.5;
+  color: var(--card, #FFF7DE); font-size: 26rpx; line-height: 1.5;
   border-radius: 24rpx 10rpx 22rpx 12rpx;
   z-index: 1000; text-align: center;
 }
@@ -208,15 +208,15 @@ export default {
 }
 .ui-loading {
   display: flex; flex-direction: column; align-items: center;
-  background-color: #FDF9F0; border: 3rpx solid #C9B79A;
+  background-color: var(--bg, #FDF9F0); border: 3rpx solid var(--line, #C9B79A);
   border-radius: 26rpx 12rpx 24rpx 14rpx;
   padding: 28rpx 40rpx; min-width: 240rpx;
 }
 .ui-spinner {
   width: 44rpx; height: 44rpx; border-radius: 50%;
-  border: 5rpx solid #EADCC4; border-top-color: #9A6B45;
+  border: 5rpx solid var(--line-soft, #EADCC4); border-top-color: var(--primary, #9A6B45);
   animation: ui-spin 0.9s linear infinite;
 }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
-.ui-loading-text { margin-top: 14rpx; font-size: 24rpx; color: #9A6B45; }
+.ui-loading-text { margin-top: 14rpx; font-size: 24rpx; color: var(--primary, #9A6B45); }
 </style>

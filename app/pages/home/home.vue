@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
@@ -99,11 +99,12 @@ import uiMixin from '@/common/ui-mixin.js'
 import PromptDialog from '@/components/PromptDialog/PromptDialog.vue'
 import NotebookCover from '@/components/NotebookCover/NotebookCover.vue'
 import IconBtn from '@/components/IconBtn/IconBtn.vue'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 const COLS = 3
 
 export default {
-  components: { PromptDialog, NotebookCover, IconBtn },
+  components: { PromptDialog, NotebookCover, IconBtn, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -134,6 +135,7 @@ export default {
     }
   },
   onShow() {
+    this.syncTheme()
     this.load()
   },
   methods: {
@@ -438,15 +440,15 @@ export default {
 .wrap { padding: 20rpx 24rpx 180rpx; }
 .topbar { display: flex; align-items: center; margin-bottom: 6rpx; }
 .title-box { display: flex; flex-direction: column; margin-left: 10rpx; }
-.app-sub { font-size: 22rpx; color: #D2BC96; }
+.app-sub { font-size: 22rpx; color: var(--muted, #D2BC96); }
 .flex1 { flex: 1; }
-.err-card { border-color: #C0654A; }
-.err-title { font-size: 32rpx; color: #C0654A; }
+.err-card { border-color: var(--danger, #C0654A); }
+.err-title { font-size: 32rpx; color: var(--danger, #C0654A); }
 .err-text { margin-top: 8rpx; line-height: 1.6; }
 .err-ops { display: flex; margin-top: 16rpx; }
 .half { flex: 1; margin: 0 8rpx; }
 .empty { display: flex; flex-direction: column; align-items: center; padding: 140rpx 0; }
-.empty-face { font-size: 120rpx; color: #D2BC96; margin-bottom: 20rpx; }
+.empty-face { font-size: 120rpx; color: var(--muted, #D2BC96); margin-bottom: 20rpx; }
 
 /* 三列瘦长书架 */
 .shelf { display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: 14rpx; }
@@ -466,16 +468,16 @@ export default {
 .sort-tip {
   position: fixed; left: 24rpx; right: 24rpx; bottom: 56rpx; z-index: 60;
   display: flex; align-items: center; justify-content: space-between;
-  background-color: #FFF7DE; border: 3rpx solid #9A6B45; border-radius: 24rpx;
+  background-color: var(--card, #FFF7DE); border: 3rpx solid var(--primary, #9A6B45); border-radius: 24rpx;
   padding: 16rpx 22rpx;
   box-shadow: 0 8rpx 24rpx rgba(92, 64, 51, 0.16);
 }
-.sort-text { font-size: 24rpx; color: #9A6B45; }
+.sort-text { font-size: 24rpx; color: var(--primary, #9A6B45); }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; }
 .fab {
   position: fixed; right: 40rpx; bottom: 90rpx; z-index: 40;
   width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
-  background-color: #9A6B45; color: #FDF9F0; font-size: 56rpx;
+  background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); font-size: 56rpx;
   border-radius: 45% 55% 48% 52% / 52% 48% 55% 45%;
   box-shadow: 0 6rpx 20rpx rgba(92, 64, 51, 0.3);
 }
@@ -485,12 +487,12 @@ export default {
   display: flex; align-items: flex-end;
 }
 .picker {
-  width: 100%; background-color: #FDF9F0;
+  width: 100%; background-color: var(--bg, #FDF9F0);
   border-radius: 34rpx 34rpx 0 0; padding: 28rpx 24rpx calc(50rpx + env(safe-area-inset-bottom));
-  border-top: 3rpx solid #C9B79A;
+  border-top: 3rpx solid var(--line, #C9B79A);
 }
-.picker-title { font-size: 32rpx; color: #6B4F3F; text-align: center; margin-bottom: 20rpx; }
+.picker-title { font-size: 32rpx; color: var(--ink, #6B4F3F); text-align: center; margin-bottom: 20rpx; }
 .type-grid { display: flex; flex-wrap: wrap; }
 .type-item { width: 25%; display: flex; flex-direction: column; align-items: center; margin-bottom: 24rpx; }
-.type-label { margin-top: 8rpx; font-size: 23rpx; color: #6B4F3F; }
+.type-label { margin-top: 8rpx; font-size: 23rpx; color: var(--ink, #6B4F3F); }
 </style>

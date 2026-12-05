@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root">
+  <view class="page-root" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="ed-head">
@@ -105,9 +105,10 @@ const OCCURRED_TYPES = ['drink', 'recipe', 'custom']
 
 import FieldControl from '@/components/FieldControl/FieldControl.vue'
 import DateTimeField from '@/components/DateTimeField/DateTimeField.vue'
+import AppUI from '@/components/AppUI/AppUI.vue'
 
 export default {
-  components: { FieldControl, DateTimeField },
+  components: { FieldControl, DateTimeField, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -159,6 +160,9 @@ export default {
       })
       return drinkSuggestions(list)
     }
+  },
+  onShow() {
+    this.syncTheme()
   },
   onLoad(query) {
     this.notebookId = (query && query.notebookId) || ''
@@ -327,24 +331,24 @@ export default {
 <style>
 .wrap { padding: 20rpx 24rpx 60rpx; }
 .ed-head { display: flex; align-items: baseline; margin-bottom: 14rpx; }
-.ed-title { font-size: 36rpx; color: #6B4F3F; }
-.ed-sub { margin-left: 14rpx; font-size: 22rpx; color: #D2BC96; }
+.ed-title { font-size: 36rpx; color: var(--ink, #6B4F3F); }
+.ed-sub { margin-left: 14rpx; font-size: 22rpx; color: var(--muted, #D2BC96); }
 .sub-tabs { display: flex; margin-bottom: 14rpx; }
 .sub-tab {
-  padding: 10rpx 26rpx; margin-right: 12rpx; font-size: 26rpx; color: #9A6B45;
-  border: 3rpx solid #D2BC96; border-radius: 24rpx 10rpx 22rpx 12rpx / 12rpx 22rpx 10rpx 24rpx;
+  padding: 10rpx 26rpx; margin-right: 12rpx; font-size: 26rpx; color: var(--primary, #9A6B45);
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 24rpx 10rpx 22rpx 12rpx / 12rpx 22rpx 10rpx 24rpx;
 }
-.sub-tab.on { background-color: #9A6B45; color: #FDF9F0; border-color: #9A6B45; }
+.sub-tab.on { background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); border-color: var(--primary, #9A6B45); }
 .field { margin-bottom: 26rpx; }
-.field-label { display: flex; align-items: center; font-size: 26rpx; color: #9A6B45; margin-bottom: 8rpx; }
-.req { color: #C0654A; margin-left: 4rpx; }
-.items-box, .places-box { background-color: #FBF4E4; border: 3rpx dashed #D2BC96; border-radius: 20rpx; padding: 14rpx; }
-.item-card { background-color: #FFFDF4; border: 3rpx solid #EFE2CA; border-radius: 18rpx; padding: 14rpx; margin-bottom: 14rpx; }
+.field-label { display: flex; align-items: center; font-size: 26rpx; color: var(--primary, #9A6B45); margin-bottom: 8rpx; }
+.req { color: var(--danger, #C0654A); margin-left: 4rpx; }
+.items-box, .places-box { background-color: var(--bg-soft, #FBF4E4); border: 3rpx dashed var(--muted, #D2BC96); border-radius: 20rpx; padding: 14rpx; }
+.item-card { background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 18rpx; padding: 14rpx; margin-bottom: 14rpx; }
 .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
-.item-title { font-size: 25rpx; color: #9A6B45; }
-.item-del { color: #C0654A; font-size: 26rpx; padding: 0 8rpx; }
+.item-title { font-size: 25rpx; color: var(--primary, #9A6B45); }
+.item-del { color: var(--danger, #C0654A); font-size: 26rpx; padding: 0 8rpx; }
 .sub-field { margin-bottom: 12rpx; }
-.sub-label { font-size: 23rpx; color: #B79A72; display: block; margin-bottom: 6rpx; }
+.sub-label { font-size: 23rpx; color: var(--ink-soft, #B79A72); display: block; margin-bottom: 6rpx; }
 
 /* 商品行横向滑动：一屏一张，右侧永远留一张「加商品」卡 */
 .items-scroll { width: 100%; white-space: nowrap; }
@@ -354,8 +358,8 @@ export default {
 }
 .item-add-h {
   display: inline-block; vertical-align: top; width: 170rpx; min-height: 560rpx;
-  border: 3rpx dashed #D2BC96; border-radius: 18rpx; background-color: #FFF9EC;
-  color: #B79A72; text-align: center; padding-top: 200rpx;
+  border: 3rpx dashed var(--muted, #D2BC96); border-radius: 18rpx; background-color: var(--card-soft, #FFF9EC);
+  color: var(--ink-soft, #B79A72); text-align: center; padding-top: 200rpx;
 }
 .item-add-plus { display: block; font-size: 52rpx; line-height: 1; }
 .item-add-text { display: block; font-size: 22rpx; margin-top: 10rpx; }
@@ -367,7 +371,7 @@ export default {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
   background-color: rgba(253, 249, 240, 0.96);
-  border-top: 2rpx dashed #E6D6BA;
+  border-top: 2rpx dashed var(--line-soft, #E6D6BA);
 }
 .save-btn { font-size: 32rpx; padding: 22rpx 0; }
 .wrap { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }

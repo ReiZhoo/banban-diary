@@ -46,6 +46,6 @@ export default {
 <style>
 .block-view { display: flex; flex-direction: column; }
 .bv-text { margin-bottom: 8rpx; }
-.bv-line { display: block; font-size: 30rpx; line-height: 1.7; color: #6B4F3F; word-break: break-all; }
-.bv-img { width: 100%; border-radius: 14rpx; margin: 8rpx 0; border: 2rpx solid #D2BC96; }
+.bv-line { display: block; font-size: 30rpx; line-height: 1.7; color: var(--ink, #6B4F3F); word-break: break-all; }
+.bv-img { width: 100%; border-radius: 14rpx; margin: 8rpx 0; border: 2rpx solid var(--muted, #D2BC96); }
 </style>

@@ -108,7 +108,7 @@ export default {
 }
 .nbc-board {
   position: relative; width: 100%; height: 300rpx; overflow: hidden;
-  border: 4rpx solid #9A6B45;
+  border: 4rpx solid var(--primary, #9A6B45);
   border-radius: 12rpx 30rpx 14rpx 28rpx / 28rpx 14rpx 30rpx 12rpx;
   box-shadow: 3rpx 6rpx 0 rgba(154, 107, 69, 0.16);
   display: flex; align-items: center; justify-content: center;
@@ -127,7 +127,7 @@ export default {
   display: flex; flex-direction: column; justify-content: space-around; align-items: center;
 }
 .spiral-ring {
-  width: 26rpx; height: 20rpx; border: 3rpx solid #9A6B45; border-radius: 50%;
+  width: 26rpx; height: 20rpx; border: 3rpx solid var(--primary, #9A6B45); border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.55);
 }
 
@@ -142,13 +142,13 @@ export default {
 }
 .strap-buckle {
   position: absolute; left: -8rpx; top: 44%; width: 38rpx; height: 34rpx;
-  border: 4rpx solid #FFF7DE; border-radius: 8rpx; background-color: transparent;
+  border: 4rpx solid var(--card, #FFF7DE); border-radius: 8rpx; background-color: transparent;
 }
 
 /* 夹子 */
 .nbc-clip {
   position: absolute; top: -4rpx; left: 50%; margin-left: -26rpx;
-  width: 52rpx; height: 30rpx; border: 3rpx solid #9A6B45; border-radius: 6rpx 6rpx 10rpx 10rpx;
+  width: 52rpx; height: 30rpx; border: 3rpx solid var(--primary, #9A6B45); border-radius: 6rpx 6rpx 10rpx 10rpx;
 }
 
 /* 胶带 */
@@ -163,7 +163,7 @@ export default {
 .nbc-label {
   position: relative; z-index: 3;
   min-width: 124rpx; padding: 12rpx 18rpx;
-  border: 3rpx solid #9A6B45; border-radius: 10rpx 20rpx 12rpx 18rpx;
+  border: 3rpx solid var(--primary, #9A6B45); border-radius: 10rpx 20rpx 12rpx 18rpx;
   display: flex; align-items: center; justify-content: center;
   transform: rotate(-2.5deg);
   box-shadow: 2rpx 3rpx 0 rgba(154, 107, 69, 0.2);
@@ -189,7 +189,7 @@ export default {
   display: flex; flex-direction: column; align-items: center;
 }
 .charm-chain {
-  width: 2rpx; height: 44rpx; border-left: 3rpx dashed #9A6B45; opacity: 0.6;
+  width: 2rpx; height: 44rpx; border-left: 3rpx dashed var(--primary, #9A6B45); opacity: 0.6;
 }
 .charm-char { font-size: 30rpx; margin-top: -6rpx; opacity: 0.85; }
 
@@ -200,9 +200,9 @@ export default {
 }
 
 .nbc-name {
-  margin-top: 10rpx; font-size: 25rpx; color: #6B4F3F;
+  margin-top: 10rpx; font-size: 25rpx; color: var(--ink, #6B4F3F);
   max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-.nbc-count { font-size: 19rpx; color: #D2BC96; margin-top: 2rpx; }
+.nbc-count { font-size: 19rpx; color: var(--muted, #D2BC96); margin-top: 2rpx; }
 .nbc-mini .nbc-name, .nbc-mini .nbc-count { display: none; }
 </style>
