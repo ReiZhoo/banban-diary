@@ -19,7 +19,7 @@
 - 卡片组件：`components/<Name>Card/<Name>Card.vue`，由 `components/RecordCard` 按类型（感想再按 kind）分发。
 - 封面画风：`common/covers.js` + `components/NotebookCover`（书架与新建选择器共用）；本子可带 `notebook.coverText`（1–2 字封面字）。
 - 主题化 UI：`components/AppUI`（弹窗/菜单/Toast/Loading）+ `common/ui-mixin.js`（页面混入 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`）、`components/IconBtn`（放大镜/三个点）、`components/TimePicker`、`components/ToggleSwitch`。
-- 主题（2.3）：`common/themes.js`（6 套 token + `style` 设计风格 + 可选 `covers` + 读写偏好 + `applyTheme`/`themeStyleOf`/`styleClassOf`）；页面根节点 `:class="styleClass" :style="themeStyle"`，样式用 `var(--x, 默认值)`，形态差异用 `.style-*` class 覆盖。设计规范见 `docs/THEME-SPEC.md`，新增主题只改 `THEMES`。
+- 外观（2.4）：`common/themes.js` 只剩「原木」token；`common/appearance.js` 管主题色（8 色，改 `--primary/--accent/--dialog-bg/--nav-bg`）、壁纸（`static/wallpapers`）、本子样式（`static/covers/{a,b,c}`）。页面 `:class="styleClass" :style="themeStyle"`，`.paper-lines` 绑 `wallpaperStyle`；设置页在 `pages/settings`。
 - 导出：`common/export/draw.js`（指令）→ `styles.js`（各样式，感想按 kind 分发）→ `components/ExportCanvas.vue`（落图）。
 - 数据：`common/store.js`（v3 原子写/迁移/备份）、`common/migrate.js`（v2→v3 + 结构归一）、`common/import.js`（导入旧备份）。
 - 奶茶：`common/drinks.js`（统计/历史建议）+ `components/DrinkStats`；宠物：`common/pet.js`（遛狗两态、体重基线、曲线取点）+ `common/chart.js`（平滑曲线）；历史复选：`common/suggest.js`。

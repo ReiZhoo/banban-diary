@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斑斑的日记 · UI 第一版（手绘质感版）</title>
+<style>
+  :root{
+    --paper:#FBF8F2; --paper-2:#F2EBE2; --dot:#E3D9CF;
+    --ink:#6B5A5E; --ink-2:#9A8A8E; --ink-3:#B9ABB0;
+    --pink:#F6C9D8; --pink-deep:#E39DBA; --blue:#BCD8E8; --blue-deep:#8FB8D4;
+    --butter:#F8E6B0; --lilac:#DCCCF0; --mint:#C7E4D2; --peach:#F6D0B8;
+    --line:#6B5A5E;
+    --font-hand:system-ui,-apple-system,"Segoe UI",sans-serif; /* 不限定字体：由系统/代码决定中文呈现 */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:#E9E2D9;color:var(--ink);padding:30px 20px 64px;
+    background-image:radial-gradient(#D9CFC4 1px,transparent 1.2px);background-size:22px 22px;
+  }
+  .page-head{max-width:1360px;margin:0 auto 30px}
+  .page-head h1{font-size:26px;letter-spacing:1px;margin-bottom:8px;font-family:var(--font-hand);font-weight:600}
+  .page-head p{font-size:13px;color:var(--ink-2);line-height:1.8}
+  .stamp{display:inline-block;background:var(--pink);border:1.6px solid var(--ink);border-radius:40% 55% 45% 52%/55% 45% 55% 42%;padding:3px 13px;font-family:var(--font-hand);font-size:13px;margin-left:8px;transform:rotate(-3deg)}
+
+  /* 规范面板 */
+  .spec{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1360px;margin:0 auto 34px}
+  .spec-card{background:var(--paper);border:1.8px solid var(--ink);border-radius:16px 13px 17px 12px/14px 17px 12px 16px;padding:18px 20px;box-shadow:3px 4px 0 var(--paper-2)}
+  .spec-card h3{font-size:14px;margin-bottom:12px;font-family:var(--font-hand)}
+  .spec-card h3::before{content:"✿";margin-right:7px;color:var(--pink-deep)}
+  .spec-card p,.rule-list{font-size:12px;line-height:1.9;color:var(--ink)}
+  .rule-list{list-style:none}.rule-list li{padding-left:18px;position:relative;margin-bottom:5px}
+  .rule-list li::before{content:"✎";position:absolute;left:0;color:var(--pink-deep)}
+  .swatches{display:flex;flex-wrap:wrap;gap:7px}
+  .sw{width:30px;height:30px;border:1.6px solid var(--ink);position:relative;border-radius:46% 54% 51% 49%/52% 47% 53% 48%}
+  .sw span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--ink-2);white-space:nowrap}
+
+  .gallery{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;max-width:1360px;margin:0 auto}
+  .frame{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .frame-label{font-size:14px;font-weight:600;font-family:var(--font-hand);display:flex;align-items:center;gap:8px}
+  .frame-label b{background:var(--butter);border:1.8px solid var(--ink);border-radius:44% 55% 47% 52%/50% 45% 55% 48%;padding:1px 12px;font-size:12px;transform:rotate(-4deg)}
+
+  /* ===== 390×844 屏幕：纸面 + 颗粒 + 波点 ===== */
+  .screen{
+    width:390px;height:844px;position:relative;overflow:hidden;background:var(--paper);
+    border:2.4px solid var(--ink);border-radius:30px;
+    box-shadow:0 10px 0 var(--paper-2),0 16px 26px rgba(107,90,94,.18);
+  }
+  .screen .grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:multiply;opacity:.55}
+  .screen .dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+  /* 文字层：字体不限定（系统默认），仅保留轻微不规则摆放 */
+  .hand{font-family:var(--font-hand)}
+  .status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:600;z-index:6;transform:rotate(-.2deg)}
+  .status .icons{font-size:12px;letter-spacing:1px}
+  .navbar{position:absolute;top:44px;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:6}
+  .navbar .title{font-family:var(--font-hand);font-size:19px;letter-spacing:2px;transform:rotate(-.5deg)}
+  .nav-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+
+  .books-meta{position:absolute;top:112px;left:22px;z-index:6;display:flex;align-items:center;gap:9px}
+  .books-meta .pill{font-family:var(--font-hand);font-size:12px;color:var(--ink);transform:rotate(-2deg);padding:4px 14px}
+  .books-meta .cap{font-size:11px;color:var(--ink-2);font-family:var(--font-hand);transform:rotate(1deg)}
+
+  .grid{position:absolute;top:146px;left:20px;right:20px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:13px;row-gap:18px;z-index:5}
+  .book{position:relative;width:100%;aspect-ratio:.74;cursor:pointer;transition:transform .2s}
+  .book:hover{transform:translateY(-3px) rotate(-1.2deg)}
+  .book svg{width:100%;height:100%;overflow:visible}
+  .book .btitle{position:absolute;bottom:11px;left:0;right:0;text-align:center;font-family:var(--font-hand);font-size:14px;letter-spacing:1px;transform:rotate(-1deg);z-index:2;color:var(--ink)}
+  .book .bcount{position:absolute;top:7px;right:6px;font-size:9px;color:var(--ink-2);font-family:var(--font-hand);transform:rotate(4deg);z-index:2}
+
+  .tabs{position:absolute;top:104px;left:24px;display:flex;gap:26px;z-index:6}
+  .tab{font-family:var(--font-hand);font-size:15px;color:var(--ink-2);transform:rotate(-.5deg)}
+  .tab.on{color:var(--ink);font-weight:600;font-size:16px}
+
+  .card-wrap{position:absolute;top:148px;left:22px;right:22px;height:212px;z-index:5}
+  .card-wrap svg{width:100%;height:100%;overflow:visible}
+  .card-in{position:absolute;inset:0;padding:18px 22px 14px;z-index:2}
+  .card-in .date{font-family:var(--font-hand);font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px;transform:rotate(-.5deg)}
+  .card-in h2{font-family:var(--font-hand);font-size:21px;letter-spacing:1px;margin:10px 0 8px;transform:rotate(-.8deg)}
+  .card-in p{font-size:12.5px;line-height:1.95;color:var(--ink)}
+  .card-in .tags{margin-top:12px;display:flex;gap:9px}
+  .tag{font-family:var(--font-hand);font-size:10.5px;padding:3px 11px;border:1.5px solid var(--ink);border-radius:40% 55% 46% 52%/52% 46% 54% 48%;transform:rotate(-2deg)}
+
+  .card2{position:absolute;top:378px;left:26px;right:26px;height:130px;z-index:4;opacity:.94}
+  .card2 svg{width:100%;height:100%}
+  .card2 .card-in{padding:15px 20px}
+
+  .composer{position:absolute;bottom:32px;left:22px;right:82px;height:46px;z-index:6}
+  .composer svg{width:100%;height:100%}
+  .composer .txt{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;font-family:var(--font-hand);font-size:13px;color:var(--ink-2);z-index:2}
+  .fab{position:absolute;right:20px;bottom:28px;width:56px;height:56px;z-index:7}
+  .fab svg{width:100%;height:100%}
+  .fab .plus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-hand);font-size:30px;color:var(--paper);z-index:2;transform:rotate(-3deg)}
+  .home-bar{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:118px;height:4px;background:var(--ink);opacity:.5;border-radius:4px;z-index:8}
+
+  /* 弹窗 */
+  .dim{position:absolute;inset:0;background:rgba(74,60,66,.40);z-index:10}
+  .toast{position:absolute;top:110px;left:50%;transform:translateX(-50%) rotate(-1deg);z-index:22;padding:11px 22px;font-family:var(--font-hand);font-size:13px;color:#FFF8F2;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .toast svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+  .confirm{position:absolute;top:270px;left:44px;right:44px;height:172px;z-index:14}
+  .confirm svg.bg{width:100%;height:100%;position:absolute;inset:0}
+  .confirm .inner{position:absolute;inset:0;padding:24px 20px 18px;text-align:center;z-index:2}
+  .confirm h2{font-family:var(--font-hand);font-size:18px;transform:rotate(-.8deg)}
+  .confirm p{font-family:var(--font-hand);font-size:12px;color:var(--ink-2);margin:6px 0 20px}
+  .confirm .btns{display:flex;gap:11px}
+  .btn{position:relative;height:40px;flex:1;z-index:2;cursor:pointer}
+  .btn svg{width:100%;height:100%;position:absolute;inset:0}
+  .btn span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-hand);font-size:13px;z-index:2;color:var(--ink)}
+  .btn.pri span{color:var(--paper)}
+
+  .sheet{position:absolute;bottom:24px;left:14px;right:14px;height:236px;z-index:14}
+  .sheet svg.bg{position:absolute;inset:0;width:100%;height:100%}
+  .sheet .rows{position:absolute;inset:0;padding:14px 12px 10px;z-index:2;display:flex;flex-direction:column}
+  .sheet .row{height:44px;display:flex;align-items:center;justify-content:center;gap:9px;font-family:var(--font-hand);font-size:14px;border-bottom:1.5px dashed var(--dot)}
+  .sheet .row:last-child{border-bottom:none;color:var(--ink-2);font-size:13px}
+  .sheet .row.del{color:#C4635A}
+  .sheet .row svg{width:19px;height:19px}
+  .note{max-width:1360px;margin:26px auto 0;font-size:12px;color:#8B7F86;line-height:1.9;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ======== SVG 手绘滤镜与笔刷定义 ======== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 抖动：让所有描边像手抖画出来的 -->
+    <filter id="rough" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="roughSoft" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="19" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- 纸张颗粒 -->
+    <filter id="grainF" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="4" stitchTiles="stitch" seed="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.11"/></feComponentTransfer>
+    </filter>
+    <!-- 纸面波点：不规则手绘点 -->
+    <pattern id="dotsP" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(4)">
+      <circle cx="5" cy="6" r="1.05" fill="#E0D5CB"/>
+      <circle cx="15" cy="14" r=".9" fill="#E3D9D0"/>
+      <circle cx="11" cy="2" r=".6" fill="#E6DCD3"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="page-head">
+  <h1>斑斑的日记 · UI 第一版设计稿 <span class="stamp">手绘质感重做</span></h1>
+  <p>按参考图重绘 · 描边经 SVG 抖动滤镜处理、路径为不规则手绘贝塞尔、纸面带颗粒与手绘波点、贴纸带模切白边 · 三张 P0 主图 390×844 · 文字仍由代码渲染</p>
+</div>
+
+<div class="spec">
+  <div class="spec-card">
+    <h3>一句话风格判断</h3>
+    <p>温暖治愈的韩系手账贴纸风：暖纸白底 + 手绘波点与纸纹颗粒，深墨棕紫手抖描边，马卡龙粉彩蜡笔感平涂，胶带 / 猫脸 / 票券 / 星星作装饰母题，整体高明度、低饱和、圆润 QT。</p>
+  </div>
+  <div class="spec-card">
+    <h3>12 个色值 token</h3>
+    <div class="swatches">
+      <div class="sw" style="background:#FBF8F2"><span>paper</span></div>
+      <div class="sw" style="background:#F2EBE2"><span>paper2</span></div>
+      <div class="sw" style="background:#E3D9CF"><span>dot</span></div>
+      <div class="sw" style="background:#6B5A5E"><span>ink</span></div>
+      <div class="sw" style="background:#9A8A8E"><span>ink2</span></div>
+      <div class="sw" style="background:#F6C9D8"><span>pink</span></div>
+      <div class="sw" style="background:#E39DBA"><span>pink-deep</span></div>
+      <div class="sw" style="background:#BCD8E8"><span>blue</span></div>
+      <div class="sw" style="background:#8FB8D4"><span>blue-deep</span></div>
+      <div class="sw" style="background:#F8E6B0"><span>butter</span></div>
+      <div class="sw" style="background:#DCCCF0"><span>lilac</span></div>
+      <div class="sw" style="background:#C7E4D2"><span>mint</span></div>
+      <div class="sw" style="background:#F6D0B8"><span>peach</span></div>
+    </div>
+  </div>
+  <div class="spec-card">
+    <h3>四条画风规则（手绘版）</h3>
+    <ul class="rule-list">
+      <li>所有描边用不规则贝塞尔路径 + feTurbulence 抖动滤镜，线宽 1.5–2.4px，杜绝机械直线与完美圆角。</li>
+      <li>纸面暖白 + 手绘波点 + 颗粒噪点；色块蜡笔感平涂，局部留白透气，投影偏棕柔软、不纯黑。</li>
+      <li>贴纸一律带白色模切边与轻微旋转、错位双线勾边，营造"剪下来贴上去"的手账感。</li>
+      <li>字体不限定（由系统 / 代码决定），不烧进图里；文字全部由代码叠加，不复制参考图 IP 角色，只取公共视觉语言。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="gallery">
+
+  <!-- ============ 01 书架 ============ -->
+  <div class="frame">
+    <div class="frame-label"><b>01</b> 书架 · 我的书架</div>
+    <div class="screen">
+      <svg class="dots"><rect width="390" height="844" fill="url(#dotsP)"/></svg>
+      <svg class="grain"><rect width="390" height="844" filter="url(#grainF)"/></svg>
+
+      <div class="status"><span>18:02</span><span class="icons">●●● ▰ 5G ▮</span></div>
+      <div class="navbar">
+        <div class="nav-btn"><svg viewBox="0 0 24 24" width="24" height="24" filter="url(#rough)"><circle cx="10.5" cy="10.5" r="6.4" fill="none" stroke="#6B5A5E" stroke-width="1.9"/><path d="M15.3 15.6 L21 21" stroke="#6B5A5E" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="title">我的书架</div>
+        <div class="nav-btn"><svg viewBox="0 0 24 24" width="24" height="24" filter="url(#rough)"><circle cx="5" cy="12" r="1.9" fill="#6B5A5E"/><circle cx="12" cy="12" r="1.9" fill="#6B5A5E"/><circle cx="19" cy="12" r="1.9" fill="#6B5A5E"/></svg></div>
+      </div>
+
+      <div class="books-meta">
+        <svg width="96" height="24" style="position:absolute;left:-5px;top:-6px;z-index:-1" filter="url(#rough)"><path d="M6 8 C5 3 12 2 20 3 L80 2 C90 1 94 5 92 12 C93 18 88 21 80 20 L14 21 C6 22 3 17 6 8Z" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1.6"/></svg>
+        <span class="pill">6 个本子</span><span class="cap">✦ 记录生活的小角落</span>
+      </div>
+
+      <div class="grid">
+        <!-- 日记：粉 -->
+        <div class="book">
+          <svg viewBox="0 0 104 142">
+            <g filter="url(#rough)">
+              <path d="M8 4 C4 3 2 7 3 12 L4 130 C3 136 7 139 12 138 L92 137 C98 138 101 134 100 128 L99 11 C100 6 96 3 91 4 Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.9"/>
+              <path d="M6 6 C5 4 8 3 11 3" fill="none" stroke="#FFF" stroke-width="1.4" opacity=".7"/>
+            </g>
+            <!-- 胶带 -->
+            <g filter="url(#roughSoft)"><path d="M14 -5 C13 -8 26 -9 27 -5 L25 10 C24 13 12 12 13 9 Z" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1.3" opacity=".9"/></g>
+            <!-- 猫脸贴纸（模切白边） -->
+            <g filter="url(#rough)">
+              <path d="M24 46 L20 28 L35 37 Q52 33 69 37 L84 28 L80 46 Q90 60 78 72 Q52 86 26 72 Q14 60 24 46Z" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M24 46 L20 28 L35 37 Q52 33 69 37 L84 28 L80 46 Q90 60 78 72 Q52 86 26 72 Q14 60 24 46Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M20 28 L26 40 M84 28 L78 40" stroke="#6B5A5E" stroke-width="1.3"/>
+              <circle cx="40" cy="54" r="2.6" fill="#6B5A5E"/><circle cx="64" cy="54" r="2.6" fill="#6B5A5E"/>
+              <path d="M46 62 Q52 67 58 62" fill="none" stroke="#6B5A5E" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="31" cy="61" r="4" fill="#F6C9D8"/><circle cx="73" cy="61" r="4" fill="#F6C9D8"/>
+            </g>
+            <g filter="url(#roughSoft)"><path d="M14 122 l2 4 4 1 -3 3 1 4 -4-2 -4 2 1-4 -3-3 4-1Z" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1"/></g>
+          </svg>
+          <div class="bcount">12篇</div><div class="btitle">日记</div>
+        </div>
+        <!-- 购物：蓝 -->
+        <div class="book">
+          <svg viewBox="0 0 104 142">
+            <g filter="url(#rough)">
+              <path d="M9 3 C5 4 2 6 3 13 L4 129 C3 135 8 139 13 138 L91 137 C97 136 100 133 100 127 L99 10 C100 5 95 2 90 4 Z" fill="#BCD8E8" stroke="#6B5A5E" stroke-width="1.9"/>
+              <path d="M10 5 L11 136" stroke="#6B5A5E" stroke-width=".9" opacity=".4"/>
+            </g>
+            <g filter="url(#roughSoft)"><path d="M12 -4 C14 -8 26 -8 27 -4 L25 9 C24 12 13 12 12 9 Z" fill="#DCCCF0" stroke="#6B5A5E" stroke-width="1.2" opacity=".9"/></g>
+            <g filter="url(#rough)">
+              <path d="M28 44 L76 43 L72 82 L32 83 Z" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M28 44 L76 43 L72 82 L32 83 Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M40 45 L40 34 Q40 25 52 25 Q64 25 64 35 L64 45" fill="none" stroke="#6B5A5E" stroke-width="1.6"/>
+              <circle cx="52" cy="60" r="8" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1.5"/>
+              <path d="M52 55 L52 65 M47 60 L57 60" stroke="#6B5A5E" stroke-width="1.2"/>
+            </g>
+          </svg>
+          <div class="bcount">8篇</div><div class="btitle">购物</div>
+        </div>
+        <!-- 奶茶甜品：蜜桃 -->
+        <div class="book">
+          <svg viewBox="0 0 104 142">
+            <g filter="url(#rough)">
+              <path d="M8 4 C3 4 2 8 4 13 L3 129 C2 136 7 139 13 138 L91 137 C97 136 101 133 100 127 L99 11 C100 6 96 3 90 4 Z" fill="#F6D0B8" stroke="#6B5A5E" stroke-width="1.9"/>
+            </g>
+            <g filter="url(#roughSoft)"><path d="M74 -5 C75 -8 88 -9 89 -5 L87 10 C86 13 74 12 75 9 Z" fill="#C7E4D2" stroke="#6B5A5E" stroke-width="1.2" opacity=".9"/></g>
+            <g filter="url(#rough)">
+              <path d="M36 42 L70 41 L65 84 L41 85 Z" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M36 42 L70 41 L65 84 L41 85 Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M70 48 L84 34 L88 41 L72 56 Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1.5"/>
+              <path d="M34 37 L72 36 L71 44 L35 45 Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.3"/>
+              <circle cx="53" cy="66" r="4" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.1"/>
+              <circle cx="46" cy="73" r="2.6" fill="#6B5A5E"/><circle cx="60" cy="73" r="2.6" fill="#6B5A5E"/>
+            </g>
+          </svg>
+          <div class="bcount">23篇</div><div class="btitle">奶茶甜品</div>
+        </div>
+        <!-- 感想：奶油黄 -->
+        <div class="book">
+          <svg viewBox="0 0 104 142">
+            <g filter="url(#rough)">
+              <path d="M9 4 C4 3 2 7 3 12 L4 130 C3 136 8 139 13 138 L90 137 C97 136 101 133 100 127 L99 10 C100 5 96 2 90 4 Z" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1.9"/>
+            </g>
+            <g filter="url(#roughSoft)"><path d="M13 -4 C14 -8 27 -8 28 -4 L26 9 C25 12 13 12 13 9 Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.2" opacity=".9"/></g>
+            <g filter="url(#rough)">
+              <path d="M52 86 C52 86 22 68 22 47 Q22 34 35 34 Q45 34 52 44 Q59 34 69 34 Q82 34 82 47 Q82 68 52 86Z" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M52 86 C52 86 22 68 22 47 Q22 34 35 34 Q45 34 52 44 Q59 34 69 34 Q82 34 82 47 Q82 68 52 86Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M40 50 l3 6 6 .8 -4.4 4.3 1 6 -5.6-3 -5.6 3 1-6 -4.4-4.3 6-.8Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1"/>
+            </g>
+          </svg>
+          <div class="bcount">6篇</div><div class="btitle">感想</div>
+        </div>
+        <!-- 宠物：薄荷 -->
+        <div class="book">
+          <svg viewBox="0 0 104 142">
+            <g filter="url(#rough)">
+              <path d="M8 3 C4 4 2 8 4 13 L3 129 C2 136 7 139 12 138 L91 137 C98 136 101 132 100 126 L99 10 C100 5 96 2 90 4 Z" fill="#C7E4D2" stroke="#6B5A5E" stroke-width="1.9"/>
+            </g>
+            <g filter="url(#roughSoft)"><path d="M75 -5 C76 -8 89 -9 90 -5 L88 10 C87 13 75 12 76 9 Z" fill="#BCD8E8" stroke="#6B5A5E" stroke-width="1.2" opacity=".9"/></g>
+            <g filter="url(#rough)">
+              <g fill="#FFFDF8" stroke="#FFFDF8" stroke-width="6"><ellipse cx="52" cy="66" rx="22" ry="17"/><ellipse cx="32" cy="45" rx="8" ry="10"/><ellipse cx="46" cy="36" rx="8" ry="10"/><ellipse cx="60" cy="36" rx="8" ry="10"/><ellipse cx="74" cy="45" rx="8" ry="10"/></g>
+              <g fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1.6"><ellipse cx="52" cy="66" rx="22" ry="17"/><ellipse cx="32" cy="45" rx="8" ry="10"/><ellipse cx="46" cy="36" rx="8" ry="10"/><ellipse cx="60" cy="36" rx="8" ry="10"/><ellipse cx="74" cy="45" rx="8" ry="10"/></g>
+              <circle cx="44" cy="63" r="2.4" fill="#6B5A5E"/><circle cx="60" cy="63" r="2.4" fill="#6B5A5E"/>
+              <path d="M48 71 Q52 75 56 71" fill="none" stroke="#6B5A5E" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="bcount">15篇</div><div class="btitle">宠物</div>
+        </div>
+        <!-- 旅行：薰衣草 -->
+        <div class="book">
+          <svg viewBox="0 0 104 142">
+            <g filter="url(#rough)">
+              <path d="M9 4 C4 3 2 7 3 13 L4 129 C3 136 8 139 13 138 L90 137 C97 136 101 133 100 127 L99 10 C100 5 96 3 90 4 Z" fill="#DCCCF0" stroke="#6B5A5E" stroke-width="1.9"/>
+            </g>
+            <g filter="url(#roughSoft)"><path d="M13 -5 C14 -8 27 -9 28 -5 L26 10 C25 13 13 12 13 9 Z" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1.2" opacity=".9"/></g>
+            <g filter="url(#rough)">
+              <path d="M20 47 C19 42 23 40 29 41 L76 40 C82 39 85 43 84 49 L83 79 C84 85 80 87 74 86 L28 87 C22 87 19 83 20 78 Z" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M20 47 C19 42 23 40 29 41 L76 40 C82 39 85 43 84 49 L83 79 C84 85 80 87 74 86 L28 87 C22 87 19 83 20 78 Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M52 42 L52 85" stroke="#6B5A5E" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <circle cx="34" cy="64" r="9" fill="#BCD8E8" stroke="#6B5A5E" stroke-width="1.3"/>
+              <circle cx="70" cy="64" r="9" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.3"/>
+              <path d="M34 59 l1.5 3.5 3.8.4 -2.8 2.6 .8 3.7 -3.3-1.9 -3.3 1.9 .8-3.7 -2.8-2.6 3.8-.4Z" fill="#FFFDF8" stroke="#6B5A5E" stroke-width=".8"/>
+            </g>
+          </svg>
+          <div class="bcount">9篇</div><div class="btitle">旅行</div>
+        </div>
+      </div>
+
+      <div class="fab"><svg viewBox="0 0 56 56"><g filter="url(#rough)"><circle cx="28" cy="28" r="24" fill="#E39DBA" stroke="#6B5A5E" stroke-width="2"/><circle cx="27" cy="27" r="20" fill="none" stroke="#FFFDF8" stroke-width="1" opacity=".5"/></g></svg><div class="plus">＋</div></div>
+      <div class="home-bar"></div>
+    </div>
+  </div>
+
+  <!-- ============ 02 本子内页 ============ -->
+  <div class="frame">
+    <div class="frame-label"><b>02</b> 本子内页 · 日记本</div>
+    <div class="screen">
+      <svg class="dots"><rect width="390" height="844" fill="url(#dotsP)"/></svg>
+      <svg class="grain"><rect width="390" height="844" filter="url(#grainF)"/></svg>
+      <div class="status"><span>18:02</span><span class="icons">●●● ▰ 5G ▮</span></div>
+      <div class="navbar">
+        <div class="nav-btn"><svg viewBox="0 0 24 24" width="24" height="24" filter="url(#rough)"><path d="M15 4 C14 9 9 11 8 12 C9 13 14 15 15 20" fill="none" stroke="#6B5A5E" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="title">日记本</div>
+        <div class="nav-btn"><svg viewBox="0 0 24 24" width="24" height="24" filter="url(#rough)"><circle cx="5" cy="12" r="1.9" fill="#6B5A5E"/><circle cx="12" cy="12" r="1.9" fill="#6B5A5E"/><circle cx="19" cy="12" r="1.9" fill="#6B5A5E"/></svg></div>
+      </div>
+      <div class="tabs"><div class="tab on">记录</div><div class="tab">统计</div></div>
+
+      <div class="card-wrap">
+        <svg viewBox="0 0 344 212" preserveAspectRatio="none">
+          <g filter="url(#rough)">
+            <path d="M10 14 C5 12 3 18 4 26 L5 190 C4 198 9 203 17 202 L328 201 C336 202 341 197 340 189 L339 22 C340 14 335 11 327 12 Z" fill="#FBF8F2" stroke="#6B5A5E" stroke-width="1.9"/>
+            <path d="M11 15 C10 13 14 12 17 13" fill="none" stroke="#FFF" stroke-width="1.4" opacity=".8"/>
+          </g>
+          <g filter="url(#roughSoft)"><path d="M262 -4 C263 -8 281 -9 282 -4 L280 14 C279 17 262 16 263 13 Z" fill="#F8E6B0" stroke="#6B5A5E" stroke-width="1.2" opacity=".92"/></g>
+        </svg>
+        <div class="card-in">
+          <div class="date"><svg width="26" height="10" filter="url(#roughSoft)"><path d="M2 3 C2 1 8 1 9 3 L9 8 C9 10 2 10 2 8 Z" fill="#BCD8E8" stroke="#6B5A5E" stroke-width="1"/></svg>2026年12月5日 · 星期六</div>
+          <h2>春游 🌸</h2>
+          <p>今天和家人一起去公园野餐，阳光暖暖的，<br>樱花落下来像下雪一样，还拍了好多照片～</p>
+          <div class="tags"><span class="tag" style="background:#F6C9D8">#开心</span><span class="tag" style="background:#C7E4D2">#春游</span><span class="tag" style="background:#DCCCF0">#家人</span></div>
+        </div>
+      </div>
+
+      <div class="card2">
+        <svg viewBox="0 0 338 130" preserveAspectRatio="none">
+          <g filter="url(#rough)"><path d="M10 12 C5 10 3 16 4 24 L5 118 C4 125 9 128 16 127 L322 126 C330 127 334 122 333 116 L332 18 C333 12 328 9 320 10 Z" fill="#FBF8F2" stroke="#6B5A5E" stroke-width="1.7"/></g>
+          <g filter="url(#roughSoft)"><path d="M270 -3 C271 -7 288 -8 289 -3 L287 13 C286 16 270 15 271 12 Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.1" opacity=".9"/></g>
+        </svg>
+        <div class="card-in">
+          <div class="date"><svg width="26" height="10" filter="url(#roughSoft)"><path d="M2 3 C2 1 8 1 9 3 L9 8 C9 10 2 10 2 8 Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1"/></svg>2026年12月3日 · 星期四</div>
+          <h2 style="font-size:18px">珍珠奶茶 🧋</h2>
+          <p style="font-size:12px">新口味的芋泥波波，甜度刚刚好……</p>
+        </div>
+      </div>
+
+      <div class="composer">
+        <svg viewBox="0 0 286 46" preserveAspectRatio="none"><g filter="url(#rough)"><path d="M22 6 C12 5 6 10 7 20 L8 28 C7 37 13 42 23 41 L262 40 C273 41 280 36 279 26 L278 19 C279 9 272 5 262 6 Z" fill="#FBF8F2" stroke="#C7B9AE" stroke-width="1.6"/></g></svg>
+        <div class="txt">✎ 写点什么…</div>
+      </div>
+      <div class="fab"><svg viewBox="0 0 56 56"><g filter="url(#rough)"><circle cx="28" cy="28" r="24" fill="#E39DBA" stroke="#6B5A5E" stroke-width="2"/></g></svg><div class="plus">＋</div></div>
+      <div class="home-bar"></div>
+    </div>
+  </div>
+
+  <!-- ============ 03 弹窗组合 ============ -->
+  <div class="frame">
+    <div class="frame-label"><b>03</b> 弹窗 · 同屏组合</div>
+    <div class="screen">
+      <svg class="dots"><rect width="390" height="844" fill="url(#dotsP)"/></svg>
+      <svg class="grain"><rect width="390" height="844" filter="url(#grainF)"/></svg>
+      <div class="status"><span>18:02</span><span class="icons">●●● ▰ 5G ▮</span></div>
+      <div class="navbar">
+        <div class="nav-btn"><svg viewBox="0 0 24 24" width="24" height="24" filter="url(#rough)"><path d="M15 4 C14 9 9 11 8 12 C9 13 14 15 15 20" fill="none" stroke="#6B5A5E" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="title">日记本</div>
+        <div class="nav-btn"><svg viewBox="0 0 24 24" width="24" height="24" filter="url(#rough)"><circle cx="5" cy="12" r="1.9" fill="#6B5A5E"/><circle cx="12" cy="12" r="1.9" fill="#6B5A5E"/><circle cx="19" cy="12" r="1.9" fill="#6B5A5E"/></svg></div>
+      </div>
+      <div class="tabs"><div class="tab on">记录</div><div class="tab">统计</div></div>
+      <div class="card-wrap" style="height:180px">
+        <svg viewBox="0 0 344 180" preserveAspectRatio="none"><g filter="url(#rough)"><path d="M10 12 C5 10 3 16 4 24 L5 166 C4 173 9 177 17 176 L328 175 C336 176 341 171 340 163 L339 20 C340 13 335 10 327 11 Z" fill="#FBF8F2" stroke="#6B5A5E" stroke-width="1.8"/></g></svg>
+        <div class="card-in"><div class="date">2026年12月5日 · 星期六</div><h2 style="font-size:19px">春游 🌸</h2><p>今天和家人一起去公园野餐，阳光暖暖的……</p></div>
+      </div>
+
+      <div class="dim"></div>
+
+      <div class="toast">
+        <svg viewBox="0 0 200 40" preserveAspectRatio="none"><g filter="url(#rough)"><path d="M20 5 C12 4 6 9 7 19 L8 24 C7 33 13 38 22 37 L178 36 C188 37 194 32 193 23 L192 18 C193 9 187 5 178 6 Z" fill="#4A3F44" stroke="#6B5A5E" stroke-width="1.4"/></g></svg>
+        ✓ 已保存到「日记本」
+      </div>
+
+      <div class="confirm">
+        <svg class="bg" viewBox="0 0 302 172" preserveAspectRatio="none">
+          <g filter="url(#rough)"><path d="M12 14 C5 12 3 19 4 28 L5 152 C4 160 9 165 18 164 L286 163 C295 164 299 159 298 151 L297 22 C298 14 293 11 285 12 Z" fill="#FBF8F2" stroke="#6B5A5E" stroke-width="2"/></g>
+          <g filter="url(#roughSoft)"><path d="M119 -6 C120 -10 146 -11 147 -6 L145 16 C144 19 119 18 120 15 Z" fill="#F6C9D8" stroke="#6B5A5E" stroke-width="1.3" opacity=".9"/></g>
+        </svg>
+        <div class="inner">
+          <h2>删除这条记录？</h2><p>删除后无法恢复哦</p>
+          <div class="btns">
+            <div class="btn"><svg viewBox="0 0 130 40" preserveAspectRatio="none"><g filter="url(#rough)"><path d="M8 6 C4 5 2 10 3 18 L4 26 C3 34 7 38 14 37 L116 36 C124 37 128 33 127 25 L126 17 C127 9 122 5 116 6 Z" fill="#FBF8F2" stroke="#6B5A5E" stroke-width="1.8"/></g></svg><span>再想想</span></div>
+            <div class="btn pri"><svg viewBox="0 0 130 40" preserveAspectRatio="none"><g filter="url(#rough)"><path d="M8 6 C4 5 2 10 3 18 L4 26 C3 34 7 38 14 37 L116 36 C124 37 128 33 127 25 L126 17 C127 9 122 5 116 6 Z" fill="#E39DBA" stroke="#6B5A5E" stroke-width="1.8"/></g></svg><span>删除</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <svg class="bg" viewBox="0 0 362 236" preserveAspectRatio="none">
+          <g filter="url(#rough)"><path d="M12 14 C5 12 3 19 4 28 L5 222 C4 230 9 234 18 233 L344 232 C353 233 358 228 357 220 L356 22 C357 14 352 11 344 12 Z" fill="#FBF8F2" stroke="#6B5A5E" stroke-width="2"/></g>
+          <path d="M166 20 C164 18 198 18 196 20" stroke="#C7B9AE" stroke-width="3" stroke-linecap="round" fill="none" filter="url(#roughSoft)"/>
+        </svg>
+        <div class="rows">
+          <div class="row"><svg viewBox="0 0 24 24" filter="url(#rough)" fill="none" stroke="#6B5A5E" stroke-width="1.7" stroke-linecap="round"><path d="M12 3 L12 15 M7 10 L12 15 17 10"/><path d="M4 20 C9 21 15 21 20 20"/></svg>导出图片</div>
+          <div class="row"><svg viewBox="0 0 24 24" filter="url(#rough)" fill="none" stroke="#6B5A5E" stroke-width="1.7" stroke-linecap="round"><path d="M4 20 L9 19 19 9 15 5 5 15 Z"/><path d="M15 5 L19 9"/></svg>编辑这条</div>
+          <div class="row del"><svg viewBox="0 0 24 24" filter="url(#rough)" fill="none" stroke="#C4635A" stroke-width="1.7" stroke-linecap="round"><path d="M4 7 C9 8 15 8 20 7 M9 7 L9 4 15 4 15 7 M6 7 L7 20 17 20 18 7"/></svg>删除</div>
+          <div class="row">取消</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="note">第一版（手绘质感重做）· 描边经抖动滤镜、路径手绘贝塞尔、纸面颗粒 + 手绘波点、贴纸模切白边 · 仅供复核 · 确认后再按此风格拆出 PNG 素材登记进 ui-assets.js</p>
+
+</body>
+</html>

@@ -29,7 +29,7 @@
 - 封面由 `NotebookCover` 的 `theme` prop 读取 style：装帧/纹理/形状/标签形状都跟着变；
 - 卡片与弹窗不走组件传参，统一在 `App.vue` 用 `.style-* .paper-card / .card-* / .ui-dialog / .ui-btn / .ui-sheet / .tp-card / .dt-card / .dialog` 覆盖圆角、描边、阴影，极简风另外隐藏 `.tape/.doodle/.nbc-charm`；
 - 主题可选 `covers: { diary: {bg, ink}, … }` 覆盖某类本子的封面纸色（紫藤/吉卜力用到了），未提供时沿用 `covers.js` 默认；
-- 内置四套形态：classic 手绘（原木/吉卜力）、sticker 贴纸（樱花/紫藤）、minimal 极简（薄荷）、vintage 复古（奶油）。
+- 内置四套形态的 CSS 已实现（classic/sticker/minimal/vintage），当前主题「原木」使用 classic；其余主题已移除，等待按规范重新设计后接入。
 ## 3. 新增一套主题
 
 1. 按 `docs/THEME-SPEC.md` 填 16+2 个颜色；

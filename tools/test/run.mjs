@@ -333,18 +333,18 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05)
 }
 const THEME_KEYS = ['bg', 'bgSoft', 'card', 'cardSoft', 'ink', 'inkStrong', 'inkSoft', 'muted', 'line', 'lineSoft', 'primary', 'primaryInk', 'accent', 'green', 'danger', 'tape', 'paperLine', 'mask']
-check('theme: 至少 4 套且 id 唯一', themesMod.THEMES.length >= 4 && (function () {
+check('theme: 内置主题 id 唯一且含默认原木', themesMod.THEMES.some(function (t) { return t.id === 'wood' }) && (function () {
   const ids = themesMod.THEMES.map(function (t) { return t.id })
   return ids.every(function (id, i) { return ids.indexOf(id) === i })
 })())
-check('theme: 未知 id 回落到默认原木', themesMod.themeById('nope').id === 'wood' && themesMod.DEFAULT_THEME === 'wood')
+check('theme: 未知/已删主题回落到原木', themesMod.themeById('nope').id === 'wood' && themesMod.themeById('sakura').id === 'wood' && themesMod.DEFAULT_THEME === 'wood')
 check('theme: 每套 token 齐全', themesMod.THEMES.every(function (t) { return THEME_KEYS.every(function (k) { return !!t.colors[k] }) }), JSON.stringify(themesMod.THEMES.map(function (t) { return t.id })))
 check('theme: 正文/卡片对比度 >= 4.5', themesMod.THEMES.every(function (t) { return contrast(t.colors.ink, t.colors.card) >= 4.5 }), themesMod.THEMES.map(function (t) { return t.id + ':' + contrast(t.colors.ink, t.colors.card).toFixed(2) }).join(','))
 check('theme: 主色上文字对比度 >= 4.5', themesMod.THEMES.every(function (t) { return contrast(t.colors.primaryInk, t.colors.primary) >= 4.5 }), themesMod.THEMES.map(function (t) { return t.id + ':' + contrast(t.colors.primaryInk, t.colors.primary).toFixed(2) }).join(','))
 check('theme: 主色对底色可辨（>=3）', themesMod.THEMES.every(function (t) { return contrast(t.colors.primary, t.colors.bg) >= 3 }), themesMod.THEMES.map(function (t) { return t.id + ':' + contrast(t.colors.primary, t.colors.bg).toFixed(2) }).join(','))
 check('theme: themeStyleOf 映射 CSS 变量', (function () {
-  const s = themesMod.themeStyleOf(themesMod.themeById('sakura'))
-  return s['--bg'] === '#FFF6F4' && s['--primary'] === '#9E5A66'
+  const s = themesMod.themeStyleOf(themesMod.themeById('wood'))
+  return s['--bg'] === '#FDF9F0' && s['--primary'] === '#8F5F3B'
 })())
 
 check('theme: 每套都有合法设计风格', themesMod.THEMES.every(function (t) {
@@ -353,8 +353,34 @@ check('theme: 每套都有合法设计风格', themesMod.THEMES.every(function (
     ['hand', 'soft', 'square'].indexOf(t.style.coverShape) >= 0 &&
     ['dots', 'ruled', 'grid', 'plain'].indexOf(t.style.coverTexture) >= 0
 }), JSON.stringify(themesMod.THEMES.map(function (t) { return t.id + ':' + (t.style && t.style.id) })))
-check('theme: styleClassOf 输出样式类', themesMod.styleClassOf(themesMod.themeById('mint')) === 'style-minimal' && themesMod.styleClassOf(null) === 'style-classic')
+check('theme: styleClassOf 输出样式类', themesMod.styleClassOf(themesMod.themeById('wood')) === 'style-classic' && themesMod.styleClassOf(null) === 'style-classic')
 
+// ---------- 外观（主题色 / 壁纸 / 本子样式） ----------
+const appearance = await import('../../app/common/appearance.js')
+check('appearance: 8 套主题色且 id 唯一', appearance.COLOR_PRESETS.length === 8 && (function () {
+  const ids = appearance.COLOR_PRESETS.map(function (c) { return c.id })
+  return ids.every(function (id, i) { return ids.indexOf(id) === i })
+})())
+check('appearance: 每套主题色字段齐全', appearance.COLOR_PRESETS.every(function (c) {
+  return c.name && /^#[0-9a-f]{6}$/i.test(c.nav) && /^#[0-9a-f]{6}$/i.test(c.primary) && /^#[0-9a-f]{6}$/i.test(c.accent) && /^#[0-9a-f]{6}$/i.test(c.dialog)
+}))
+check('appearance: 壁纸 7 项（含「无」）', appearance.WALLPAPERS.length === 7 && appearance.WALLPAPERS[0].id === 'none')
+check('appearance: 壁纸文件存在', appearance.WALLPAPERS.filter(function (w) { return w.file }).every(function (w) {
+  return fs.existsSync(new URL('../../app/static/' + w.file, import.meta.url))
+}))
+check('appearance: 3 套本子样式，各 9 类', appearance.COVER_STYLES.length === 3 && appearance.COVER_STYLES.every(function (s) {
+  return Object.keys(s.files).length === 9
+}))
+check('appearance: 本子插画文件存在', appearance.COVER_STYLES.every(function (s) {
+  return Object.keys(s.files).every(function (k) {
+    return fs.existsSync(new URL('../../app/static/covers/' + s.files[k], import.meta.url))
+  })
+}))
+check('appearance: 贴纸文件存在', ['search', 'more', 'add', 'cat', 'note', 'bunny', 'panda'].every(function (n) {
+  return fs.existsSync(new URL('../../app/static/stickers/' + n + '.svg', import.meta.url))
+}))
+check('appearance: staticFileUrl 输出 /static 路径', appearance.staticFileUrl('covers/a/diary.svg') === '/static/covers/a/diary.svg')
+check('appearance: coverArtOf 按类型映射', appearance.coverArtOf('b', 'shopping') === '/static/covers/b/shopping.svg' && appearance.coverArtOf('x', 'nope') === '/static/covers/a/custom.svg')
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 const summary = { total: results.length, failed: failed.length, results }
