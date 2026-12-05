@@ -313,6 +313,40 @@ const coverState = migrateMod.normalizeState({
 })
 check('migrate: 封面字归一化后保留', coverState.notebooks[0].coverText === 'AB', JSON.stringify(coverState.notebooks[0]))
 
+// ---------- 主题 ----------
+const themesMod = await import('../../app/common/themes.js')
+function hexLum(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''))
+  if (!m) return 0
+  const n = parseInt(m[1], 16)
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+}
+function contrast(a, b) {
+  const la = hexLum(a)
+  const lb = hexLum(b)
+  const hi = Math.max(la, lb)
+  const lo = Math.min(la, lb)
+  return (hi + 0.05) / (lo + 0.05)
+}
+const THEME_KEYS = ['bg', 'bgSoft', 'card', 'cardSoft', 'ink', 'inkStrong', 'inkSoft', 'muted', 'line', 'lineSoft', 'primary', 'primaryInk', 'accent', 'green', 'danger', 'tape', 'paperLine', 'mask']
+check('theme: 至少 4 套且 id 唯一', themesMod.THEMES.length >= 4 && (function () {
+  const ids = themesMod.THEMES.map(function (t) { return t.id })
+  return ids.every(function (id, i) { return ids.indexOf(id) === i })
+})())
+check('theme: 未知 id 回落到默认原木', themesMod.themeById('nope').id === 'wood' && themesMod.DEFAULT_THEME === 'wood')
+check('theme: 每套 token 齐全', themesMod.THEMES.every(function (t) { return THEME_KEYS.every(function (k) { return !!t.colors[k] }) }), JSON.stringify(themesMod.THEMES.map(function (t) { return t.id })))
+check('theme: 正文/卡片对比度 >= 4.5', themesMod.THEMES.every(function (t) { return contrast(t.colors.ink, t.colors.card) >= 4.5 }), themesMod.THEMES.map(function (t) { return t.id + ':' + contrast(t.colors.ink, t.colors.card).toFixed(2) }).join(','))
+check('theme: 主色上文字对比度 >= 4.5', themesMod.THEMES.every(function (t) { return contrast(t.colors.primaryInk, t.colors.primary) >= 4.5 }), themesMod.THEMES.map(function (t) { return t.id + ':' + contrast(t.colors.primaryInk, t.colors.primary).toFixed(2) }).join(','))
+check('theme: 主色对底色可辨（>=3）', themesMod.THEMES.every(function (t) { return contrast(t.colors.primary, t.colors.bg) >= 3 }), themesMod.THEMES.map(function (t) { return t.id + ':' + contrast(t.colors.primary, t.colors.bg).toFixed(2) }).join(','))
+check('theme: themeStyleOf 映射 CSS 变量', (function () {
+  const s = themesMod.themeStyleOf(themesMod.themeById('sakura'))
+  return s['--bg'] === '#FFF6F4' && s['--primary'] === '#9E5A66'
+})())
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 const summary = { total: results.length, failed: failed.length, results }

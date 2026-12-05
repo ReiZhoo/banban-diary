@@ -2,7 +2,7 @@
 
 手绘日记本风格：纸张质感、手写字体、不规则的温度感。
 
-## 色彩
+## 主题（2.3 起）`n`n颜色不再写死：页面根节点绑定 `themeStyleOf(theme)` 生成的 CSS 变量，样式统一用 `var(--bg/--card/--ink/--primary/--accent/--line/--muted/--danger, 默认值)`。内置原木/樱花/薄荷/奶油四套，设置页可切换；新增主题只需在 `common/themes.js` 加 token（设计交付规范见 `docs/THEME-SPEC.md`）。深浅主题需要额外的 `--on-primary` 语义，本期只做浅色。`n`n## 色彩
 
 > 2026-11-14 用户反馈"配色有点暗"，整体提亮一档，以本表为准。
 
