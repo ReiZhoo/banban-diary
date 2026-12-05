@@ -123,28 +123,34 @@ export default {
       const W = 690
       const pad = 12
       const cols = 7
-      const cellW = (W - pad * 2) / cols
-      const cellH = 86
-      const pins = []
-      const segments = []
+      const items = []
+      let maxCol = 0
       let maxRow = 0
       this.places.forEach(function (p, i) {
         const raw = (p.grid === undefined || p.grid === null) ? i : Number(p.grid)
         const g = Math.max(0, Math.min(48, isNaN(raw) ? i : raw))
         const col = g % cols
         const row = Math.floor(g / cols)
+        maxCol = Math.max(maxCol, col)
         maxRow = Math.max(maxRow, row)
-        pins.push({ index: i, x: pad + col * cellW, y: pad + row * cellH, place: p })
+        items.push({ index: i, col: col, row: row, place: p })
       })
+      const usedCols = maxCol + 1
+      const usedRows = maxRow + 1
+      const cell = (W - pad * 2) / usedCols
+      const pins = items.map(function (it) {
+        return { index: it.index, x: pad + it.col * cell, y: pad + it.row * cell, place: it.place }
+      })
+      const segments = []
       for (let i = 1; i < pins.length; i++) {
         segments.push({
-          x1: pins[i - 1].x + cellW / 2,
-          y1: pins[i - 1].y + cellH / 2,
-          x2: pins[i].x + cellW / 2,
-          y2: pins[i].y + cellH / 2
+          x1: pins[i - 1].x + cell / 2,
+          y1: pins[i - 1].y + cell / 2,
+          x2: pins[i].x + cell / 2,
+          y2: pins[i].y + cell / 2
         })
       }
-      return { pins: pins, segments: segments, height: pad * 2 + cols * cellH, cellW: cellW, cellH: cellH }
+      return { pins: pins, segments: segments, height: pad * 2 + usedRows * cell, cellW: cell, cellH: cell, usedCols: usedCols, usedRows: usedRows }
     },
     firstPlaceName() {
       return this.places.length ? this.places[0].place : '旅行'
