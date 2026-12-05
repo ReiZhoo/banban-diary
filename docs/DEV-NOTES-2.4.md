@@ -24,8 +24,8 @@
 ## 3. 素材
 
 - 壁纸：`app/static/wallpapers/w1..w6.png`（取自「模糊波点壁纸底图_合集」）。
-- 本子：`app/static/covers/{a,b,c}/{diary,shopping,drink,review,pet,travel,recipe,custom,todo}.svg`（3 套 × 9 类）。
-- 贴纸：`app/static/stickers/*.svg`（search 用 CSS 画，其余 `star/heart/add/cat/bunny/note/back` 等）。
+- 本子：`app/static/covers/{a,b,c}/{diary,shopping,drink,review,review_film,review_book,review_music,pet,travel,recipe,custom,todo}.svg`（3 套 × 12 类，感想按电影/书/歌细分）。
+- 贴纸：`app/static/stickers/*.svg`（图标主体仍用 CSS 画，角上点缀 `wand/clip` 小物件；全局用 `cat/bunny/panda/bear/heart/star/cloud/note` 等）。
 - 所有素材均为本地文件，不联网、不加依赖。
 
 ## 4. 踩坑

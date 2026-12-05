@@ -3,13 +3,13 @@
     <view v-if="type === 'search'" class="ic ic-search">
       <view class="ic-glass"></view>
       <view class="ic-handle"></view>
-      <sticker class="ic-deco" name="star" :size="18" :rotate="12"></sticker>
+      <sticker class="ic-deco" name="wand" :size="32" :rotate="10"></sticker>
     </view>
     <view v-else-if="type === 'more'" class="ic ic-more">
       <view class="ic-dot"></view>
       <view class="ic-dot"></view>
       <view class="ic-dot"></view>
-      <sticker class="ic-deco more" name="heart" :size="18" :rotate="-10"></sticker>
+      <sticker class="ic-deco more" name="clip" :size="30" :rotate="-14"></sticker>
     </view>
     <text v-else class="ic-back">‹</text>
   </view>
@@ -49,7 +49,7 @@ export default {
   width: 10rpx; height: 10rpx; border-radius: 50%;
   background-color: var(--nav-ink, #FFF7DE); margin: 0 4rpx;
 }
-.ic-deco { position: absolute; right: -6rpx; top: -4rpx; }
-.ic-deco.more { right: -8rpx; top: -8rpx; }
+.ic-deco { position: absolute; right: -10rpx; top: -10rpx; }
+.ic-deco.more { right: -12rpx; top: -12rpx; }
 .ic-back { font-size: 52rpx; line-height: 1; color: var(--nav-ink, #FFF7DE); margin-top: -6rpx; }
 </style>

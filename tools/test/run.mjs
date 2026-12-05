@@ -359,8 +359,8 @@ check('appearance: 壁纸 7 项（含「无」）', appearance.WALLPAPERS.length
 check('appearance: 壁纸文件存在', appearance.WALLPAPERS.filter(function (w) { return w.file }).every(function (w) {
   return fs.existsSync(new URL('../../app/static/' + w.file, import.meta.url))
 }))
-check('appearance: 3 套本子样式，各 9 类', appearance.COVER_STYLES.length === 3 && appearance.COVER_STYLES.every(function (s) {
-  return Object.keys(s.files).length === 9
+check('appearance: 3 套本子样式，各 12 类（含感想细分）', appearance.COVER_STYLES.length === 3 && appearance.COVER_STYLES.every(function (s) {
+  return Object.keys(s.files).length === 12
 }))
 check('appearance: 本子插画文件存在', appearance.COVER_STYLES.every(function (s) {
   return Object.keys(s.files).every(function (k) {
@@ -371,7 +371,7 @@ check('appearance: 贴纸文件存在', ['search', 'more', 'add', 'cat', 'note',
   return fs.existsSync(new URL('../../app/static/stickers/' + n + '.svg', import.meta.url))
 }))
 check('appearance: staticFileUrl 输出 /static 路径', appearance.staticFileUrl('covers/a/diary.svg') === '/static/covers/a/diary.svg')
-check('appearance: coverArtOf 按类型映射', appearance.coverArtOf('b', 'shopping') === '/static/covers/b/shopping.svg' && appearance.coverArtOf('x', 'nope') === '/static/covers/a/custom.svg')
+check('appearance: coverArtOf 按类型映射', appearance.coverArtOf('b', 'shopping') === '/static/covers/b/shopping.svg' && appearance.coverArtOf('b', 'review_film') === '/static/covers/b/review_film.svg' && appearance.coverArtOf('x', 'nope') === '/static/covers/a/custom.svg')
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 const summary = { total: results.length, failed: failed.length, results }

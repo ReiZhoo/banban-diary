@@ -100,7 +100,10 @@ export default {
     variant() { return uiVariant(this.theme && this.theme.id, 'cover') },
     // 可选图片皮肤：登记了图片就盖住 CSS 画的封面，封面字 / 类型字仍由代码绘制
     artSrc() {
-      return coverArtOf(this.nb && this.nb.coverStyle, this.nb && this.nb.type)
+      const nb = this.nb
+      if (!nb) return ''
+      const key = nb.type === 'review' && nb.kind ? ('review_' + nb.kind) : nb.type
+      return coverArtOf(nb.coverStyle, key)
     },
     nb() {
       if (this.notebook) return this.notebook

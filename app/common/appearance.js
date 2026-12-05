@@ -30,24 +30,24 @@ export const COVER_STYLES = [
     id: 'a', name: '手绘原味', desc: '牛皮纸 / 小插图',
     files: {
       diary: 'a/diary.svg', shopping: 'a/shopping.svg', drink: 'a/drink.svg',
-      review: 'a/review.svg', pet: 'a/pet.svg', travel: 'a/travel.svg',
-      recipe: 'a/recipe.svg', custom: 'a/custom.svg', todo: 'a/todo.svg'
+      review: 'a/review.svg', review_film: 'a/review_film.svg', review_book: 'a/review_book.svg', review_music: 'a/review_music.svg',
+      pet: 'a/pet.svg', travel: 'a/travel.svg', recipe: 'a/recipe.svg', custom: 'a/custom.svg', todo: 'a/todo.svg'
     }
   },
   {
     id: 'b', name: '波点格纹', desc: '波点 / 方格纸',
     files: {
       diary: 'b/diary.svg', shopping: 'b/shopping.svg', drink: 'b/drink.svg',
-      review: 'b/review.svg', pet: 'b/pet.svg', travel: 'b/travel.svg',
-      recipe: 'b/recipe.svg', custom: 'b/custom.svg', todo: 'b/todo.svg'
+      review: 'b/review.svg', review_film: 'b/review_film.svg', review_book: 'b/review_book.svg', review_music: 'b/review_music.svg',
+      pet: 'b/pet.svg', travel: 'b/travel.svg', recipe: 'b/recipe.svg', custom: 'b/custom.svg', todo: 'b/todo.svg'
     }
   },
   {
     id: 'c', name: '蝴蝶结', desc: '爱心 / 缎带',
     files: {
       diary: 'c/diary.svg', shopping: 'c/shopping.svg', drink: 'c/drink.svg',
-      review: 'c/review.svg', pet: 'c/pet.svg', travel: 'c/travel.svg',
-      recipe: 'c/recipe.svg', custom: 'c/custom.svg', todo: 'c/todo.svg'
+      review: 'c/review.svg', review_film: 'c/review_film.svg', review_book: 'c/review_book.svg', review_music: 'c/review_music.svg',
+      pet: 'c/pet.svg', travel: 'c/travel.svg', recipe: 'c/recipe.svg', custom: 'c/custom.svg', todo: 'c/todo.svg'
     }
   }
 ]
