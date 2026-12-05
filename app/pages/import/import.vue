@@ -22,11 +22,15 @@
           <view class="btn-hand" @click="readDownloads">从下载目录选</view>
           <view class="btn-hand" @click="clearText">清空</view>
         </view>
+        <view class="path-row">
+          <input class="ipt path-ipt" v-model="filePath" placeholder="或输入文件路径，如 /sdcard/Download/diary_data.json" />
+          <view class="btn-hand" @click="readPath">读取路径</view>
+        </view>
       </view>
 
       <view class="card paper-card">
         <view class="muted tip">
-          导入规则：旧版日记会进入一个新本子「旧版导入 YYYY-MM-DD」，不会覆盖现有数据；同一天多条会按时间合并成一条。导入完成后建议回书架确认条数。
+          导入规则：旧版日记会进入一个新本子「旧版导入 YYYY-MM-DD」，不会覆盖现有数据；同一天多条会按时间分别保留。导入完成后建议回书架确认条数。
         </view>
       </view>
 
@@ -51,7 +55,7 @@ export default {
   components: { UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
-    return { text: '', importing: false }
+    return { text: '', importing: false, filePath: '' }
   },
   onShow() {
     this.syncTheme()
@@ -77,47 +81,75 @@ export default {
     clearText() {
       this.text = ''
     },
-    // 从公共下载目录里找 .json 备份（适合把备份文件另存到「下载」的情况）
+    // 从多个目录里找 .json 备份：App 下载目录 / 文档目录 / 公共下载目录
     readDownloads() {
       // eslint-disable-next-line
-      if (typeof plus === 'undefined') {
-        this.uiToast('仅手机 App 内可用')
+      if (typeof plus === "undefined") {
+        this.uiToast("仅手机 App 内可用")
         return
       }
       const self = this
-      // eslint-disable-next-line
-      plus.io.resolveLocalFileSystemURL('_downloads/', function (entry) {
-        const reader = entry.createReader()
-        reader.readEntries(function (list) {
-          const files = (list || []).filter(function (e) {
-            return e.isFile && /\.json$/i.test(e.name)
-          })
-          if (!files.length) {
-            self.uiToast('下载目录里没有 .json 文件')
-            return
-          }
-          self.uiSheet({
-            title: '选择备份文件',
-            items: files.slice(0, 6).map(function (f) { return { label: f.name } })
-          }).then(function (idx) {
-            if (idx < 0) return
-            const f = files[idx]
-            if (!f) return
-            f.file(function (file) {
-              const fr = new plus.io.FileReader()
-              fr.onloadend = function (e) {
-                self.text = e.target.result || ''
-                self.uiToast('已读取 ' + f.name)
-              }
-              fr.readAsText(file, 'utf-8')
-            })
-          })
-        }, function () {
-          self.uiToast('读取下载目录失败')
+      const dirs = ["_downloads/", "_documents/", "_doc/", "file:///storage/emulated/0/Download/"]
+      const found = []
+      let pending = dirs.length
+      function done() {
+        pending--
+        if (pending > 0) return
+        if (!found.length) {
+          self.uiToast("没找到 .json，请把文件放到下载目录或用剪贴板")
+          return
+        }
+        self.uiSheet({
+          title: "选择备份文件",
+          items: found.slice(0, 8).map(function (f) { return { label: f.name } })
+        }).then(function (idx) {
+          if (idx < 0) return
+          self.readPlusEntry(found[idx])
         })
-      }, function () {
-        self.uiToast('没有下载目录权限')
+      }
+      dirs.forEach(function (dir) {
+        plus.io.resolveLocalFileSystemURL(dir, function (entry) {
+          entry.createReader().readEntries(function (list) {
+            ;(list || []).forEach(function (e) {
+              if (!e.isFile || !/\.json$/i.test(e.name)) return
+              const dup = found.some(function (f) { return f.fullPath === e.fullPath })
+              if (!dup) found.push(e)
+            })
+            done()
+          }, done)
+        }, done)
       })
+    },
+    readPlusEntry(entry) {
+      if (!entry) return
+      const self = this
+      entry.file(function (file) {
+        const fr = new plus.io.FileReader()
+        fr.onloadend = function (e) {
+          self.text = e.target.result || ""
+          self.uiToast("已读取 " + entry.name)
+        }
+        fr.readAsText(file, "utf-8")
+      }, function () { self.uiToast("文件读取失败") })
+    },
+    readPath() {
+      // eslint-disable-next-line
+      if (typeof plus === "undefined") { this.uiToast("仅手机 App 内可用"); return }
+      const raw = String(this.filePath || "").trim()
+      if (!raw) { this.uiToast("请先输入文件路径"); return }
+      const self = this
+      const path = /^file:\/\//i.test(raw) ? raw : "file://" + raw
+      plus.io.resolveLocalFileSystemURL(path, function (entry) {
+        if (entry.isDirectory) {
+          entry.createReader().readEntries(function (list) {
+            const f = (list || []).filter(function (x) { return x.isFile && /\.json$/i.test(x.name) })[0]
+            if (!f) { self.uiToast("这个目录里没有 .json"); return }
+            self.readPlusEntry(f)
+          })
+          return
+        }
+        self.readPlusEntry(entry)
+      }, function () { self.uiToast("读不到这个路径，请检查文件是否存在") })
     },
     doImport() {
       if (this.importing) return
@@ -193,4 +225,6 @@ export default {
   border-top: 2rpx dashed var(--line-soft, #E6D6BA);
 }
 .run { font-size: 32rpx; padding: 22rpx 0; }
+.path-row { display: flex; align-items: center; margin-top: 14rpx; }
+.path-ipt { flex: 1; height: 88rpx; font-size: 24rpx; padding: 0 18rpx; border: 2rpx dashed var(--line, #C9B79A); border-radius: 14rpx; margin-right: 12rpx; }
 </style>

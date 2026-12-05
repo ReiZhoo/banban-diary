@@ -49,3 +49,25 @@ export function filterByDate(records, dateStr) {
     return r && localDateOf(r) === dateStr
   })
 }
+
+// 日记一天可以有多条：按 data.time 从早到晚；凌晨 0–5 点算作「当天深夜」，排在最后
+export function dayTimeKey(record) {
+  const d = (record && record.data) || {}
+  let t = typeof d.time === 'string' ? d.time : ''
+  if (!/^\d{1,2}:\d{2}$/.test(t)) {
+    const dt = toDate((record && record.occurredAt) || 0)
+    t = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2)
+  }
+  const parts = t.split(':')
+  let mins = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0)
+  if (mins < 5 * 60) mins += 24 * 60
+  return mins
+}
+
+export function sortDayRecords(records) {
+  return (records || []).slice().sort(function (a, b) {
+    const d = dayTimeKey(a) - dayTimeKey(b)
+    if (d !== 0) return d
+    return ts(a.createdAt) - ts(b.createdAt)
+  })
+}

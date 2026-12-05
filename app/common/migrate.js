@@ -3,7 +3,7 @@
 // 旧的心情/天气放进 legacy 字段保留，不再参与显示。
 
 import { normalizeBlocks, textBlock, imageBlock } from './blocks.js'
-import { composeISO, fmtDate, toDate, nowISO } from './date.js'
+import { composeISO, fmtDate, fmtTime, toDate, nowISO } from './date.js'
 import { newId, trimText, arrayOf } from './util.js'
 import { TYPES, LEGACY_TYPE_ALIAS, REVIEW_KINDS, getType } from './schema.js'
 import { resolveOccurredAt } from './schema.js'
@@ -130,6 +130,52 @@ export function migrateV2(v2) {
   }
 }
 
+// 导入旧版备份时用：一天多条保留成多条记录，不合并
+export function migrateV2Split(v2) {
+  const entries = arrayOf(v2 && v2.entries ? v2.entries : v2).filter(function (e) { return e && typeof e === 'object' })
+  const notebook = {
+    id: newId('nb'),
+    type: 'diary',
+    title: '旧版导入',
+    order: 0,
+    createdAt: nowISO()
+  }
+  const records = []
+  entries.forEach(function (e) {
+    const date = entryDate(e)
+    let time = typeof e.time === 'string' && /^\d{1,2}:\d{2}/.test(e.time) ? e.time.slice(0, 5) : ''
+    if (!time) time = fmtTime(toDate(e.createdAt || e.occurredAt || nowISO()))
+    const parts = time.split(':')
+    time = ('0' + (parseInt(parts[0], 10) || 0)).slice(-2) + ':' + ('0' + (parseInt(parts[1], 10) || 0)).slice(-2)
+    const blocks = entryBlocks(e)
+    if (!blocks.length) return
+    const occurred = composeISO(date, time)
+    records.push({
+      id: newId('rec'),
+      notebookId: notebook.id,
+      createdAt: e.createdAt || occurred,
+      updatedAt: e.createdAt || occurred,
+      occurredAt: occurred,
+      data: {
+        date: date,
+        time: time,
+        mood: trimText(e.mood || ''),
+        weather: trimText(e.weather || ''),
+        content: normalizeBlocks(blocks)
+      },
+      legacy: { entries: 1 }
+    })
+  })
+  records.sort(function (a, b) { return String(a.occurredAt).localeCompare(String(b.occurredAt)) })
+  if (records.length) notebook.createdAt = records[0].createdAt
+  const state = normalizeState({
+    schemaVersion: SCHEMA_VERSION,
+    savedAt: Date.now(),
+    notebooks: [notebook],
+    records: records
+  })
+  return { state: state, stats: { entries: entries.length, records: records.length, notebooks: 1 } }
+}
 // 状态卡的健康事项从「长文本块」改成「勾选项数组」，老数据在这里补一次
 function normalizeHealth(value) {
   if (Array.isArray(value)) {

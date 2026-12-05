@@ -2,7 +2,7 @@
 // 页面渲染、表单校验、导出都读这里，避免每个类型各写一套 if/else。
 
 import { blocksAreEmpty } from './blocks.js'
-import { composeISO } from './date.js'
+import { composeISO, todayStr, fmtTime } from './date.js'
 import { toNumber, trimText, clone } from './util.js'
 
 export const TYPE_ORDER = [
@@ -17,6 +17,8 @@ export const BOOK_TAGS = ['小说', '非虚构', '其他']
 export const DIFFICULTY_OPTIONS = ['简单', '中等', '困难']
 // 宠物健康事项：预置勾选项，另外允许自己加
 export const HEALTH_OPTIONS = ['疫苗', '驱虫', '洗澡', '剪指甲', '看病', '喂药', '称重']
+export const MOOD_OPTIONS = ['开心', '平静', '难过', '生气', '疲惫', '焦虑']
+export const WEATHER_OPTIONS = ['晴', '多云', '阴', '小雨', '大雨', '雪', '风']
 
 // 观后感 / 读后感 / 听后感合并成一个「感想」类型，用 subtype 区分
 export const REVIEW_KINDS = ['film', 'book', 'music']
@@ -39,6 +41,9 @@ export const TYPES = {
     cover: { bg: '#EFF7D3', ink: '#7E9B57', mark: '记' },
     fields: [
       { key: 'date', label: '日期', kind: 'datetime', required: true, dateOnly: true, placeholder: '选择日期' },
+      { key: 'time', label: '时间', kind: 'time', placeholder: '选择时间' },
+      { key: 'mood', label: '情绪', kind: 'select', options: MOOD_OPTIONS },
+      { key: 'weather', label: '天气', kind: 'select', options: WEATHER_OPTIONS },
       { key: 'content', label: '正文', kind: 'longtext', required: true, placeholder: '今天发生了什么…' }
     ]
   },
@@ -294,6 +299,10 @@ export function defaultData(typeKey, subtype) {
     else data[f.key] = ''
   })
   if (t.subtypes) data.subtype = subtype || t.defaultSubtype || ''
+  if (typeKey === 'diary') {
+    data.date = todayStr()
+    data.time = fmtTime(new Date())
+  }
   if (typeKey === 'todo') data.done = false
   return data
 }
@@ -370,7 +379,8 @@ export function resolveOccurredAt(typeKey, data, fallbackISO) {
   const payload = data || {}
   // 日记只记日期：日期字段是本地 'YYYY-MM-DD'，按当天 00:00 换算
   if (typeKey === 'diary' && typeof payload.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.date)) {
-    return composeISO(payload.date, '00:00')
+    const t = typeof payload.time === 'string' && /^\d{2}:\d{2}$/.test(payload.time) ? payload.time : '00:00'
+    return composeISO(payload.date, t)
   }
   if (typeKey === 'travel' && Array.isArray(payload.places) && payload.places.length) {
     let min = null

@@ -68,6 +68,11 @@
       :date-only="!!field.dateOnly"
       @input="emit"
     ></date-time-field>
+    <view v-else-if="kind === 'time'" class="fc-time">
+      <picker mode="time" :value="value || '12:00'" @change="onTime">
+        <view class="fc-time-box">{{ value || '选择时间' }}</view>
+      </picker>
+    </view>
     <view v-else-if="kind === 'select'" class="fc-chips">
       <view
         class="fc-chip"
@@ -176,6 +181,7 @@ export default {
       this.emit(e.detail.value === '' ? null : Number(e.detail.value))
     },
     onBool(e) { this.emit(!!e.detail.value) },
+    onTime(e) { this.emit(e.detail.value) },
     toggleSelect(o) {
       this.emit(this.value === o ? '' : o)
     },
@@ -236,6 +242,10 @@ export default {
 .money-sign { font-size: 30rpx; color: var(--primary, #9A6B45); margin-right: 8rpx; }
 .fc-num { flex: 1; }
 .fc-chips { display: flex; flex-wrap: wrap; }
+.fc-time-box {
+  display: inline-block; padding: 14rpx 26rpx; border: 2rpx dashed var(--line, #C9B79A);
+  border-radius: 14rpx; font-size: 28rpx; color: var(--ink-strong, #4F3A2E);
+}
 .fc-chip {
   font-size: 25rpx; color: var(--primary, #9A6B45); border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 20rpx 8rpx 18rpx 10rpx / 10rpx 18rpx 8rpx 20rpx;

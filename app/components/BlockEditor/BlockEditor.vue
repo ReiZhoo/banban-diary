@@ -16,7 +16,6 @@
       </view>
     </view>
     <view class="blk-ops">
-      <view class="btn-hand mini" @click="addText">＋文字</view>
       <view class="btn-hand mini" @click="addImage">＋图片</view>
     </view>
   </view>

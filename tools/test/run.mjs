@@ -165,7 +165,8 @@ check('import: 非法内容报错', parseFailed)
 
 const baseState = migrateMod.createInitialState()
 const merged2 = importMod.mergeBackup(baseState, p1)
-check('import: v2 合并成新本子', merged2.stats.records === 2 && merged2.stats.notebooks === 1, JSON.stringify(merged2.stats))
+check('import: v2 按条导入到新本子', merged2.stats.records === 3 && merged2.stats.notebooks === 1, JSON.stringify(merged2.stats))
+check('import: v2 同一天保留多条与时间', merged2.state.records.filter(function (r) { return r.data.date === '2026-11-01' }).length === 2 && merged2.state.records.some(function (r) { return r.data.date === '2026-11-01' && r.data.time === '21:00' }))
 check('import: 原本子保留', merged2.state.notebooks.length === 2, merged2.state.notebooks.length)
 const importedNb = merged2.state.notebooks.filter(function (n) { return n.title.indexOf('旧版导入') === 0 })[0]
 check('import: 导入本子标题', !!importedNb, JSON.stringify(merged2.state.notebooks.map(function (n) { return n.title })))

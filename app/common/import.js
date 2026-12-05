@@ -3,7 +3,7 @@
 // 2) 新版导出的 { schemaVersion: 3, notebooks, records }（v3，方便以后换机恢复）
 // 导入不会覆盖现有数据：v2 会生成一个新本子「旧版导入 YYYY-MM-DD」，v3 会把本子/记录换新 id 后追加。
 
-import { migrateV2, normalizeState } from './migrate.js'
+import { migrateV2Split, normalizeState } from './migrate.js'
 import { newId } from './util.js'
 import { nowISO, fmtDate } from './date.js'
 
@@ -37,7 +37,7 @@ export function mergeBackup(state, parsed) {
   const maxOrder = (st.notebooks || []).reduce(function (m, n) { return Math.max(m, n.order) }, -1)
 
   if (parsed.kind === 'v2') {
-    const migrated = migrateV2({ entries: parsed.entries })
+    const migrated = migrateV2Split({ entries: parsed.entries })
     const records = migrated.state.records || []
     if (!records.length) {
       return { state: st, stats: { notebooks: 0, records: 0 } }

@@ -61,7 +61,7 @@
           <view v-if="!dayRecords.length" class="empty small">
             <text class="muted">{{ listMode === 'calendar' ? '这一天还没写，点右上角记一条' : '这一天还没有打卡' }}</text>
           </view>
-          <view v-for="(r, i) in dayRecords" :key="r.id" @click="openRecord(r)">
+          <view v-for="(r, i) in dayRecords" :key="r.id" @click="openRecord(r)" @longpress.stop="deleteRecordById(r)">
             <record-card :record="r" :notebook="notebook" :tape-index="i"></record-card>
           </view>
         </view>
@@ -164,7 +164,7 @@
         </view>
       </template>
 
-      <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord"><image v-if="fabIcon" class="fab-icon" :src="fabIcon" mode="aspectFit"></image><text v-else class="fab-plus">＋</text></view>
+      <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord"><image v-if="fabIcon" :key="'fab-' + type" class="fab-icon" :src="fabIcon" mode="aspectFit"></image><text v-else class="fab-plus">＋</text></view>
       <export-canvas ref="exporter"></export-canvas>
       <app-ui ref="ui"></app-ui>
     </view>
@@ -174,7 +174,7 @@
 <script>
 import { ensureReady, saveState } from '@/common/store.js'
 import { getType, fullLabel, kindLabel } from '@/common/schema.js'
-import { sortTodos, sortByOccurredDesc, filterByDate, localDateOf } from '@/common/sort.js'
+import { sortTodos, sortByOccurredDesc, filterByDate, localDateOf, sortDayRecords } from '@/common/sort.js'
 import { shiftMonth, todayStr } from '@/common/date.js'
 import { saveOrShareImage } from '@/common/share.js'
 import { walkStateByDate, toggleWalk, weightRangeOf, normalizeWeightRange, weightPointsOf, WALKED } from '@/common/pet.js'
@@ -260,9 +260,7 @@ export default {
     },
     dayRecords() {
       if (!this.selectedDate) return []
-      return filterByDate(this.records, this.selectedDate).slice().sort(function (a, b) {
-        return new Date(a.occurredAt || 0).getTime() - new Date(b.occurredAt || 0).getTime()
-      })
+      return sortDayRecords(filterByDate(this.records, this.selectedDate))
     },
     todoList() {
       return sortTodos(this.records)
@@ -374,6 +372,20 @@ export default {
         self.uiToast(res.status === WALKED ? '已标记遛了' : '已标记没遛')
       }).catch(function () {
         self.uiToast('标记失败')
+      })
+    },
+    deleteRecordById(r) {
+      const self = this
+      this.uiConfirm({
+        title: '删掉这条记录吗？',
+        content: '删了就找不回来啦',
+        confirmText: '删掉',
+        cancelText: '再想想',
+        danger: true
+      }).then(function (ok) {
+        if (!ok || !self.state) return
+        self.state.records = self.state.records.filter(function (x) { return x.id !== r.id })
+        saveState(self.state).then(function () { self.uiToast('已删除') })
       })
     },
     openRecord(r) {

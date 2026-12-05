@@ -11,7 +11,7 @@
     </view>
     <view class="diary-date">
       <text class="date-main">{{ shortDayText(d.date) }}</text>
-      <text class="date-sub">{{ weekdayText(d.date) }}</text>
+      <text class="date-sub">{{ weekdayText(d.date) }}<text v-if="d.time"> · {{ d.time }}</text></text>
     </view>
     <block-view v-if="hasBlocks(d.content)" :value="d.content"></block-view>
     <view class="diary-doodle" v-if="!thumb">✿</view>
