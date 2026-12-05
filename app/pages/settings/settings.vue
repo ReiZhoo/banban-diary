@@ -66,9 +66,9 @@ export default {
     const self = this
     try {
       const info = uni.getSystemInfoSync()
-      self.appVersion = '2.0.2'
+      self.appVersion = '2.1.0'
     } catch (e) {
-      self.appVersion = '2.0.2'
+      self.appVersion = '2.1.0'
     }
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
