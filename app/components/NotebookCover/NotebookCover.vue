@@ -2,26 +2,26 @@
   <view class="nbc" :class="'nbc-' + mode">
     <view class="nbc-stage">
       <view class="nbc-pages" :style="{ backgroundColor: c.page, borderColor: c.pageEdge }"></view>
-      <view class="nbc-board" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
-        <view class="nbc-polka" :style="{ backgroundImage: dots }"></view>
+      <view class="nbc-board" :class="'shape-' + shape" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
+        <view class="nbc-texture" :class="'tex-' + texture" :style="{ backgroundImage: texture === 'dots' ? dots : '' }"></view>
 
-        <view class="nbc-spiral" v-if="c.deco === 'spiral'">
+        <view class="nbc-spiral" v-if="deco === 'spiral'">
           <view class="spiral-ring" v-for="n in 6" :key="n" :style="{ borderColor: c.ink }"></view>
         </view>
 
-        <view class="nbc-tabs" v-if="c.deco === 'tabs'">
+        <view class="nbc-tabs" v-if="deco === 'tabs'">
           <view class="side-tab" v-for="n in 3" :key="n" :style="{ backgroundColor: tabColor(n) }"></view>
         </view>
 
-        <view class="nbc-strap" v-if="c.deco === 'strap'" :style="{ backgroundColor: c.ink }">
+        <view class="nbc-strap" v-if="deco === 'strap'" :style="{ backgroundColor: c.ink }">
           <view class="strap-buckle" :style="{ borderColor: c.bg }"></view>
         </view>
 
-        <view class="nbc-clip" v-if="c.deco === 'clip'" :style="{ backgroundColor: c.label, borderColor: c.ink }"></view>
+        <view class="nbc-clip" v-if="deco === 'clip'" :style="{ backgroundColor: c.label, borderColor: c.ink }"></view>
 
-        <view class="nbc-tape" :style="{ backgroundColor: c.tape }"></view>
+        <view class="nbc-tape" v-if="deco !== 'none'" :style="{ backgroundColor: c.tape }"></view>
 
-        <view class="nbc-label" :style="{ backgroundColor: c.label, borderColor: c.ink }">
+        <view class="nbc-label" :class="'label-' + shape" :style="{ backgroundColor: c.label, borderColor: c.ink }">
           <text class="nbc-mark" :style="{ color: c.labelInk }">{{ c.mark }}</text>
         </view>
 
@@ -56,9 +56,21 @@ export default {
     count: { type: Number, default: 0 },
     mode: { type: String, default: 'full' },
     showName: { type: Boolean, default: true },
-    showCount: { type: Boolean, default: true }
+    showCount: { type: Boolean, default: true },
+    // 当前主题（含 style 设计风格）；不传则用默认手绘风
+    theme: { type: Object, default: function () { return null } }
   },
   computed: {
+    st() {
+      return (this.theme && this.theme.style) ? this.theme.style : {
+        id: 'classic', coverDeco: 'keep', coverShape: 'hand', coverTexture: 'dots'
+      }
+    },
+    deco() {
+      return this.st.coverDeco === 'keep' ? this.c.deco : this.st.coverDeco
+    },
+    shape() { return this.st.coverShape || 'hand' },
+    texture() { return this.st.coverTexture || 'dots' },
     nb() {
       if (this.notebook) return this.notebook
       if (!this.typeKey) return null
@@ -70,6 +82,16 @@ export default {
       // 显式读 coverText，改封面字时 computed 才会重算（否则只改同一个对象不会触发）
       const text = normalizeCoverText(nb.coverText)
       const cover = coverOfNotebook(nb)
+      // 主题可覆盖某类本子的封面纸色（可选）
+      const themeCovers = this.theme && this.theme.covers
+      const ov = themeCovers && themeCovers[nb.type]
+      if (ov && ov.bg) {
+        cover.bg = ov.bg
+        cover.ink = ov.ink || cover.ink
+        cover.label = '#FFFDF7'
+        cover.labelInk = cover.ink
+        cover.tape = 'rgba(255,255,255,0.35)'
+      }
       if (text) cover.mark = text
       return cover
     },
@@ -115,11 +137,30 @@ export default {
 }
 .nbc-mini .nbc-board { height: 96rpx; border-width: 3rpx; border-radius: 8rpx 18rpx 8rpx 16rpx; box-shadow: none; }
 
-/* 波点底纹 */
-.nbc-polka {
+/* 封面底纹：波点 / 横线 / 方格 / 纯色，由主题风格决定 */
+.nbc-texture {
   position: absolute; left: 0; top: 0; right: 0; bottom: 0;
   background-size: 34rpx 34rpx; opacity: 0.16;
 }
+.tex-dots { opacity: 0.16; }
+.tex-ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 26rpx, rgba(63, 90, 74, 0.18) 26rpx 28rpx);
+  opacity: 1;
+}
+.tex-grid {
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 26rpx, rgba(94, 70, 48, 0.14) 26rpx 27rpx),
+    repeating-linear-gradient(to right, transparent 0 26rpx, rgba(94, 70, 48, 0.10) 26rpx 27rpx);
+  background-size: 27rpx 27rpx;
+  opacity: 1;
+}
+.tex-plain { display: none; }
+
+/* 封面形状：手绘 / 圆角 / 直角 */
+.shape-soft .nbc-board { border-radius: 24rpx; }
+.shape-square .nbc-board { border-radius: 6rpx; border-width: 3rpx; }
+.shape-soft .nbc-pages { border-radius: 24rpx; }
+.shape-square .nbc-pages { border-radius: 6rpx; }
 
 /* 线圈装订 */
 .nbc-spiral {
@@ -171,6 +212,9 @@ export default {
 .nbc-mark { font-size: 50rpx; line-height: 1.05; }
 .nbc-mini .nbc-label { min-width: 44rpx; padding: 2rpx 6rpx; border-width: 2rpx; box-shadow: none; }
 .nbc-mini .nbc-mark { font-size: 26rpx; }
+.label-soft { border-radius: 20rpx; transform: rotate(-1deg); }
+.label-square { border-radius: 4rpx; transform: none; box-shadow: none; }
+.nbc-mini .label-square { border-radius: 3rpx; }
 
 .nbc-doodle {
   position: absolute; z-index: 2; right: 16rpx; bottom: 44rpx; font-size: 34rpx; opacity: 0.45;

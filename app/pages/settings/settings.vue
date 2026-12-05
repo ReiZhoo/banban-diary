@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root" :style="themeStyle">
+  <view class="page-root" :class="styleClass" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
@@ -37,7 +37,7 @@
       <view class="paper-card">
         <view class="tape tape-green"></view>
         <view class="title">主题</view>
-        <view class="muted info">换一套纸张与墨色，本子和记录都不变</view>
+        <view class="muted info">换一套纸张、墨色与本子装帧</view>
         <view class="theme-grid">
           <view
             class="theme-item"
@@ -46,13 +46,13 @@
             :class="{ on: themeId === t.id }"
             @click="pickTheme(t)"
           >
-            <view class="theme-swatch" :style="{ backgroundColor: t.colors.bg, borderColor: t.colors.line }">
+            <view class="theme-swatch" :style="{ backgroundColor: t.colors.bg, borderColor: t.colors.line, borderRadius: swatchRadius(t) }">
               <view class="swatch-card" :style="{ backgroundColor: t.colors.card }"></view>
               <view class="swatch-dot" :style="{ backgroundColor: t.colors.primary }"></view>
               <view class="swatch-dot small" :style="{ backgroundColor: t.colors.accent }"></view>
             </view>
             <text class="theme-name">{{ t.name }}</text>
-            <text class="theme-desc">{{ t.desc }}</text>
+            <text class="theme-desc">{{ styleName(t) }} · {{ t.desc }}</text>
           </view>
         </view>
       </view>
@@ -112,6 +112,16 @@ export default {
     })
   },
   methods: {
+    styleName(t) {
+      const map = { classic: '手绘', sticker: '贴纸', minimal: '极简', vintage: '复古' }
+      return map[(t.style && t.style.id) || 'classic'] || ''
+    },
+    swatchRadius(t) {
+      const shape = (t.style && t.style.coverShape) || 'hand'
+      if (shape === 'square') return '6rpx'
+      if (shape === 'soft') return '24rpx'
+      return '18rpx 8rpx 16rpx 10rpx'
+    },
     pickTheme(t) {
       this.switchTheme(t.id)
       this.uiToast('已切换主题：' + t.name)

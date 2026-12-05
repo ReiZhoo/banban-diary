@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root" :style="themeStyle">
+  <view class="page-root" :class="styleClass" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
@@ -44,7 +44,7 @@
           @touchend="onTouchEnd"
           @touchcancel="onTouchEnd"
         >
-          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0"></notebook-cover>
+          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0" :theme="theme"></notebook-cover>
         </view>
       </view>
 
@@ -62,6 +62,7 @@
             <view class="type-item" v-for="t in typeList" :key="t.key" @click="chooseType(t)">
               <notebook-cover
                 :type-key="t.key"
+                :theme="theme"
                 mode="mini"
                 :show-name="false"
                 :show-count="false"

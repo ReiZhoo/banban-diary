@@ -8,6 +8,7 @@ export const THEMES = [
     name: '原木',
     desc: '米白纸 + 棕墨',
     navBar: { background: '#8A5A3C', frontColor: '#FFF7DE' },
+    style: { id: 'classic', coverDeco: 'keep', coverShape: 'hand', coverTexture: 'dots', cardShape: 'hand', tape: true, shadow: 'soft' },
     colors: {
       bg: '#FDF9F0',
       bgSoft: '#FBF4E4',
@@ -34,6 +35,7 @@ export const THEMES = [
     name: '樱花',
     desc: '淡粉纸 + 豆沙墨',
     navBar: { background: '#9E6A72', frontColor: '#FFF7F5' },
+    style: { id: 'sticker', coverDeco: 'tabs', coverShape: 'soft', coverTexture: 'plain', cardShape: 'soft', tape: true, shadow: 'soft' },
     colors: {
       bg: '#FFF6F4',
       bgSoft: '#FCEBE8',
@@ -60,6 +62,7 @@ export const THEMES = [
     name: '薄荷',
     desc: '冷白纸 + 竹青墨',
     navBar: { background: '#4F7A61', frontColor: '#F4FAF4' },
+    style: { id: 'minimal', coverDeco: 'none', coverShape: 'square', coverTexture: 'ruled', cardShape: 'sharp', tape: false, shadow: 'none' },
     colors: {
       bg: '#EEF6EE',
       bgSoft: '#E4F1E5',
@@ -86,6 +89,7 @@ export const THEMES = [
     name: '奶油',
     desc: '奶油黄 + 焦糖墨',
     navBar: { background: '#8A5A3C', frontColor: '#FFF9EC' },
+    style: { id: 'vintage', coverDeco: 'strap', coverShape: 'soft', coverTexture: 'grid', cardShape: 'soft', tape: true, shadow: 'hard' },
     colors: {
       bg: '#FFF9EC',
       bgSoft: '#FDF0D8',
@@ -106,10 +110,97 @@ export const THEMES = [
       paperLine: 'rgba(216,196,158,0.14)',
       mask: 'rgba(60,45,30,0.36)'
     }
+  },
+  {
+    id: 'wisteria',
+    name: '紫藤',
+    desc: '薄雾紫纸 + 梅子墨',
+    navBar: { background: '#6C4960', frontColor: '#FFF9F0' },
+    style: { id: 'sticker', coverDeco: 'tabs', coverShape: 'soft', coverTexture: 'plain', cardShape: 'soft', tape: true, shadow: 'soft' },
+    colors: {
+      bg: '#F5F0FA',
+      bgSoft: '#ECE4F4',
+      card: '#FFFAEC',
+      cardSoft: '#FFFDF6',
+      ink: '#5B3B53',
+      inkStrong: '#432B40',
+      inkSoft: '#8A687B',
+      muted: '#C6B3C3',
+      line: '#D7C3D4',
+      lineSoft: '#EFE3EC',
+      primary: '#7A4E69',
+      primaryInk: '#FFF9F0',
+      accent: '#E7A2B7',
+      green: '#A3B790',
+      danger: '#B64F44',
+      tape: 'rgba(231,162,183,0.35)',
+      paperLine: 'rgba(122,78,105,0.10)',
+      mask: 'rgba(52,36,49,0.38)'
+    },
+    // 可选：9 类本子的封面纸色；缺省时沿用 covers.js 的默认配色。
+    covers: {
+      diary: { bg: '#E4DDF3', ink: '#58446F' },
+      shopping: { bg: '#E8C9D3', ink: '#7A4658' },
+      drink: { bg: '#DDEBD8', ink: '#4F6A56' },
+      review: { bg: '#F3E7D4', ink: '#7D5A45' },
+      pet: { bg: '#F8DDCB', ink: '#8E4F39' },
+      travel: { bg: '#DDE8D0', ink: '#516A45' },
+      recipe: { bg: '#F7E8B8', ink: '#8C5B22' },
+      custom: { bg: '#E9E1EE', ink: '#5D4660' },
+      todo: { bg: '#F6DAD5', ink: '#9C493F' }
+    }
+  },
+  {
+    id: 'ghibli',
+    name: '吉卜力',
+    desc: '暖阳草原 + 森林墨',
+    navBar: { background: '#3E5942', frontColor: '#FFFDF2' },
+    style: { id: 'classic', coverDeco: 'keep', coverShape: 'hand', coverTexture: 'dots', cardShape: 'hand', tape: true, shadow: 'soft' },
+    colors: {
+      bg: '#F1F0DE',
+      bgSoft: '#E7E5D1',
+      card: '#FFFDF0',
+      cardSoft: '#FFFEF8',
+      ink: '#3B4637',
+      inkStrong: '#2C372B',
+      inkSoft: '#6D7A5F',
+      muted: '#B3B69A',
+      line: '#C7C3A6',
+      lineSoft: '#E4E0C8',
+      primary: '#4E6B45',
+      primaryInk: '#FFFDF2',
+      accent: '#D9A441',
+      green: '#93AC72',
+      danger: '#B0523D',
+      tape: 'rgba(127,166,180,0.35)',
+      paperLine: 'rgba(78,107,69,0.10)',
+      mask: 'rgba(34,44,36,0.38)'
+    },
+    // 可选：9 类本子的封面纸色；缺省时沿用 covers.js 的默认配色。
+    covers: {
+      diary: { bg: '#DDE8C6', ink: '#4A653E' },
+      shopping: { bg: '#E8C3A8', ink: '#6F3F28' },
+      drink: { bg: '#D6E7EC', ink: '#47616B' },
+      review: { bg: '#F2E7CE', ink: '#725638' },
+      pet: { bg: '#F6E1B8', ink: '#805026' },
+      travel: { bg: '#CBDBBF', ink: '#455E41' },
+      recipe: { bg: '#F2D78A', ink: '#725019' },
+      custom: { bg: '#E3E3D5', ink: '#545845' },
+      todo: { bg: '#EBC9C2', ink: '#823D35' }
+    }
   }
 ]
 
 export const DEFAULT_THEME = 'wood'
+
+// 主题的「本子设计风格」：装帧、封面形状/纹理、卡片形状、胶带、阴影
+export const STYLE_IDS = ['classic', 'sticker', 'minimal', 'vintage']
+
+export function styleClassOf(theme) {
+  const t = theme || themeById(DEFAULT_THEME)
+  const id = (t.style && t.style.id) || 'classic'
+  return 'style-' + id
+}
 const STORAGE_KEY = 'app_theme'
 
 export function themeById(id) {

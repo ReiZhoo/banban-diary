@@ -1,5 +1,5 @@
 <template>
-  <view class="page-root" :style="themeStyle">
+  <view class="page-root" :class="styleClass" :style="themeStyle">
     <view class="paper-lines"></view>
     <view class="wrap screen">
 

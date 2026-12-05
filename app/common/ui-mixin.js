@@ -7,7 +7,7 @@
 //   <app-ui ref="ui"></app-ui>   <!-- 放在根节点里 -->
 // 没挂 <app-ui> 时自动退回 uni 原生接口，保证不会白屏。
 
-import { getThemeId, setThemeId, applyTheme, themeById, themeStyleOf } from './themes.js'
+import { getThemeId, setThemeId, applyTheme, themeById, themeStyleOf, styleClassOf } from './themes.js'
 
 export default {
   data() {
@@ -15,7 +15,8 @@ export default {
   },
   computed: {
     theme() { return themeById(this.themeId) },
-    themeStyle() { return themeStyleOf(this.theme) }
+    themeStyle() { return themeStyleOf(this.theme) },
+    styleClass() { return styleClassOf(this.theme) }
   },
   mounted() {
     this.syncTheme()

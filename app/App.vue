@@ -124,4 +124,70 @@ page {
 }
 .muted { color: var(--muted, #D2BC96); font-size: 26rpx; }
 .press { transform: scale(0.97) rotate(0.5deg); }
+
+/* ===================== 主题设计风格 =====================
+   每套主题带 style.id：classic / sticker / minimal / vintage，
+   通过页面根节点的 style-* class 覆盖卡片、弹窗、手绘装饰的形态（不是颜色）。 */
+/* 贴纸风：大圆角、柔和、圆标签 */
+.style-sticker .paper-card { border-radius: 32rpx; }
+.style-sticker .btn-hand { border-radius: 24rpx; }
+.style-sticker .card-ticket,
+.style-sticker .card-receipt,
+.style-sticker .card-player,
+.style-sticker .card-bookmark,
+.style-sticker .card-menu,
+.style-sticker .card-route,
+.style-sticker .card-drink,
+.style-sticker .card-pet { border-radius: 30rpx; }
+.style-sticker .ui-dialog,
+.style-sticker .tp-card,
+.style-sticker .dt-card,
+.style-sticker .dialog { border-radius: 34rpx; }
+.style-sticker .ui-btn { border-radius: 24rpx; }
+.style-sticker .ui-sheet { border-radius: 34rpx 34rpx 0 0; }
+.style-sticker .ui-toast { border-radius: 28rpx; }
+
+/* 极简线框：直角/细边、去掉胶带涂鸦、弹窗也方正 */
+.style-minimal .paper-card { border-radius: 6rpx; border-width: 2rpx; }
+.style-minimal .card-ticket,
+.style-minimal .card-receipt,
+.style-minimal .card-player,
+.style-minimal .card-bookmark,
+.style-minimal .card-menu,
+.style-minimal .card-route,
+.style-minimal .card-drink,
+.style-minimal .card-pet { border-radius: 6rpx; border-width: 2rpx; }
+.style-minimal .btn-hand { border-radius: 4rpx; border-width: 2rpx; }
+.style-minimal .ui-dialog,
+.style-minimal .tp-card,
+.style-minimal .dt-card,
+.style-minimal .dialog { border-radius: 8rpx; border-width: 2rpx; box-shadow: none; }
+.style-minimal .ui-btn { border-radius: 4rpx; border-width: 2rpx; }
+.style-minimal .ui-sheet { border-radius: 0; border-top-width: 2rpx; }
+.style-minimal .ui-toast { border-radius: 4rpx; }
+.style-minimal .ui-loading { border-radius: 8rpx; }
+.style-minimal .tape,
+.style-minimal .doodle,
+.style-minimal .nbc-doodle,
+.style-minimal .nbc-sticker,
+.style-minimal .nbc-charm { display: none; }
+
+/* 复古老账：双线框、稍大圆角、保留胶带 */
+.style-vintage .paper-card { border-style: double; border-width: 6rpx; border-radius: 18rpx; }
+.style-vintage .card-ticket,
+.style-vintage .card-receipt,
+.style-vintage .card-player,
+.style-vintage .card-bookmark,
+.style-vintage .card-menu,
+.style-vintage .card-route,
+.style-vintage .card-drink,
+.style-vintage .card-pet { border-style: double; border-width: 5rpx; border-radius: 16rpx; }
+.style-vintage .btn-hand { border-style: double; border-width: 5rpx; border-radius: 14rpx; }
+.style-vintage .ui-dialog,
+.style-vintage .tp-card,
+.style-vintage .dt-card,
+.style-vintage .dialog { border-style: double; border-width: 6rpx; border-radius: 18rpx; }
+.style-vintage .ui-btn { border-style: double; border-width: 5rpx; border-radius: 14rpx; }
+.style-vintage .ui-sheet { border-top-style: double; border-top-width: 6rpx; }
+.style-vintage .ui-toast { border: 3rpx double rgba(255, 247, 222, 0.6); }
 </style>

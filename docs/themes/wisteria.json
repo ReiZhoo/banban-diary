@@ -1,0 +1,49 @@
+{
+  "id": "wisteria",
+  "name": "紫藤",
+  "desc": "薄雾紫纸 + 梅子墨",
+  "navBar": {
+    "background": "#6C4960",
+    "frontColor": "#FFF9F0"
+  },
+  "style": {
+    "id": "sticker",
+    "coverDeco": "tabs",
+    "coverShape": "soft",
+    "coverTexture": "plain",
+    "cardShape": "soft",
+    "tape": true,
+    "shadow": "soft"
+  },
+  "colors": {
+    "bg": "#F5F0FA",
+    "bgSoft": "#ECE4F4",
+    "card": "#FFFAEC",
+    "cardSoft": "#FFFDF6",
+    "ink": "#5B3B53",
+    "inkStrong": "#432B40",
+    "inkSoft": "#8A687B",
+    "muted": "#C6B3C3",
+    "line": "#D7C3D4",
+    "lineSoft": "#EFE3EC",
+    "primary": "#7A4E69",
+    "primaryInk": "#FFF9F0",
+    "accent": "#E7A2B7",
+    "green": "#A3B790",
+    "danger": "#B64F44",
+    "tape": "rgba(231,162,183,0.35)",
+    "paperLine": "rgba(122,78,105,0.10)",
+    "mask": "rgba(52,36,49,0.38)"
+  },
+  "covers": {
+    "diary": { "bg": "#E4DDF3", "ink": "#58446F" },
+    "shopping": { "bg": "#E8C9D3", "ink": "#7A4658" },
+    "drink": { "bg": "#DDEBD8", "ink": "#4F6A56" },
+    "review": { "bg": "#F3E7D4", "ink": "#7D5A45" },
+    "pet": { "bg": "#F8DDCB", "ink": "#8E4F39" },
+    "travel": { "bg": "#DDE8D0", "ink": "#516A45" },
+    "recipe": { "bg": "#F7E8B8", "ink": "#8C5B22" },
+    "custom": { "bg": "#E9E1EE", "ink": "#5D4660" },
+    "todo": { "bg": "#F6DAD5", "ink": "#9C493F" }
+  }
+}
