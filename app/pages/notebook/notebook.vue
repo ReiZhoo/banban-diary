@@ -473,7 +473,7 @@ export default {
 </script>
 
 <style>
-.wrap { padding: 34rpx 24rpx 180rpx; }
+.wrap { padding: 34rpx 24rpx 300rpx; }
 
 /* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
 .cal-card { background-color: rgba(255, 253, 247, 0.94); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 24rpx; padding: 16rpx 14rpx 10rpx; box-shadow: 0 6rpx 18rpx rgba(92, 64, 51, 0.10); }
@@ -564,12 +564,12 @@ export default {
 .range-tip { display: block; font-size: 20rpx; margin-top: 8rpx; }
 
 .fab {
-  position: fixed; right: 40rpx; bottom: 70rpx; z-index: 40;
-  width: 110rpx; height: 110rpx; display: flex; align-items: center; justify-content: center;
-  background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); font-size: 56rpx;
-  border-radius: 45% 55% 48% 52% / 52% 48% 55% 45%;
-  box-shadow: 0 6rpx 20rpx rgba(92, 64, 51, 0.3);
+  position: fixed; right: 10rpx; bottom: 10rpx; z-index: 40;
+  width: 260rpx; height: 260rpx; display: flex; align-items: center; justify-content: center;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
-.fab-icon { width: 78rpx; height: 78rpx; }
-.fab-plus { font-size: 56rpx; line-height: 1; color: var(--primary-ink, #FFFDF7); }
+.fab-icon { width: 234rpx; height: 234rpx; }
+.fab-plus { font-size: 110rpx; line-height: 1; color: var(--primary, #9A6B45); }
 </style>
