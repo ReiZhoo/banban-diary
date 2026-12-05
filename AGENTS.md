@@ -19,7 +19,7 @@
 - 卡片组件：`components/<Name>Card/<Name>Card.vue`，由 `components/RecordCard` 按类型（感想再按 kind）分发。
 - 封面画风：`common/covers.js` + `components/NotebookCover`（书架与新建选择器共用）；本子可带 `notebook.coverText`（1–2 字封面字）。
 - 主题化 UI：`components/AppUI`（弹窗/菜单/Toast/Loading）+ `common/ui-mixin.js`（页面混入 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`）、`components/IconBtn`（放大镜/三个点）、`components/TimePicker`、`components/ToggleSwitch`。
-- 主题（2.3）：`common/themes.js`（4 套 token + 读写偏好 + `applyTheme`/`themeStyleOf`）；页面根节点 `:style="themeStyle"`，样式用 `var(--x, 默认值)`。设计规范见 `docs/THEME-SPEC.md`，新增主题只改 `THEMES`。
+- 主题（2.3）：`common/themes.js`（6 套 token + `style` 设计风格 + 可选 `covers` + 读写偏好 + `applyTheme`/`themeStyleOf`/`styleClassOf`）；页面根节点 `:class="styleClass" :style="themeStyle"`，样式用 `var(--x, 默认值)`，形态差异用 `.style-*` class 覆盖。设计规范见 `docs/THEME-SPEC.md`，新增主题只改 `THEMES`。
 - 导出：`common/export/draw.js`（指令）→ `styles.js`（各样式，感想按 kind 分发）→ `components/ExportCanvas.vue`（落图）。
 - 数据：`common/store.js`（v3 原子写/迁移/备份）、`common/migrate.js`（v2→v3 + 结构归一）、`common/import.js`（导入旧备份）。
 - 奶茶：`common/drinks.js`（统计/历史建议）+ `components/DrinkStats`；宠物：`common/pet.js`（遛狗两态、体重基线、曲线取点）+ `common/chart.js`（平滑曲线）；历史复选：`common/suggest.js`。
@@ -57,6 +57,8 @@
 - **组件名有连续大写时必须用 kebab 键注册**：`AppUI` 对应 `<app-ui>`，Vue 的 resolveAsset 只会尝试 `app-ui`/`appUi`/`AppUi`，`AppUI` 匹配不上 → 标签变普通元素、`$refs.ui` 永远 undefined、所有弹窗静默退回原生。页面里写 `components: { 'app-ui': AppUI }`（`TimePicker`/`IconBtn` 这类没有连续大写的不受影响）。
 - **mixin 的 `components` 在 uni-app 编译器里看不到**：页面模板编译时只认页面自己的 `components`，`<app-ui>`/`<time-picker>` 等必须在页面里显式 import + 注册。
 - **主题颜色只写在 CSS 里**：页面/组件样式统一 `var(--x, 默认值)`；JS 里（canvas、`covers.js`、`box-shadow`）不要用 CSS 变量，否则 canvas 拿到非法颜色。
+- **主题的设计风格靠 `.style-*` class 覆盖形态**：页面根节点必须同时绑 `:class="styleClass"`；卡片/弹窗的圆角、描边、阴影统一在 `App.vue` 里用 `.style-classic|sticker|minimal|vintage .paper-card/.card-*/.ui-dialog/.ui-btn/.ui-sheet/.tp-card/.dt-card/.dialog` 覆盖，极简风还要隐藏 `.tape/.doodle/.nbc-charm`。
+- **`theme.covers` 必须按本子类型 key**（diary/shopping/drink/review/pet/travel/recipe/custom/todo），`NotebookCover` 会用它覆盖 `bg/ink`；不提供的类型沿用 `covers.js`。
 
 ## 约定
 - UI 米白/浅黄 + 棕色点缀，手写字体，见 `docs/DESIGN.md`；不要用默认蓝紫。

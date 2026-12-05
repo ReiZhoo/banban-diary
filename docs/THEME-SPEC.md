@@ -50,6 +50,36 @@
 | `navBg` | 顶部导航栏背景 | `#8A5A3C` |
 | `navText` | 导航栏文字（`#FFFFFF` 或 `#2E2622`） | `#FFF7DE` |
 
+## 2.5 本子与弹窗的设计风格（style）
+
+主题不只换颜色，还要换「本子长什么样、弹窗什么形状、手绘装饰多少」。每套主题必须从下面选一个 `style.id`（或提出新变体）：
+
+| style.id | 名称 | 封面装帧 | 封面形状 | 封面纹理 | 卡片/弹窗 | 胶带·涂鸦 |
+|---|---|---|---|---|---|---|
+| `classic` | 手绘 | 沿用各类本子的线圈/夹子/胶带 | 手绘不规则圆角 | 波点 | 不规则圆角 | 保留 |
+| `sticker` | 贴纸 | 侧边索引贴 | 大圆角 | 无 | 大圆角、柔和 | 保留 |
+| `minimal` | 极简 | 无装帧 | 直角 | 横线 | 直角细边、无阴影 | 全部去掉 |
+| `vintage` | 复古 | 皮筋绑带 | 圆角 | 方格 | 双线框、稍大圆角 | 保留 |
+
+字段定义（写进主题 JSON 的 `style`）：
+
+```json
+"style": {
+  "id": "sticker",
+  "coverDeco": "tabs",        // keep | spiral | tabs | strap | clip | none
+  "coverShape": "soft",       // hand | soft | square
+  "coverTexture": "plain",    // dots | ruled | grid | plain
+  "cardShape": "soft",        // hand | soft | sharp
+  "tape": true,               // 卡片胶带是否保留
+  "shadow": "soft"            // soft | none | hard
+}
+```
+
+要求：
+
+- 风格要和配色是「一套」：例如极简风不要配重纹理和强阴影，复古风不要配荧光色。
+- 四套内置风格已实现；如果要做**全新**风格（皮革、布面、赛博等），需要新写一组 CSS variant（封面/卡片/弹窗），请在设计稿里注明「新 variant」，并给出关键形态描述（圆角范围、描边粗细、是否有纹理、装饰元素）。
+- 三个必看界面：书架（3 列本子）、本子内页（页签 + 卡片）、弹窗（确认框 + 操作菜单）。
 ## 3. 硬性约束（不满足会被打回）
 
 1. **浅色主题**：`bg` 亮度要足够高（建议 L\* > 92），本期只做浅色。深色主题需要额外的 `--on-primary` 语义，下一版再做。
@@ -96,6 +126,7 @@ covers: {
   "name": "樱花",
   "desc": "淡粉纸 + 豆沙墨",
   "navBar": { "background": "#9E6A72", "frontColor": "#FFFFFF" },
+  "style": { "id": "sticker", "coverDeco": "tabs", "coverShape": "soft", "coverTexture": "plain", "cardShape": "soft", "tape": true, "shadow": "soft" },
   "colors": {
     "bg": "#FFF6F4",
     "bgSoft": "#FCEBE8",
@@ -133,7 +164,7 @@ covers: {
 - [ ] 书架、本子页、编辑页、记录详情、设置页、导入页、搜索页 7 个页面在主题下都协调
 - [ ] 弹窗/操作菜单/时间选择/开关与新主题一致（它们会用同一组 token）
 - [ ] 危险操作（删除）在主题下仍然是「红」而不是与点缀色混淆
-- [ ] 与本 App 的手绘风（不规则圆角、3rpx 描边、纸质纹理）不冲突
+- [ ] 与本 App 的手绘风（不规则圆角、3rpx 描边、纸质纹理）不冲突`n- [ ] `style` 与配色协调：书架、内页、弹窗三处形态一致（不要颜色是贴纸风、形状却还是极简直角）
 
 ## 7. 本期内置主题（可参考，也可全部重做）
 
@@ -143,5 +174,7 @@ covers: {
 | `sakura` | 樱花 | 淡粉纸 + 豆沙墨 |
 | `mint` | 薄荷 | 冷白纸 + 竹青墨 |
 | `cream` | 奶油 | 奶油黄 + 焦糖墨 |
+| `wisteria` | 紫藤 | 薄雾紫纸 + 梅子墨 |
+| `ghibli` | 吉卜力 | 暖阳草原 + 森林墨 |
 
-新增主题不需要改页面代码：把颜色按第 5 节填好，放进 `app/common/themes-preset.js`，在设置里就能看到并切换。
+新增主题不需要改页面代码：把颜色按第 5 节填好，放进 `app/common/themes.js`，在设置里就能看到并切换。

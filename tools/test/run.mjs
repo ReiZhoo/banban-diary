@@ -347,6 +347,14 @@ check('theme: themeStyleOf 映射 CSS 变量', (function () {
   return s['--bg'] === '#FFF6F4' && s['--primary'] === '#9E5A66'
 })())
 
+check('theme: 每套都有合法设计风格', themesMod.THEMES.every(function (t) {
+  return t.style && themesMod.STYLE_IDS.indexOf(t.style.id) >= 0 &&
+    ['keep', 'spiral', 'tabs', 'strap', 'clip', 'none'].indexOf(t.style.coverDeco) >= 0 &&
+    ['hand', 'soft', 'square'].indexOf(t.style.coverShape) >= 0 &&
+    ['dots', 'ruled', 'grid', 'plain'].indexOf(t.style.coverTexture) >= 0
+}), JSON.stringify(themesMod.THEMES.map(function (t) { return t.id + ':' + (t.style && t.style.id) })))
+check('theme: styleClassOf 输出样式类', themesMod.styleClassOf(themesMod.themeById('mint')) === 'style-minimal' && themesMod.styleClassOf(null) === 'style-classic')
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 const summary = { total: results.length, failed: failed.length, results }
