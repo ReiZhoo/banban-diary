@@ -7,7 +7,7 @@
 
     <view v-if="hasGrid && !thumb" class="route-grid" :style="{ height: gridLayout.height + 'rpx' }">
       <view
-        v-for="(s, i) in waveSegments()"
+        v-for="(s, i) in routeSegments()"
         :key="'w' + i"
         class="seg"
         :style="segStyle(s)"
@@ -207,6 +207,34 @@ export default {
       })
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + d + '" fill="none" stroke="#7C9464" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"/></svg>'
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+    },
+    routeSegments() {
+      if (this.places.length !== 2) {
+        const out = []
+        this.gridLayout.segments.forEach(function (s, si) {
+          const dx = s.x2 - s.x1
+          const dy = s.y2 - s.y1
+          const len = Math.sqrt(dx * dx + dy * dy) || 1
+          const nx = -dy / len
+          const ny = dx / len
+          const sign = si % 2 === 0 ? 1 : -1
+          const amp = Math.min(64, len * 0.35)
+          const cx = (s.x1 + s.x2) / 2 + nx * amp * sign
+          const cy = (s.y1 + s.y2) / 2 + ny * amp * sign
+          const steps = 14
+          let prev = null
+          for (let k = 0; k <= steps; k++) {
+            const t = k / steps
+            const mt = 1 - t
+            const x = mt * mt * s.x1 + 2 * mt * t * cx + t * t * s.x2
+            const y = mt * mt * s.y1 + 2 * mt * t * cy + t * t * s.y2
+            if (prev) out.push({ x1: prev.x, y1: prev.y, x2: x, y2: y })
+            prev = { x: x, y: y }
+          }
+        })
+        return out
+      }
+      return this.waveSegments()
     },
     waveSegments() {
       const out = []
