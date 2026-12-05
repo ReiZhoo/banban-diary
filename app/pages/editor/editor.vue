@@ -272,21 +272,26 @@ export default {
       if (this.typeKey === 'travel') item.arrived_at = nowISO()
       this.form[fieldKey] = (this.form[fieldKey] || []).concat([item])
     },
-    placeSlotFilled(fieldKey, idx) {
-      return !!(this.form[fieldKey] || [])[idx]
+    placeAtCell(fieldKey, idx) {
+      const list = this.form[fieldKey] || []
+      for (let i = 0; i < list.length; i++) {
+        const g = list[i].grid === undefined || list[i].grid === null ? i : Number(list[i].grid)
+        if (g === idx) return list[i]
+      }
+      return null
     },
+    placeSlotFilled(fieldKey, idx) { return !!this.placeAtCell(fieldKey, idx) },
     placeSlotName(fieldKey, idx) {
-      const p = (this.form[fieldKey] || [])[idx]
-      if (!p) return ''
-      return p.place || ('地点 ' + (idx + 1))
+      const p = this.placeAtCell(fieldKey, idx)
+      if (!p) return ""
+      return p.place || ("地点 " + (idx + 1))
     },
     addPlaceAt(fieldKey, idx) {
-      const list = (this.form[fieldKey] || []).slice()
-      if (list[idx]) return
+      if (this.placeAtCell(fieldKey, idx)) return
       const item = newItem(this.typeKey, fieldKey)
       item.arrived_at = nowISO()
-      list.splice(idx, 0, item)
-      this.form[fieldKey] = list
+      item.grid = idx
+      this.form[fieldKey] = (this.form[fieldKey] || []).concat([item])
     },
     removeAt(fieldKey, idx) {
       const list = (this.form[fieldKey] || []).slice()

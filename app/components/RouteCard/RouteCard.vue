@@ -5,7 +5,25 @@
       <text class="route-count" v-if="places.length">{{ places.length }} 个地点</text>
     </view>
 
-    <scroll-view v-if="thumb" class="route-compact" scroll-x="true" :show-scrollbar="false">
+    <view v-if="hasGrid && !thumb" class="route-grid" :style="{ height: gridLayout.height + 'rpx' }">
+      <view
+        v-for="(s, i) in gridLayout.segments"
+        :key="'gs' + i"
+        class="seg"
+        :style="segStyle(s)"
+      ></view>
+      <view
+        v-for="p in gridLayout.pins"
+        :key="'gp' + p.index"
+        class="gpin"
+        :style="gpinStyle(p)"
+        @click="openPin(p.index)"
+      >
+        <view class="gdot"></view>
+        <text class="gname">{{ p.place.place }}</text>
+      </view>
+    </view>
+    <scroll-view v-else-if="thumb" class="route-compact" scroll-x="true" :show-scrollbar="false">
       <view class="rc-item" v-for="(p, i) in places" :key="i">
         <view class="rc-dot"></view>
         <text class="rc-name">{{ p.place }}</text>
@@ -98,6 +116,36 @@ export default {
       })
       return list
     },
+    hasGrid() {
+      return this.places.length > 0 && this.places.length <= 49
+    },
+    gridLayout() {
+      const W = 690
+      const pad = 12
+      const cols = 7
+      const cellW = (W - pad * 2) / cols
+      const cellH = 86
+      const pins = []
+      const segments = []
+      let maxRow = 0
+      this.places.forEach(function (p, i) {
+        const raw = (p.grid === undefined || p.grid === null) ? i : Number(p.grid)
+        const g = Math.max(0, Math.min(48, isNaN(raw) ? i : raw))
+        const col = g % cols
+        const row = Math.floor(g / cols)
+        maxRow = Math.max(maxRow, row)
+        pins.push({ index: i, x: pad + col * cellW, y: pad + row * cellH, place: p })
+      })
+      for (let i = 1; i < pins.length; i++) {
+        segments.push({
+          x1: pins[i - 1].x + cellW / 2,
+          y1: pins[i - 1].y + cellH / 2,
+          x2: pins[i].x + cellW / 2,
+          y2: pins[i].y + cellH / 2
+        })
+      }
+      return { pins: pins, segments: segments, height: pad * 2 + cols * cellH, cellW: cellW, cellH: cellH }
+    },
     firstPlaceName() {
       return this.places.length ? this.places[0].place : '旅行'
     },
@@ -114,6 +162,16 @@ export default {
     noop() {},
     openPin(i) { this.selectedIndex = i },
     closePin() { this.selectedIndex = -1 },
+    gpinStyle(p) {
+      const w = 88
+      const h = 54
+      return {
+        left: (p.x + this.gridLayout.cellW / 2 - w / 2) + 'rpx',
+        top: (p.y + this.gridLayout.cellH / 2 - 18) + 'rpx',
+        width: w + 'rpx',
+        height: h + 'rpx'
+      }
+    },
     pinStyle(p) {
       return {
         left: p.x + 'rpx',
@@ -193,4 +251,8 @@ export default {
 .route-compact .rc-item { display: inline-block; width: 190rpx; margin-right: 12rpx; padding: 14rpx 16rpx; vertical-align: top; white-space: normal; border: 2rpx solid var(--line-soft, #EFE2CA); border-radius: 16rpx; background-color: var(--card-soft, #FFFDF4); }
 .route-compact .rc-name { display: block; flex: none; font-size: 26rpx; margin-top: 6rpx; }
 .route-compact .rc-time { display: block; font-size: 21rpx; margin-top: 2rpx; }
+.route-grid { position: relative; width: 100%; margin-top: 10rpx; }
+.gpin { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 3; }
+.gdot { width: 16rpx; height: 16rpx; border-radius: 50%; background-color: var(--danger, #C0654A); border: 2rpx solid #fff; box-shadow: 0 1rpx 3rpx rgba(90,60,40,.25); }
+.gname { font-size: 18rpx; color: #4F5B41; margin-top: 4rpx; max-width: 88rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 </style>
