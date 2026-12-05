@@ -55,7 +55,7 @@
           <view class="place-grid">
             <view
               class="pg-cell"
-              v-for="n in 9"
+              v-for="n in 49"
               :key="'pg' + n"
               :class="{ filled: placeSlotFilled(f.key, n - 1) }"
               @click="addPlaceAt(f.key, n - 1)"
@@ -65,7 +65,7 @@
               <text class="pg-plus" v-else>＋</text>
             </view>
           </view>
-          <view class="muted info">点格子把地点放到对应位置；保存后只显示地点和虚线路径</view>
+          <view class="muted info">点 7×7 方格里的任意一格，把地点放到对应顺序；保存后只显示地点和虚线路径</view>
           <scroll-view class="places-scroll" scroll-x="true" :show-scrollbar="false">
             <view class="item-card place-card" v-for="(p, idx) in form[f.key]" :key="idx">
               <view class="item-head">
@@ -382,16 +382,16 @@ export default {
 .req { color: var(--danger, #C0654A); margin-left: 4rpx; }
 .place-grid { display: flex; flex-wrap: wrap; margin: 8rpx 0 10rpx; }
 .pg-cell {
-  width: 30.5%; margin: 0 4% 12rpx 0; height: 116rpx;
+  width: 13.2%; margin: 0 1.26% 10rpx 0; height: 78rpx;
   border: 3rpx dashed var(--muted, #D2BC96); border-radius: 14rpx;
   background-color: var(--card-soft, #FFFDF4);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.pg-cell:nth-child(3n) { margin-right: 0; }
+.pg-cell:nth-child(7n) { margin-right: 0; }
 .pg-cell.filled { border-style: solid; border-color: var(--primary, #8F5F3B); }
-.pg-num { font-size: 20rpx; color: var(--muted, #D2BC96); }
-.pg-name { font-size: 22rpx; color: var(--ink, #6B4F3F); margin-top: 6rpx; max-width: 88%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.pg-plus { font-size: 32rpx; color: var(--primary, #8F5F3B); line-height: 1.2; }
+.pg-num { font-size: 17rpx; color: var(--muted, #D2BC96); }
+.pg-name { font-size: 18rpx; color: var(--ink, #6B4F3F); margin-top: 6rpx; max-width: 88%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pg-plus { font-size: 24rpx; color: var(--primary, #8F5F3B); line-height: 1.2; }
 .places-scroll { white-space: nowrap; }
 .place-card { display: inline-block; width: 540rpx; margin-right: 14rpx; margin-bottom: 0; vertical-align: top; white-space: normal; }
 .place-add { display: inline-block; width: 210rpx; height: 210rpx; padding-top: 56rpx; vertical-align: top; text-align: center; border: 3rpx dashed var(--muted, #D2BC96); border-radius: 18rpx; background-color: var(--card-soft, #FFFDF4); color: var(--primary, #8F5F3B); white-space: normal; }
