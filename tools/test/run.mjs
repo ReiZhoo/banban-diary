@@ -373,8 +373,39 @@ check('appearance: 贴纸文件存在', ['search', 'more', 'add', 'cat', 'note',
 }))
 check('appearance: staticFileUrl 输出 /static 路径', appearance.staticFileUrl('covers/a/diary.svg') === '/static/covers/a/diary.svg')
 check('appearance: coverArtOf 按类型映射', appearance.coverArtOf('b', 'shopping') === '/static/covers/b/shopping.svg' && appearance.coverArtOf('b', 'review_film') === '/static/covers/b/review_film.svg' && appearance.coverArtOf('x', 'nope') === '/static/covers/a/custom.svg')
+// ---------- 日记时间排序 / 0-5 点深夜 ----------
+check('sort: 一天多条按时间排序，0-5 点排最后', (function () {
+  const list = [
+    { id: 'a', data: { time: '00:30' }, occurredAt: '2026-12-05T16:30:00.000Z' },
+    { id: 'b', data: { time: '14:00' }, occurredAt: '2026-12-05T06:00:00.000Z' },
+    { id: 'c', data: { time: '23:00' }, occurredAt: '2026-12-05T15:00:00.000Z' }
+  ]
+  return sortMod.sortDayRecords(list).map(function (r) { return r.id }).join(',') === 'b,c,a'
+})())
+check('schema: 日记 occurredAt 使用 time', (function () {
+  const d = new Date(schema.resolveOccurredAt('diary', { date: '2026-12-05', time: '14:30' }))
+  return d.getHours() === 14 && d.getMinutes() === 30
+})())
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 const summary = { total: results.length, failed: failed.length, results }
 fs.writeFileSync(new URL('./result.json', import.meta.url), JSON.stringify(summary, null, 2))
 process.exit(failed.length ? 1 : 0)
+
+// ---------- 日记时间排序 / 0-5 点深夜 ----------
+check('sort: 一天多条按时间排序，0-5 点排最后', (function () {
+  const list = [
+    { id: 'a', data: { time: '00:30' }, occurredAt: '2026-12-05T16:30:00.000Z' },
+    { id: 'b', data: { time: '14:00' }, occurredAt: '2026-12-05T06:00:00.000Z' },
+    { id: 'c', data: { time: '23:00' }, occurredAt: '2026-12-05T15:00:00.000Z' }
+  ]
+  const sorted = sortMod.sortDayRecords(list).map(function (r) { return r.id }).join(',')
+  return sorted === 'b,c,a'
+})(), 'expect b,c,a')
+
+// 日记 occurredAt 带时间
+check('schema: 日记 occurredAt 使用 time', (function () {
+  const iso = schema.resolveOccurredAt('diary', { date: '2026-12-05', time: '14:30' })
+  const d = new Date(iso)
+  return d.getHours() === 14 && d.getMinutes() === 30
+})())
