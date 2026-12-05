@@ -15,11 +15,6 @@
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
 
-      <view class="count-line">
-        <text class="app-sub">{{ notebooks.length }} 个本子</text>
-        <sticker name="cat" :size="72" :rotate="-8"></sticker>
-      </view>
-
       <sticker class="deco-cloud" name="cloud" :size="120" :opacity="0.5"></sticker>
       <sticker class="deco-heart" name="heart" :size="58" :rotate="12" :opacity="0.75"></sticker>
 
@@ -62,6 +57,11 @@
           <notebook-cover :notebook="nb" :count="counts[nb.id] || 0" :theme="theme"></notebook-cover>
           <view v-if="shelfVariant === 'journal'" class="journal-note">写一页，贴一张</view>
         </view>
+      </view>
+
+      <view class="count-line bottom">
+        <text class="app-sub">{{ notebooks.length }} 个本子</text>
+        <sticker name="cat" :size="64" :rotate="-8"></sticker>
       </view>
 
       <view v-if="sortMode" class="sort-tip">
@@ -490,16 +490,16 @@ export default {
 </script>
 
 <style>
-.wrap { padding: 20rpx 24rpx 180rpx; }
+.wrap { padding: 34rpx 24rpx 180rpx; }
 
 /* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
 .nav-custom {
   position: sticky; top: 0; z-index: 50;
   background-color: var(--nav-bg, #8A5A3C);
-  padding-top: calc(var(--status-bar-height, 44rpx) + 14rpx);
+  padding-top: calc(var(--status-bar-height, 44rpx) + 26rpx);
 }
 .nav-row {
-  position: relative; height: 88rpx; display: flex; align-items: center;
+  position: relative; height: 120rpx; padding-bottom: 18rpx; display: flex; align-items: center;
   justify-content: space-between; padding: 0 20rpx;
 }
 .nav-title {
@@ -517,6 +517,7 @@ export default {
 .nav-custom .ic-handle { background-color: var(--nav-ink, #FFF7DE); }
 .nav-custom .ic-dot { background-color: var(--nav-ink, #FFF7DE); }
 .count-line { display: flex; align-items: center; padding: 2rpx 0 6rpx; }
+.count-line.bottom { justify-content: center; margin-top: 8rpx; }
 
 .app-sub { font-size: 22rpx; color: var(--muted, #D2BC96); }
 .err-card { border-color: var(--danger, #C0654A); }
@@ -530,7 +531,7 @@ export default {
 /* 三列瘦长书架 */
 .shelf { display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: 14rpx; }
 .slot {
-  width: 31.6%; margin-right: 1.4%; margin-bottom: 30rpx;
+  width: 31.6%; margin-right: 1.4%; margin-bottom: 20rpx;
   display: flex; flex-direction: column; align-items: center;
   transition: transform 0.18s ease;
 }

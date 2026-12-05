@@ -468,18 +468,18 @@ export default {
 </script>
 
 <style>
-.wrap { padding: 20rpx 24rpx 180rpx; }
+.wrap { padding: 34rpx 24rpx 180rpx; }
 
 /* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
 .cal-card { background-color: rgba(255, 253, 247, 0.94); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 24rpx; padding: 16rpx 14rpx 10rpx; box-shadow: 0 6rpx 18rpx rgba(92, 64, 51, 0.10); }
 .nav-custom {
   position: sticky; top: 0; z-index: 50;
   background-color: var(--nav-bg, #8A5A3C);
-  padding-top: calc(var(--status-bar-height, 44rpx) + 14rpx);
+  padding-top: calc(var(--status-bar-height, 44rpx) + 26rpx);
 }
 .nav-row {
   display: flex; align-items: center;
-  min-height: 88rpx; padding: 0 20rpx;
+  min-height: 120rpx; padding: 0 20rpx 18rpx;
 }
 .nav-custom .ic-glass {
   border-color: var(--nav-ink, #FFF7DE);

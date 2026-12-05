@@ -5,13 +5,13 @@
       <text class="route-count" v-if="places.length">{{ places.length }} 个地点</text>
     </view>
 
-    <view v-if="thumb" class="route-compact">
+    <scroll-view v-if="thumb" class="route-compact" scroll-x="true" :show-scrollbar="false">
       <view class="rc-item" v-for="(p, i) in places" :key="i">
         <view class="rc-dot"></view>
         <text class="rc-name">{{ p.place }}</text>
         <text class="rc-time">{{ shortDayText(p.arrived_at) }}</text>
       </view>
-    </view>
+    </scroll-view>
 
     <view v-else class="route-canvas" :style="{ height: layout.height + 'rpx' }">
       <view
@@ -189,4 +189,8 @@ export default {
 .pd-review-label { font-size: 23rpx; color: var(--danger, #C0654A); }
 .pd-review-text { display: block; font-size: 26rpx; color: #6B5A47; }
 .pd-close { margin-top: 20rpx; }
+.route-compact { white-space: nowrap; }
+.route-compact .rc-item { display: inline-block; width: 190rpx; margin-right: 12rpx; padding: 14rpx 16rpx; vertical-align: top; white-space: normal; border: 2rpx solid var(--line-soft, #EFE2CA); border-radius: 16rpx; background-color: var(--card-soft, #FFFDF4); }
+.route-compact .rc-name { display: block; flex: none; font-size: 26rpx; margin-top: 6rpx; }
+.route-compact .rc-time { display: block; font-size: 21rpx; margin-top: 2rpx; }
 </style>

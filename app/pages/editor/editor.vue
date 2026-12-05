@@ -55,21 +55,27 @@
         </view>
 
         <view v-else-if="f.kind === 'places'" class="places-box">
-          <view class="item-card" v-for="(p, idx) in form[f.key]" :key="idx">
-            <view class="item-head">
-              <text class="item-title">地点 {{ idx + 1 }}</text>
-              <view class="item-del" @click="removeAt(f.key, idx)">✕</view>
+          <scroll-view class="places-scroll" scroll-x="true" :show-scrollbar="false">
+            <view class="item-card place-card" v-for="(p, idx) in form[f.key]" :key="idx">
+              <view class="item-head">
+                <text class="item-title">地点 {{ idx + 1 }}</text>
+                <view class="item-del" @click="removeAt(f.key, idx)">✕</view>
+              </view>
+              <view class="sub-field" v-for="sf in f.placeFields" :key="sf.key">
+                <text class="sub-label">{{ sf.label }}{{ sf.required ? ' *' : '' }}</text>
+                <field-control
+                  :field="sf"
+                  :value="p[sf.key]"
+                  @input="setItem(f.key, idx, sf.key, $event)"
+                ></field-control>
+              </view>
             </view>
-            <view class="sub-field" v-for="sf in f.placeFields" :key="sf.key">
-              <text class="sub-label">{{ sf.label }}{{ sf.required ? ' *' : '' }}</text>
-              <field-control
-                :field="sf"
-                :value="p[sf.key]"
-                @input="setItem(f.key, idx, sf.key, $event)"
-              ></field-control>
+            <view class="place-add" @click="addItem(f.key)">
+              <text class="place-add-plus">＋</text>
+              <text class="place-add-text">加地点</text>
             </view>
-          </view>
-          <view class="btn-hand" @click="addItem(f.key)">＋ 加一个地点</view>
+          </scroll-view>
+          <view class="scroll-hint muted" v-if="form[f.key] && form[f.key].length">横向滑动查看、编辑每个地点</view>
         </view>
 
         <field-control
@@ -356,6 +362,11 @@ export default {
 .field { margin-bottom: 26rpx; }
 .field-label { display: flex; align-items: center; font-size: 26rpx; color: var(--primary, #9A6B45); margin-bottom: 8rpx; }
 .req { color: var(--danger, #C0654A); margin-left: 4rpx; }
+.places-scroll { white-space: nowrap; }
+.place-card { display: inline-block; width: 540rpx; margin-right: 14rpx; margin-bottom: 0; vertical-align: top; white-space: normal; }
+.place-add { display: inline-block; width: 210rpx; height: 210rpx; padding-top: 56rpx; vertical-align: top; text-align: center; border: 3rpx dashed var(--muted, #D2BC96); border-radius: 18rpx; background-color: var(--card-soft, #FFFDF4); color: var(--primary, #8F5F3B); white-space: normal; }
+.place-add-plus { font-size: 44rpx; }
+.place-add-text { display: block; font-size: 22rpx; margin-top: 6rpx; }
 .items-box, .places-box { background-color: var(--bg-soft, #FBF4E4); border: 3rpx dashed var(--muted, #D2BC96); border-radius: 20rpx; padding: 14rpx; }
 .item-card { background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 18rpx; padding: 14rpx; margin-bottom: 14rpx; }
 .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }

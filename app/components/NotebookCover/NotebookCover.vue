@@ -287,7 +287,7 @@ export default {
 }
 
 .nbc-name {
-  margin-top: 10rpx; font-size: 25rpx; color: var(--ink, #6B4F3F);
+  margin-top: 4rpx; font-size: 26rpx; color: var(--ink, #6B4F3F);
   max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .nbc-count { font-size: 19rpx; color: var(--muted, #D2BC96); margin-top: 2rpx; }
@@ -375,4 +375,8 @@ export default {
   box-shadow: 0 3rpx 8rpx rgba(90, 60, 40, 0.14);
 }
 
+
+/* 贴纸封面放大，贴近书名 */
+.nbc-full .nbc-board.has-art { height: 240rpx; }
+.nbc-full .nbc-board.has-art .nbc-art { left: -4%; top: -4%; width: 108%; height: 108%; }
 </style>
