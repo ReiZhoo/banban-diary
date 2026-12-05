@@ -1,5 +1,10 @@
 <script>
+import { ensureReady } from './common/store.js'
+
 export default {
+  globalData: {
+    migration: null
+  },
   onLaunch() {
     // 手绘风字体（离线内嵌）。App 端 /static 根路径无效，必须换算成本地绝对路径
     let src = 'url("/static/ZCOOLKuaiLe-Regular.ttf")'
@@ -16,6 +21,21 @@ export default {
       success() { console.log('手写字体加载成功') },
       fail() { console.log('字体加载失败，回退楷体') }
     })
+
+    // 启动即做旧数据迁移（幂等）；页面通过 ensureReady() 等同一个 Promise
+    ensureReady().then((res) => {
+      this.globalData.migration = res
+      if (res && !res.ok) {
+        try {
+          uni.showModal({
+            title: '旧日记迁移失败',
+            content: '旧数据仍原样保留，没有被删除。可以点「重试」，或在设置页导出旧数据后重装。' + (res.error ? '\n' + res.error : ''),
+            showCancel: false
+          })
+        } catch (e) {}
+      }
+    }).catch(() => {})
+
     const notify = require('./common/notify.js')
     notify.refreshReminders()
   },
@@ -99,4 +119,5 @@ page {
   color: #C0654A;
 }
 .muted { color: #D2BC96; font-size: 26rpx; }
+.press { transform: scale(0.97) rotate(0.5deg); }
 </style>

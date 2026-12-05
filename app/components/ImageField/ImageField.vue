@@ -1,0 +1,83 @@
+<template>
+  <view class="img-field">
+    <view class="thumbs" v-if="paths.length">
+      <view class="thumb-box" v-for="(p, i) in paths" :key="i">
+        <image class="thumb" :src="srcOf(p)" mode="aspectFill" @click="removeAt(i)"></image>
+      </view>
+    </view>
+    <view class="ops">
+      <view class="btn-hand mini" @click="pick('camera')">拍照</view>
+      <view class="btn-hand mini" @click="pick('album')">相册</view>
+      <text v-if="multiple" class="muted tip">可多张</text>
+    </view>
+  </view>
+</template>
+
+<script>
+import { saveImage, resolvePath, removeImage } from '@/common/store.js'
+import { arrayOf } from '@/common/util.js'
+
+export default {
+  name: 'ImageField',
+  props: {
+    value: { type: [String, Array], default: '' },
+    multiple: { type: Boolean, default: false }
+  },
+  computed: {
+    paths() {
+      if (Array.isArray(this.value)) return this.value.filter(Boolean)
+      return this.value ? [this.value] : []
+    }
+  },
+  methods: {
+    srcOf(rel) { return resolvePath(rel) },
+    emit(list) {
+      if (this.multiple) this.$emit('input', list)
+      else this.$emit('input', list[0] || '')
+    },
+    pick(source) {
+      const self = this
+      uni.chooseImage({
+        count: this.multiple ? 9 : 1,
+        sourceType: [source],
+        sizeType: ['compressed'],
+        success(res) {
+          const temps = arrayOf(res.tempFilePaths)
+          let chain = Promise.resolve()
+          const saved = self.paths.slice()
+          temps.forEach(function (t) {
+            chain = chain.then(function () {
+              return saveImage(t).then(function (rel) { saved.push(rel) })
+            })
+          })
+          chain.then(function () { self.emit(self.multiple ? saved : saved.slice(-1)) })
+        }
+      })
+    },
+    removeAt(i) {
+      const self = this
+      const list = this.paths.slice()
+      const removed = list.splice(i, 1)[0]
+      uni.showModal({
+        title: '删掉这张图片吗？',
+        confirmText: '删掉', cancelText: '再想想', confirmColor: '#C0654A',
+        success(res) {
+          if (!res.confirm) return
+          removeImage(removed)
+          self.emit(list)
+        }
+      })
+    }
+  }
+}
+</script>
+
+<style>
+.img-field { background-color: #FFF7DE; border: 3rpx solid #D2BC96; border-radius: 24rpx; padding: 16rpx; }
+.thumbs { display: flex; flex-wrap: wrap; }
+.thumb-box { position: relative; }
+.thumb { width: 150rpx; height: 150rpx; border-radius: 14rpx; border: 2rpx solid #D2BC96; margin: 0 12rpx 12rpx 0; }
+.ops { display: flex; align-items: center; }
+.mini { font-size: 24rpx; padding: 8rpx 22rpx; margin-right: 14rpx; }
+.tip { margin-left: 10rpx; }
+</style>

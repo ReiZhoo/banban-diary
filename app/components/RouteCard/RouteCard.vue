@@ -1,0 +1,192 @@
+<template>
+  <view class="card-route">
+    <view class="route-head">
+      <text class="route-title">{{ d.title || firstPlaceName }}</text>
+      <text class="route-count" v-if="places.length">{{ places.length }} 个地点</text>
+    </view>
+
+    <view v-if="thumb" class="route-compact">
+      <view class="rc-item" v-for="(p, i) in places" :key="i">
+        <view class="rc-dot"></view>
+        <text class="rc-name">{{ p.place }}</text>
+        <text class="rc-time">{{ shortDayText(p.arrived_at) }}</text>
+      </view>
+    </view>
+
+    <view v-else class="route-canvas" :style="{ height: layout.height + 'rpx' }">
+      <view
+        v-for="(s, i) in layout.segments"
+        :key="'s' + i"
+        class="seg"
+        :style="segStyle(s)"
+      ></view>
+      <view
+        class="pin"
+        v-for="(p, i) in layout.pins"
+        :key="'p' + i"
+        :style="pinStyle(p)"
+        @click="openPin(p.index)"
+      >
+        <view class="pin-dot"></view>
+        <view class="pin-body">
+          <text class="pin-name">{{ p.place.place }}</text>
+          <text class="pin-time">{{ shortDayText(p.place.arrived_at) }} {{ timeText(p.place.arrived_at) }}</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="selected" class="pin-mask" @click="closePin">
+      <view class="pin-detail" @click.stop="noop">
+        <view class="pd-title">{{ selected.place }}</view>
+        <view class="pd-time">{{ fullTimeText(selected.arrived_at) }}</view>
+        <view class="pd-row" v-if="hasText(moneyText(selected.cost))">
+          <text class="pd-label">花费</text>
+          <text class="pd-value">{{ moneyText(selected.cost) }}</text>
+        </view>
+        <view class="pd-row" v-if="hasText(selected.duration)">
+          <text class="pd-label">停留</text>
+          <text class="pd-value">{{ numberText(selected.duration) }} 分钟</text>
+        </view>
+        <view class="pd-row" v-if="ratingOf(selected.recommend) > 0">
+          <text class="pd-label">推荐</text>
+          <rating-stars :value="ratingOf(selected.recommend)" readonly></rating-stars>
+        </view>
+        <view class="pd-photos" v-if="selected.photos && selected.photos.length">
+          <image
+            v-for="(ph, i) in selected.photos"
+            :key="i"
+            class="pd-photo"
+            :src="srcOf(ph)"
+            mode="aspectFill"
+          ></image>
+        </view>
+        <block-view v-if="hasBlocks(selected.guide)" :value="selected.guide"></block-view>
+        <view class="pd-reviews" v-if="selected.reviews && selected.reviews.length">
+          <view class="pd-review" v-for="(r, i) in selected.reviews" :key="i">
+            <text class="pd-review-label">{{ r.label }}</text>
+            <text class="pd-review-text">{{ r.text }}</text>
+          </view>
+        </view>
+        <view class="btn-hand pd-close" @click="closePin">收起</view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+import cardMixin from '@/common/card-mixin.js'
+import { layoutRoute } from '@/common/route-layout.js'
+import { resolvePath } from '@/common/store.js'
+
+const OPT = { width: 690, padding: 24, pinWidth: 260, pinHeight: 92, gapY: 56, columns: 2 }
+
+import BlockView from '@/components/BlockView/BlockView.vue'
+import RatingStars from '@/components/RatingStars/RatingStars.vue'
+
+export default {
+  components: { BlockView, RatingStars },
+  name: 'RouteCard',
+  mixins: [cardMixin],
+  data() {
+    return { selectedIndex: -1 }
+  },
+  computed: {
+    places() {
+      const list = (this.d.places || []).slice()
+      list.sort(function (a, b) {
+        return new Date(a.arrived_at || 0).getTime() - new Date(b.arrived_at || 0).getTime()
+      })
+      return list
+    },
+    firstPlaceName() {
+      return this.places.length ? this.places[0].place : '旅行'
+    },
+    layout() {
+      return layoutRoute(this.places, OPT)
+    },
+    selected() {
+      if (this.selectedIndex < 0) return null
+      return this.places[this.selectedIndex] || null
+    }
+  },
+  methods: {
+    srcOf(rel) { return resolvePath(rel) },
+    noop() {},
+    openPin(i) { this.selectedIndex = i },
+    closePin() { this.selectedIndex = -1 },
+    pinStyle(p) {
+      return {
+        left: p.x + 'rpx',
+        top: p.y + 'rpx',
+        width: OPT.pinWidth + 'rpx',
+        height: OPT.pinHeight + 'rpx'
+      }
+    },
+    segStyle(s) {
+      const dx = s.x2 - s.x1
+      const dy = s.y2 - s.y1
+      const len = Math.sqrt(dx * dx + dy * dy)
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI
+      return {
+        left: s.x1 + 'rpx',
+        top: s.y1 + 'rpx',
+        width: len + 'rpx',
+        transform: 'rotate(' + angle + 'deg)'
+      }
+    }
+  }
+}
+</script>
+
+<style>
+.card-route {
+  margin: 20rpx 0; background-color: #FBFDF7;
+  border: 3rpx solid #CBD6BF; border-radius: 30rpx 12rpx 28rpx 14rpx / 14rpx 28rpx 12rpx 30rpx;
+  padding: 22rpx 16rpx;
+}
+.route-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 8rpx; }
+.route-title { font-size: 34rpx; color: #5F6B4F; }
+.route-count { font-size: 22rpx; color: #A5B494; }
+.route-canvas { position: relative; margin-top: 16rpx; }
+.seg {
+  position: absolute; height: 0; border-top: 3rpx dashed #A5B494; transform-origin: 0 0;
+  opacity: 0.8;
+}
+.pin {
+  position: absolute; display: flex; align-items: center;
+  background-color: #F2F7EC; border: 3rpx solid #A5B494;
+  border-radius: 26rpx 10rpx 24rpx 12rpx / 12rpx 24rpx 10rpx 26rpx;
+  padding: 10rpx 14rpx;
+}
+.pin-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background-color: #C0654A; margin-right: 10rpx; flex-shrink: 0; }
+.pin-body { display: flex; flex-direction: column; overflow: hidden; }
+.pin-name { font-size: 26rpx; color: #4F5B41; }
+.pin-time { font-size: 20rpx; color: #9AA88B; }
+.route-compact { margin-top: 10rpx; }
+.rc-item { display: flex; align-items: center; padding: 6rpx 0; }
+.rc-dot { width: 12rpx; height: 12rpx; border-radius: 50%; background-color: #C0654A; margin-right: 12rpx; }
+.rc-name { flex: 1; font-size: 26rpx; color: #4F5B41; }
+.rc-time { font-size: 21rpx; color: #A5B494; }
+.pin-mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 999;
+  background-color: rgba(60, 40, 30, 0.35);
+  display: flex; align-items: center; justify-content: center;
+}
+.pin-detail {
+  width: 640rpx; max-height: 80%; background-color: #FDF9F0;
+  border: 3rpx solid #A5B494; border-radius: 30rpx; padding: 26rpx;
+  overflow-y: auto;
+}
+.pd-title { font-size: 36rpx; color: #4F5B41; }
+.pd-time { font-size: 23rpx; color: #9AA88B; margin-top: 4rpx; }
+.pd-row { display: flex; align-items: center; margin-top: 10rpx; }
+.pd-label { font-size: 23rpx; color: #A5B494; width: 90rpx; }
+.pd-value { font-size: 26rpx; color: #6B5A47; }
+.pd-photos { display: flex; flex-wrap: wrap; margin-top: 12rpx; }
+.pd-photo { width: 180rpx; height: 180rpx; border-radius: 12rpx; margin: 0 10rpx 10rpx 0; border: 2rpx solid #CBD6BF; }
+.pd-reviews { margin-top: 10rpx; }
+.pd-review { margin-top: 8rpx; }
+.pd-review-label { font-size: 23rpx; color: #C0654A; }
+.pd-review-text { display: block; font-size: 26rpx; color: #6B5A47; }
+.pd-close { margin-top: 20rpx; }
+</style>

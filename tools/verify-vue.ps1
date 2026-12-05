@@ -11,6 +11,7 @@
 #   5. pages.json 里的页面没有对应 .vue
 #   6. @/ 别名 import 指向不存在的文件
 #   7. 两份字体缺一份               -> 部分场景字体回退楷体
+#   8. 11 类卡片 / 基础组件缺失
 
 $ErrorActionPreference = 'Stop'
 
@@ -33,17 +34,35 @@ if (-not (Test-Path -LiteralPath $app)) {
 $required = @(
     'App.vue', 'main.js', 'pages.json', 'manifest.json',
     'common/store.js', 'common/notify.js',
+    'common/schema.js', 'common/migrate.js', 'common/blocks.js',
+    'common/date.js', 'common/sort.js', 'common/search.js', 'common/util.js',
+    'common/route-layout.js', 'common/card-helpers.js', 'common/card-mixin.js',
+    'common/export/index.js',
     'static/ZCOOLKuaiLe-Regular.ttf',
     'common/fonts/ZCOOLKuaiLe-Regular.ttf',
-    'pages/home/home.vue', 'pages/day/day.vue', 'pages/edit/edit.vue',
-    'pages/search/search.vue', 'pages/settings/settings.vue'
+    'pages/home/home.vue', 'pages/notebook/notebook.vue',
+    'pages/record/record.vue', 'pages/editor/editor.vue',
+    'pages/search/search.vue', 'pages/settings/settings.vue', 'pages/import/import.vue',
+    'pages/selftest/selftest.vue'
 )
 foreach ($r in $required) {
     $p = Join-Path $app ($r -replace '/', '\')
     if (-not (Test-Path -LiteralPath $p)) { Add-Err "缺少必需文件: app/$r" }
 }
 if (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'web\diary.html'))) {
-    Add-Err '缺少 web/diary.html'
+    Add-Warn 'web/diary.html 不存在（网页版已冻结，不影响 App 编译）'
+}
+
+$components = @(
+    'PromptDialog', 'RatingStars', 'BlockEditor', 'BlockView', 'ImageField',
+    'MonthCalendar', 'RecordCard', 'DiaryCard', 'ReceiptCard', 'DrinkTagCard',
+    'TicketCard', 'BookmarkCard', 'PlayerCard', 'MenuCard', 'PetCard',
+    'RouteCard', 'NoteListCard', 'GenericCard', 'FieldControl', 'DateTimeField',
+    'PairEditor', 'WeightChart', 'ExportCanvas'
+)
+foreach ($c in $components) {
+    $p = Join-Path $app "components\$c\$c.vue"
+    if (-not (Test-Path -LiteralPath $p)) { Add-Err "缺少组件: app/components/$c/$c.vue" }
 }
 
 # ---------------- 2. JSON ----------------
@@ -53,6 +72,16 @@ function Test-Json($path) {
     catch { Add-Err "$(Rel $path) JSON 解析失败: $($_.Exception.Message)"; return $null }
 }
 
+# JSON 文件不能带 UTF-8 BOM：HBuilderX 的 manifest 解析器会报 "Unexpected token"
+foreach ($jf in 'pages.json', 'manifest.json') {
+    $jp = Join-Path $app $jf
+    if (Test-Path -LiteralPath $jp) {
+        $jb = [System.IO.File]::ReadAllBytes($jp)
+        if ($jb.Length -ge 3 -and $jb[0] -eq 0xEF -and $jb[1] -eq 0xBB -and $jb[2] -eq 0xBF) {
+            Add-Err "app/$jf 带 UTF-8 BOM，HBuilderX 云打包/真机运行会报 manifest.json 解析失败"
+        }
+    }
+}
 $pagesCfg = Test-Json (Join-Path $app 'pages.json')
 $maniCfg  = Test-Json (Join-Path $app 'manifest.json')
 
@@ -70,10 +99,13 @@ if ($pagesCfg) {
 
 if ($maniCfg) {
     if (-not $maniCfg.name) { Add-Warn 'manifest.json 没有 name' }
-    $vc = $maniCfg.version
     $appid = $maniCfg.appid
-    if (-not $appid) { $appid = '空' }
-    if ($vc) { Write-Host "  $($maniCfg.name)  v$($vc.name) (code=$($vc.code))  appid=$appid" }
+    if (-not $appid) { Add-Warn 'manifest.json 的 appid 为空：云打包前要确认与旧包一致（覆盖安装的前提）' }
+    $ver = $maniCfg.version
+    if ($ver) {
+        Write-Host "  $($maniCfg.name)  v$($ver.name) (code=$($ver.code))  appid=$appid"
+        if ([int]$ver.code -lt 200) { Add-Warn "versionCode=$($ver.code) 小于 200，覆盖安装旧包时可能不生效" }
+    }
 }
 
 # ---------------- 4. 逐个 .vue 检查 ----------------

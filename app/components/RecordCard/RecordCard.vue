@@ -1,0 +1,50 @@
+<template>
+  <view class="record-card">
+    <diary-card v-if="type === 'diary'" :record="record" :notebook="notebook" :mode="mode"></diary-card>
+    <receipt-card v-else-if="type === 'shopping'" :record="record" :notebook="notebook" :mode="mode"></receipt-card>
+    <drink-tag-card v-else-if="type === 'drink'" :record="record" :notebook="notebook" :mode="mode"></drink-tag-card>
+    <ticket-card v-else-if="type === 'film'" :record="record" :notebook="notebook" :mode="mode"></ticket-card>
+    <bookmark-card v-else-if="type === 'book'" :record="record" :notebook="notebook" :mode="mode"></bookmark-card>
+    <player-card v-else-if="type === 'music'" :record="record" :notebook="notebook" :mode="mode"></player-card>
+    <pet-card v-else-if="type === 'pet'" :record="record" :notebook="notebook" :mode="mode"></pet-card>
+    <route-card v-else-if="type === 'travel'" :record="record" :notebook="notebook" :mode="mode"></route-card>
+    <menu-card v-else-if="type === 'recipe'" :record="record" :notebook="notebook" :mode="mode"></menu-card>
+    <note-list-card v-else-if="type === 'todo'" :record="record" :notebook="notebook" :mode="mode" @toggle="$emit('toggle', $event)"></note-list-card>
+    <generic-card v-else :record="record" :notebook="notebook" :mode="mode"></generic-card>
+  </view>
+</template>
+
+<script>
+import { getType } from '@/common/schema.js'
+
+import DiaryCard from '@/components/DiaryCard/DiaryCard.vue'
+import ReceiptCard from '@/components/ReceiptCard/ReceiptCard.vue'
+import DrinkTagCard from '@/components/DrinkTagCard/DrinkTagCard.vue'
+import TicketCard from '@/components/TicketCard/TicketCard.vue'
+import BookmarkCard from '@/components/BookmarkCard/BookmarkCard.vue'
+import PlayerCard from '@/components/PlayerCard/PlayerCard.vue'
+import MenuCard from '@/components/MenuCard/MenuCard.vue'
+import PetCard from '@/components/PetCard/PetCard.vue'
+import RouteCard from '@/components/RouteCard/RouteCard.vue'
+import GenericCard from '@/components/GenericCard/GenericCard.vue'
+import NoteListCard from '@/components/NoteListCard/NoteListCard.vue'
+
+export default {
+  components: { DiaryCard, ReceiptCard, DrinkTagCard, TicketCard, BookmarkCard, PlayerCard, MenuCard, PetCard, RouteCard, GenericCard, NoteListCard },
+  name: 'RecordCard',
+  props: {
+    record: { type: Object, default: function () { return {} } },
+    notebook: { type: Object, default: function () { return {} } },
+    mode: { type: String, default: 'full' }
+  },
+  computed: {
+    type() {
+      return getType(this.notebook && this.notebook.type).key
+    }
+  }
+}
+</script>
+
+<style>
+.record-card { width: 100%; }
+</style>

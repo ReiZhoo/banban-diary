@@ -1,14 +1,20 @@
 {
+  "easycom": {
+    "autoscan": true
+  },
   "pages": [
-    { "path": "pages/home/home", "style": { "navigationBarTitleText": "我的日记本" } },
-    { "path": "pages/day/day", "style": { "navigationBarTitleText": "当天日记" } },
-    { "path": "pages/edit/edit", "style": { "navigationBarTitleText": "写日记" } },
+    { "path": "pages/home/home", "style": { "navigationBarTitleText": "我的书架" } },
+    { "path": "pages/notebook/notebook", "style": { "navigationBarTitleText": "本子" } },
+    { "path": "pages/record/record", "style": { "navigationBarTitleText": "记录" } },
+    { "path": "pages/editor/editor", "style": { "navigationBarTitleText": "编辑" } },
     { "path": "pages/search/search", "style": { "navigationBarTitleText": "搜索" } },
-    { "path": "pages/settings/settings", "style": { "navigationBarTitleText": "设置" } }
+    { "path": "pages/settings/settings", "style": { "navigationBarTitleText": "设置" } },
+    { "path": "pages/import/import", "style": { "navigationBarTitleText": "导入旧版备份" } },
+    { "path": "pages/selftest/selftest", "style": { "navigationBarTitleText": "自检" } }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "white",
-    "navigationBarTitleText": "日记本",
+    "navigationBarTitleText": "斑斑的日记",
     "navigationBarBackgroundColor": "#9A6B45",
     "backgroundColor": "#FDF9F0"
   }
