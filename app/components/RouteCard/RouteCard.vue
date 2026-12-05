@@ -7,8 +7,8 @@
 
     <view v-if="hasGrid && !thumb" class="route-grid" :style="{ height: gridLayout.height + 'rpx' }">
       <view
-        v-for="(s, i) in gridLayout.segments"
-        :key="'gs' + i"
+        v-for="(s, i) in waveSegments()"
+        :key="'w' + i"
         class="seg"
         :style="segStyle(s)"
       ></view>
@@ -186,6 +186,78 @@ export default {
         height: OPT.pinHeight + 'rpx'
       }
     },
+    routeSvg() {
+      const W = 690
+      const H = this.gridLayout.height
+      let d = ''
+      this.gridLayout.segments.forEach(function (s, si) {
+        const dx = s.x2 - s.x1
+        const dy = s.y2 - s.y1
+        const len = Math.sqrt(dx * dx + dy * dy) || 1
+        const nx = -dy / len
+        const ny = dx / len
+        const steps = 22
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps
+          const off = Math.sin(t * Math.PI * 3 + (si % 2 ? Math.PI : 0)) * 15 * Math.sin(Math.PI * t)
+          const x = s.x1 + dx * t + nx * off
+          const y = s.y1 + dy * t + ny * off
+          d += (k === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1)
+        }
+      })
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + d + '" fill="none" stroke="#7C9464" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"/></svg>'
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+    },
+    waveSegments() {
+      const out = []
+      this.gridLayout.segments.forEach(function (s, si) {
+        const dx = s.x2 - s.x1
+        const dy = s.y2 - s.y1
+        const len = Math.sqrt(dx * dx + dy * dy) || 1
+        const nx = -dy / len
+        const ny = dx / len
+        const steps = 18
+        const pts = []
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps
+          const off = Math.sin(t * Math.PI * 3 + (si % 2 ? Math.PI : 0)) * 16 * Math.sin(Math.PI * t)
+          pts.push({ x: s.x1 + dx * t + nx * off, y: s.y1 + dy * t + ny * off })
+        }
+        for (let k = 1; k <= steps; k++) {
+          out.push({ x1: pts[k - 1].x, y1: pts[k - 1].y, x2: pts[k].x, y2: pts[k].y })
+        }
+      })
+      return out
+    },
+    curveParts() {
+      const parts = []
+      this.gridLayout.segments.forEach(function (s, si) {
+        const dx = s.x2 - s.x1
+        const dy = s.y2 - s.y1
+        const len = Math.sqrt(dx * dx + dy * dy) || 1
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI
+        const n = 2
+        for (let k = 0; k < n; k++) {
+          parts.push({
+            x: s.x1 + dx * (k / n),
+            y: s.y1 + dy * (k / n),
+            w: len / n,
+            angle: angle,
+            flip: (si + k) % 2 === 1,
+            h: [74, 96][(si + k) % 2]
+          })
+        }
+      })
+      return parts
+    },
+    curveStyle(p) {
+      return {
+        left: p.x + 'rpx',
+        top: p.y + 'rpx',
+        width: p.w + 'rpx',
+        transform: 'rotate(' + p.angle + 'deg)'
+      }
+    },
     segStyle(s) {
       const dx = s.x2 - s.x1
       const dy = s.y2 - s.y1
@@ -261,4 +333,13 @@ export default {
 .gpin { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 3; }
 .gdot { width: 16rpx; height: 16rpx; border-radius: 50%; background-color: var(--danger, #C0654A); border: 2rpx solid #fff; box-shadow: 0 1rpx 3rpx rgba(90,60,40,.25); }
 .gname { font-size: 18rpx; color: #4F5B41; margin-top: 4rpx; max-width: 88rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.curve { position: absolute; height: 0; transform-origin: 0 0; }
+.curve-arc {
+  position: absolute; left: 0; width: 100%;
+  border-top: 3rpx dashed var(--green, #A5B494);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  opacity: 0.85;
+}
+.curve { position: absolute; height: 0; transform-origin: 0 0; }
+
 </style>
