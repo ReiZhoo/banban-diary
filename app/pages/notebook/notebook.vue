@@ -521,6 +521,8 @@ export default {
 </script>
 
 <style>
+@import "../../common/fab-icons.css";
+
 .wrap { padding: 34rpx 24rpx 300rpx; }
 
 /* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
@@ -620,14 +622,5 @@ export default {
   border-radius: 0;
   box-shadow: none;
 }
-/* 新建图标：编译期解析的相对路径背景图（见 common/fab-icons.js 的说明）。
-   不用 <image> 组件、不用 inline style，避免运行时路径解析/组件渲染在安卓 WebView 上失效。 */
-.fab-ic-diary { background-image: url('../../static/fab/diary.png'); }
-.fab-ic-drink { background-image: url('../../static/fab/drink.png'); }
-.fab-ic-pet { background-image: url('../../static/fab/pet.png'); }
-.fab-ic-recipe { background-image: url('../../static/fab/recipe.png'); }
-.fab-ic-review { background-image: url('../../static/fab/review.png'); }
-.fab-ic-shopping { background-image: url('../../static/fab/shopping.png'); }
-.fab-ic-travel { background-image: url('../../static/fab/travel.png'); }
 .fab-plus { font-size: 110rpx; line-height: 1; color: var(--primary, #9A6B45); }
 </style>

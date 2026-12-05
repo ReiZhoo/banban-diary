@@ -1,16 +1,16 @@
 // 本子右下角「新建」图标清单。
-// 这里只用来判断「这个本子有没有专属图标」（模板里 `:class="'fab-ic-' + type"`），
-// 真正渲染走 notebook.vue 的 CSS：`.fab-ic-<type> { background-image: url('../../static/fab/<type>.png') }`。
+// 只用来判断「这个本子有没有专属图标」（模板里 `:class="'fab-ic-' + type"`）；
+// 真正的图以 **data URI 内联**在 common/fab-icons.css 的 `.fab-ic-<type>` 里。
 //
-// 为什么不用 <image> 或 inline style（都实测失败过）：
-//   1. inline style 塞几十 KB 的 base64 → 安卓 WebView 整段 style 解析失败，元素透明（点击却有效）；
-//   2. -webkit-mask 裁图 → 合成层随重绘时有时无，表现成「偶发消失」；
-//   3. <image :src="..."> 动态绑定 → 在 position:fixed 的浮动按钮容器里根本不渲染，
-//      绝对路径 /static/... 和相对路径 ../../static/... 都一样（容器背景正常、图片一张不出）。
-// 现在由 CSS 背景图承担：url() 里的相对路径在编译期被 uni 的 getUrl 转成 app-plus 正确地址。
+// 为什么最终选 data URI（下面四种写法全部实机验证过）：
+//   1. inline style 塞几十 KB base64 → 安卓 WebView 整段 style 解析失败，元素透明（点击仍有效）；
+//   2. -webkit-mask 裁图 → 合成层随重绘丢失，表现成「偶发消失」；
+//   3. <image :src> → 在 position:fixed 浮动容器里不渲染，绝对/相对路径都一样；
+//   4. url('../../static/...') 外链背景图 → 首次能显示，返回再进/页面重建后 base URL 变化就掉图。
+// data URI 不经过任何路径解析，页面重建、冷启动都稳定。
 //
-// 图标已离线处理：按 alpha bbox 裁掉透明边、留 8% 呼吸位、最长边缩到 300px。
-// 换图时按同样流程重裁，CSS 与代码都不用改。
+// static/fab/<type>.png 是源文件（按 alpha bbox 裁边、留 8% 呼吸位、最长边 300px）。
+// 换图流程：重裁 PNG → 缩到 240px → 转 base64 → 替换 fab-icons.css 里对应那条 url()。
 export const FAB_ICONS = {
   diary: '/static/fab/diary.png',
   drink: '/static/fab/drink.png',
