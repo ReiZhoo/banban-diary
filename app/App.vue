@@ -288,6 +288,7 @@ page {
 .jv-tape,
 .journal-head-line { display: none !important; }
 
+/* build-css-refresh */
 /* 记录卡片长文本省略：最多 4 行，超出显示省略号 */
 .card-diary .bv-text,
 .card-receipt .bv-text,

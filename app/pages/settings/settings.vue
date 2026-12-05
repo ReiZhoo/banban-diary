@@ -126,7 +126,7 @@ export default {
   onShow() {
     this.syncTheme()
     const self = this
-    self.appVersion = '2.4.30'
+    self.appVersion = '2.4.31'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })
