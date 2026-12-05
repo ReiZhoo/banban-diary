@@ -1,6 +1,6 @@
 <template>
-  <view class="paper-card card-diary">
-    <view class="diary-tape" :class="'diary-tape-c' + tapeColor" :style="tapeBox">
+  <view class="paper-card card-diary" :class="{ 'card-diary-gap': !thumb }">
+    <view v-if="!thumb" class="diary-tape" :class="'diary-tape-c' + tapeColor" :style="tapeBox">
       <view class="tape-piece" :class="'tape-' + tapeStyle">
         <view class="tape-wrinkle"></view>
         <view class="tape-gloss"></view>
@@ -60,6 +60,7 @@ export default {
 
 <style>
 .card-diary { padding-top: 30rpx; }
+.card-diary-gap { margin-top: 48rpx; }
 .diary-date { display: flex; align-items: baseline; margin-bottom: 14rpx; }
 .date-main { font-size: 38rpx; color: var(--primary, #9A6B45); }
 .date-sub { margin-left: 14rpx; font-size: 24rpx; color: var(--muted, #D2BC96); }
