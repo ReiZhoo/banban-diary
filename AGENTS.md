@@ -12,12 +12,13 @@
 - `app/`：**当前主线**，uni-app（Vue 2）安卓工程，存储 v3 JSON 文件。
 - `web/diary.html`：单文件网页版，**已冻结**，不再加功能；不要为了「两端一致」改它。
 
-## 当前结构（2.1）
+## 当前结构（2.2）
 - 路由：`pages/home`（书架）→ `pages/notebook`（本子列表）→ `pages/record`（卡片详情）→ `pages/editor`（表单）；另有 `search` / `settings` / `selftest` / `import`。
 - 9 类元数据全部在 `common/schema.js`，**加字段/改必填只改这里**，页面与导出都读它。
 - 观后感 / 读后感 / 听后感已合并成一个 `review` 类型，用 `subtype`（film/book/music）区分；老数据里的 `film/book/music` 本子由 `normalizeState` 就地转成 `review` + `notebook.kind`，记录补 `data.subtype`（**别再给 TYPES 加回三个旧键，否则老本子会被过滤掉**）。
 - 卡片组件：`components/<Name>Card/<Name>Card.vue`，由 `components/RecordCard` 按类型（感想再按 kind）分发。
-- 封面画风：`common/covers.js` + `components/NotebookCover`（书架与新建选择器共用）。
+- 封面画风：`common/covers.js` + `components/NotebookCover`（书架与新建选择器共用）；本子可带 `notebook.coverText`（1–2 字封面字）。
+- 主题化 UI：`components/AppUI`（弹窗/菜单/Toast/Loading）+ `common/ui-mixin.js`（页面混入 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`）、`components/IconBtn`（放大镜/三个点）、`components/TimePicker`、`components/ToggleSwitch`。
 - 导出：`common/export/draw.js`（指令）→ `styles.js`（各样式，感想按 kind 分发）→ `components/ExportCanvas.vue`（落图）。
 - 数据：`common/store.js`（v3 原子写/迁移/备份）、`common/migrate.js`（v2→v3 + 结构归一）、`common/import.js`（导入旧备份）。
 - 奶茶：`common/drinks.js`（统计/历史建议）+ `components/DrinkStats`；宠物：`common/pet.js`（遛狗两态、体重基线、曲线取点）+ `common/chart.js`（平滑曲线）；历史复选：`common/suggest.js`。
@@ -46,6 +47,12 @@
 - **体重基线存在 `notebook.meta.weightMin/weightMax`**：`normalizeState` 会保留 `kind` 与 `meta`，加字段时别只拷 id/type/title。曲线用 `common/chart.js` 的单调三次插值（贝塞尔），不要退回折线。
 - **奶茶统计别在页面里算**：`common/drinks.js` 出数据，`DrinkStats` 只画；名称/店名的历史复选走 `common/suggest.js` 的 `toggleToken`（顿号拼接）。
 - **改 JSON 后检查 BOM**：`manifest.json` / `pages.json` 必须无 BOM；`tools/verify-vue.ps1` 本身要带 BOM（Windows PowerShell 5.1 才认中文）。
+- **自定义组件事件不要用 `tap`**：`<icon-btn @tap="...">` 会被 uni-app 当成原生事件，组件里的 `$emit('tap')` 不触发（已踩过：左上角放大镜点了没反应）。改用 `@select` 这类自定义事件名。
+- **computed 按对象引用缓存**：`coverOfNotebook(nb)` 不读 `nb.coverText`，改封面字后 computed 不会重算。凡是「同一个对象改字段」的场景，computed 里要显式读那个字段（`normalizeCoverText(nb.coverText)`）。
+- **排序模式下要隐藏右下角 ＋**，并把提示条放在 z-index 60：否则「完成」按钮与 ＋ 重叠，点完成会打开新建面板（已踩过）。
+- **拖动排序用 FLIP**：改数组前后各量一次 `.slot` 的 rect，给其他卡片反向 translate + 0.18s 过渡，30ms 后清空；被拖卡片 `transition:none` 跟手。不要退回「直接换位置」。
+- **主题化 UI 统一入口**：页面 `mixins: [uiMixin]` + 模板末尾 `<app-ui ref="ui" />`，用 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`，不要再写 `uni.showModal/showActionSheet/picker`（`App.vue` 崩溃兜底除外）。
+- **z-index 约定**：内容 1 / 涂鸦 2 / 悬浮 40 / 排序提示与固定栏 50–60 / 遮罩 900 / 弹层 935–940 / Loading 980 / Toast 1000。新组件别乱设更大的值。
 
 ## 约定
 - UI 米白/浅黄 + 棕色点缀，手写字体，见 `docs/DESIGN.md`；不要用默认蓝紫。

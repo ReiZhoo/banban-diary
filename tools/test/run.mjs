@@ -298,6 +298,21 @@ check('suggest: 多选按顿号拼接', suggestMod.toggleToken('一点点', '茶
 check('suggest: 手输的内容保留', suggestMod.toggleToken('自写店名', '一点点') === '自写店名、一点点')
 check('suggest: hasToken 判断', suggestMod.hasToken('a、b', 'b') === true && suggestMod.hasToken('a、b', 'c') === false)
 
+// ---------- 封面字（本子封面可改） ----------
+const coversMod = await import('../../app/common/covers.js')
+check('cover: 默认封面字来自类型', coversMod.coverOfNotebook({ type: 'diary' }).mark === '记')
+check('cover: 自定义封面字覆盖默认', coversMod.coverOfNotebook({ type: 'diary', coverText: 'AB' }).mark === 'AB')
+check('cover: 封面字去空格并截断', coversMod.normalizeCoverText(' A B C ') === 'AB')
+check('cover: 感想本子按 kind 取封面', coversMod.coverOfNotebook({ type: 'review', kind: 'book' }).mark === '书')
+check('cover: 没设封面字时保持类型默认', coversMod.coverOfNotebook({ type: 'pet', coverText: '' }).mark === '宠')
+
+const coverState = migrateMod.normalizeState({
+  schemaVersion: 3,
+  notebooks: [{ id: 'nb_c', type: 'diary', title: '带封面字', order: 0, createdAt: ISO1, coverText: 'AB' }],
+  records: []
+})
+check('migrate: 封面字归一化后保留', coverState.notebooks[0].coverText === 'AB', JSON.stringify(coverState.notebooks[0]))
+
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)
 const summary = { total: results.length, failed: failed.length, results }

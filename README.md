@@ -6,7 +6,7 @@
 
 ## 现在能做什么
 
-- **书架首页**：每本本子都是一本手绘封面（线圈 / 绑带 / 索引贴 / 胶带，见 `docs/DESIGN.md`），可新建（先选类型）、改名、拖动排序、删除（连带本子里所有记录）。
+- **书架首页**：3 列竖长手绘封面（线圈 / 绑带 / 索引贴 / 胶带，见 `docs/DESIGN.md`），左上放大镜搜索、右上三个点设置；长按本子可改名字与**封面字**、拖动排序、删除（连带记录）。
 - **9 种本子**，每类可建任意多本：
 
 | # | 类型 | 列表形态 | 卡片/导出样式 |
@@ -24,6 +24,8 @@
 - **奶茶统计**：记录 / 统计两个 TAB；统计里可切「频率柱状图（近 7/30 天）」「名称排行」「店铺排行」。名称与店名支持从历史记录里复选。
 - **空字段一律不显示**：卡片和导出图都按同一套规则跳过空值，不留空行、不显示字段名。
 - **保存按钮固定在页面底部**：编辑页/导入页滚动时也能直接点保存。
+- **全主题化的 UI**：确认/提示弹窗、底部操作菜单、轻提示、加载、日期与时间选择、开关全部是手绘风组件（`AppUI` / `TimePicker` / `ToggleSwitch` / 自绘月历），不再用系统默认弹窗与 picker。
+- **拖动排序跟手**：卡片跟手指移动，其他卡片平滑让位（FLIP），松手保存顺序。
 - **导出图片**：默认导出当前一条；旅行导出整条路线图；待办导出整张清单（可选只导未完成 / 只导已完成 / 全部）。图片不加水印、不加导出时间戳。
 - **全局搜索**：一个输入框搜遍所有本子的标题与正文。
 - **旧数据自动迁移**：覆盖安装后第一次打开，会把旧版 `diary_data.json` 里的日记自动搬进新「日记本」，原文件保留不动；旧的观/读/听后感本子会自动并成「感想」类型。
@@ -67,6 +69,7 @@ banban-diary/
 │   ├── common/
 │   │   ├── schema.js          9 类注册表（字段、列表形态、导出形态、封面）
 │   │   ├── covers.js          本子封面画风（书架 + 新建选择器共用）
+│   │   ├── ui-mixin.js        主题化 UI 的页面混入（弹窗/菜单/Toast/Loading）
 │   │   ├── store.js           v3 读写、原子写、迁移入口、备份导出
 │   │   ├── migrate.js         v2 → v3 迁移 + 结构归一（旧类型并入 review）
 │   │   ├── import.js          导入旧版备份（v2/v3 JSON）、合并到新本子
@@ -99,7 +102,7 @@ banban-diary/
   node tools/test/run.mjs
   ```
   没有 Node 时可用 HBuilderX 自带的 Node，或 `ELECTRON_RUN_AS_NODE=1` 跑 Electron。
-- 版本变更与踩坑记录见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/DEV-NOTES-2.1.md`](docs/DEV-NOTES-2.1.md)。
+- 版本变更与踩坑记录见 [`CHANGELOG.md`](CHANGELOG.md)、[`docs/DEV-NOTES-2.2.md`](docs/DEV-NOTES-2.2.md)（界面/交互）与 [`docs/DEV-NOTES-2.1.md`](docs/DEV-NOTES-2.1.md)（2.1 功能）。
 - Vue 2 的 `<template>` 只能有一个根元素，否则真机整页白屏。
 - 字体两路都要留：`app/static/ZCOOLKuaiLe-Regular.ttf` 与 `app/common/fonts/ZCOOLKuaiLe-Regular.ttf`。
 - 数据字典 v3 的字段、迁移规则、导出管线见 [`docs/DATA-V3.md`](docs/DATA-V3.md)。
