@@ -8,6 +8,7 @@ import {
   mergedOption, ratingOf, shortDayText, timeText
 } from '../card-helpers.js'
 import { layoutRoute } from '../route-layout.js'
+import { tagToneOf, tagNoOf } from '../drinks.js'
 
 const W = 750
 
@@ -112,39 +113,75 @@ function buildShopping(p, record, nb, opts) {
   frame(p, { fill: PALETTE.cardLight, r: 6, stroke: '#E3D2B4' })
 }
 
-// ---------------- 奶茶标签 ----------------
+// ---------------- 奶茶取货贴纸 ----------------
 function buildDrink(p, record, nb, opts) {
   const d = record.data || {}
-  startCard(p, 70)
-  const x0 = 52
-  const w = W - 104
-  p.rect(x0, p.y - 26, w, 20, { r: 10, fill: PALETTE.paper, stroke: PALETTE.accent, lineWidth: 3 })
-  p.text(d.name || '', { size: 38, color: PALETTE.brown, align: 'center', x: W / 2, gap: 6 })
+  const tone = tagToneOf((record && record.id) || d.name || '')
+  const x0 = 40
+  const w = W - 80
+  startCard(p, 74)
+
+  // 顶部打孔边
+  const holeY = p.y - 34
+  const n = 12
+  const step = (w - 60) / (n - 1)
+  for (let i = 0; i < n; i++) {
+    p.rect(x0 + 30 + i * step - 7, holeY, 14, 14, { r: 7, stroke: tone.ink, lineWidth: 2 })
+  }
+  p.y = holeY + 40
+
+  // 抬头：MILK TEA / #号
+  p.push({ type: 'text', x: x0 + 30, y: p.y, text: 'MILK  TEA', size: 20, color: tone.ink, align: 'left' })
+  p.push({ type: 'text', x: W - x0 - 30, y: p.y - 8, text: '#' + tagNoOf((record && record.id) || d.name || ''), size: 34, color: tone.ink, align: 'right' })
+  p.y += 46
+
+  p.text(d.name || '', { size: 44, color: tone.text })
+  p.space(6)
+
+  // 甜度/冰度打勾格
+  const checks = []
   const sugar = mergedOption(d.sugar, d.sugar_extra)
   const ice = mergedOption(d.ice, d.ice_extra)
-  let chipX = W / 2
-  const chips = []
-  if (sugar) chips.push('甜 ' + sugar)
-  if (ice) chips.push('冰 ' + ice)
-  let totalW = 0
-  chips.forEach(function (c) { totalW += measureText(c, 22) + 34 })
-  chipX = (W - totalW) / 2
-  chips.forEach(function (c) {
-    const cw = chip(p, c, chipX, p.y + 6, PALETTE.red)
-    chipX += cw + 12
+  if (sugar) checks.push(sugar)
+  if (ice) checks.push(ice)
+  let cx = x0 + 30
+  checks.forEach(function (c) {
+    p.rect(cx, p.y + 4, 26, 26, { r: 4, stroke: tone.ink, lineWidth: 2 })
+    p.push({ type: 'text', x: cx + 4, y: p.y + 2, text: '√', size: 20, color: tone.text, align: 'left' })
+    const tw = measureText(c, 22)
+    p.push({ type: 'text', x: cx + 34, y: p.y + 6, text: c, size: 22, color: tone.text, align: 'left' })
+    cx += 34 + tw + 24
   })
-  p.y += 52
+  if (checks.length) p.y += 40
+
+  // 店名 + 价格
   if (hasText(d.shop) || hasText(moneyText(d.price))) {
-    if (hasText(d.shop)) p.push({ type: 'text', x: p.pad, y: p.y, text: d.shop, size: 25, color: PALETTE.soft, align: 'left' })
-    if (hasText(moneyText(d.price))) p.push({ type: 'text', x: W - p.pad, y: p.y, text: moneyText(d.price), size: 28, color: PALETTE.accent, align: 'right' })
-    p.y += 38
+    if (hasText(d.shop)) p.push({ type: 'text', x: x0 + 30, y: p.y, text: d.shop, size: 24, color: tone.text, align: 'left' })
+    if (hasText(moneyText(d.price))) p.push({ type: 'text', x: W - x0 - 30, y: p.y - 2, text: moneyText(d.price), size: 30, color: tone.ink, align: 'right' })
+    p.y += 40
   }
-  p.text(shortDayText(record.occurredAt), { size: 20, color: PALETTE.muted, align: 'center', x: W / 2, gap: 4 })
+
+  // 条码
+  const barY = p.y
+  let bx = x0 + 30
+  let k = 0
+  while (bx < W - x0 - 40) {
+    const bw = k % 3 === 0 ? 6 : (k % 3 === 1 ? 3 : 5)
+    p.rect(bx, barY, bw, 26, { fill: tone.text })
+    bx += bw + (k % 2 ? 7 : 4)
+    k++
+  }
+  p.y = barY + 40
+
+  // 日期 + 底部撕口
+  p.push({ type: 'text', x: x0 + 30, y: p.y, text: shortDayText(record.occurredAt), size: 20, color: tone.ink, align: 'left' })
+  p.y += 34
+  p.rule({ x1: x0 + 30, x2: W - x0 - 30, dash: true, color: tone.ink, gap: 12 })
+
   if (hasText(d.review) || normalizeBlocks(d.review).length) {
-    p.rule({ dash: true, color: '#F0D8C0', gap: 10 })
     drawBlocks(p, d.review, opts, { size: 26, color: '#7A5B47' })
   }
-  frame(p, { fill: '#FFF3E2', r: 40, stroke: PALETTE.accent })
+  frame(p, { fill: tone.bg, r: 10, stroke: tone.ink })
 }
 
 // ---------------- 电影票 ----------------
@@ -230,6 +267,18 @@ function buildPlayer(p, record, nb, opts) {
 }
 
 // ---------------- 宠物 ----------------
+function healthText(value) {
+  if (Array.isArray(value)) {
+    const out = []
+    value.forEach(function (v) {
+      if (typeof v === 'string' && v.trim()) out.push(v.trim())
+      else if (v && v.t === 'text' && v.v) out.push(v.v)
+    })
+    return out.join('  ·  ')
+  }
+  return ''
+}
+
 function buildPet(p, record, nb, opts) {
   const d = record.data || {}
   startCard(p, 60)
@@ -238,10 +287,11 @@ function buildPet(p, record, nb, opts) {
     p.text(fullTimeText(d.date), { size: 22, color: PALETTE.muted, gap: 8 })
   } else if (d.subtype === 'status') {
     p.text('状态卡', { size: 30, color: PALETTE.ink })
-    if (hasText(d.weight)) p.text(numberText(d.weight) + ' kg', { size: 28, color: PALETTE.green, gap: 6 })
-    drawBlocks(p, d.health, opts, { size: 27 })
+    const health = healthText(d.health)
+    if (health) p.text(health, { size: 27, color: PALETTE.green, gap: 8 })
+    p.text(shortDayText(record.occurredAt), { size: 22, color: PALETTE.muted, gap: 4 })
   } else {
-    p.text(shortDayText(d.date) + '  ' + weekdayText(d.date), { size: 28, color: PALETTE.brown, gap: 10 })
+    p.text(shortDayText(d.date) + '  ' + weekdayText(d.date) + (d.walked === false ? '  ·  没遛' : '  ·  遛了'), { size: 28, color: PALETTE.brown, gap: 10 })
     const meta = []
     if (hasText(d.duration)) meta.push(numberText(d.duration) + ' 分钟')
     if (hasText(d.place)) meta.push(d.place)
@@ -352,9 +402,6 @@ const BUILDERS = {
   diary: buildDiary,
   shopping: buildShopping,
   drink: buildDrink,
-  film: buildTicket,
-  book: buildBook,
-  music: buildPlayer,
   pet: buildPet,
   travel: buildRoute,
   recipe: buildMenu,
@@ -362,9 +409,21 @@ const BUILDERS = {
   todo: buildTodo
 }
 
+// 感想本子合并后，导出仍按记录的小分类走原来的三种版式
+const REVIEW_BUILDERS = {
+  film: buildTicket,
+  book: buildBook,
+  music: buildPlayer
+}
+
 export function buildExport(record, notebook, opts) {
   const type = (notebook && notebook.type) || 'custom'
-  const fn = BUILDERS[type] || buildCustom
+  let fn = BUILDERS[type]
+  if (type === 'review') {
+    const kind = (record && record.data && record.data.subtype) || (notebook && notebook.kind) || 'film'
+    fn = REVIEW_BUILDERS[kind] || buildTicket
+  }
+  fn = fn || buildCustom
   const p = createPainter(W, 30)
   fn(p, record, notebook, opts || {})
   return {

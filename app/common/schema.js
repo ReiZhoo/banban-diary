@@ -1,13 +1,12 @@
-// 数据字典 v3：11 种日记本的类型注册表。
-// 页面渲染、表单校验、导出都读这里，避免 11 份 if/else 各写一套。
+// 数据字典 v3：日记本的类型注册表。
+// 页面渲染、表单校验、导出都读这里，避免每个类型各写一套 if/else。
 
 import { blocksAreEmpty } from './blocks.js'
 import { composeISO } from './date.js'
 import { toNumber, trimText, clone } from './util.js'
 
 export const TYPE_ORDER = [
-  'diary', 'shopping', 'drink', 'film', 'book', 'music',
-  'pet', 'travel', 'recipe', 'custom', 'todo'
+  'diary', 'shopping', 'drink', 'review', 'pet', 'travel', 'recipe', 'custom', 'todo'
 ]
 
 export const CATEGORY_OPTIONS = ['食品', '日用', '服饰', '数码', '其他']
@@ -16,6 +15,11 @@ export const ICE_OPTIONS = ['去冰', '少冰', '正常冰', '热']
 export const FILM_TAGS = ['电影', '剧集', '动漫']
 export const BOOK_TAGS = ['小说', '非虚构', '其他']
 export const DIFFICULTY_OPTIONS = ['简单', '中等', '困难']
+// 宠物健康事项：预置勾选项，另外允许自己加
+export const HEALTH_OPTIONS = ['疫苗', '驱虫', '洗澡', '剪指甲', '看病', '喂药', '称重']
+
+// 观后感 / 读后感 / 听后感合并成一个「感想」类型，用 subtype 区分
+export const REVIEW_KINDS = ['film', 'book', 'music']
 
 export const DURATION_OPTIONS = (function () {
   const out = []
@@ -23,7 +27,7 @@ export const DURATION_OPTIONS = (function () {
   return out
 })()
 
-// 列表形态：calendar 日历 / checkin 日历打卡 / todo 待办 / thumbs 缩略图倒序
+// 列表形态：calendar 日历 / checkin 日历打卡 / todo 待办 / thumbs 缩略图倒序 / rows 一行一条
 // 导出形态：single 单条 / route 整条路线 / list 整张清单
 export const TYPES = {
   diary: {
@@ -32,7 +36,7 @@ export const TYPES = {
     list: 'calendar',
     exportMode: 'single',
     card: 'DiaryCard',
-    cover: { bg: '#FFF7DE', ink: '#9A6B45', mark: '记' },
+    cover: { bg: '#EFF7D3', ink: '#7E9B57', mark: '记' },
     fields: [
       { key: 'date', label: '日期', kind: 'datetime', required: true, dateOnly: true, placeholder: '选择日期' },
       { key: 'content', label: '正文', kind: 'longtext', required: true, placeholder: '今天发生了什么…' }
@@ -69,67 +73,54 @@ export const TYPES = {
     list: 'thumbs',
     exportMode: 'single',
     card: 'DrinkTagCard',
-    cover: { bg: '#FBE8D8', ink: '#E09A66', mark: '茶' },
+    cover: { bg: '#DFF3E3', ink: '#7FA98B', mark: '茶' },
     fields: [
-      { key: 'name', label: '名称', kind: 'text', required: true, placeholder: '喝点什么' },
+      { key: 'name', label: '名称', kind: 'text', required: true, placeholder: '喝点什么', suggest: 'drinkNames' },
       { key: 'sugar', label: '甜度', kind: 'select', options: SUGAR_OPTIONS },
       { key: 'sugar_extra', label: '甜度补充', kind: 'text', placeholder: '如：多糖加椰果' },
       { key: 'ice', label: '冰度', kind: 'select', options: ICE_OPTIONS },
       { key: 'ice_extra', label: '冰度补充', kind: 'text', placeholder: '如：去冰少糖' },
-      { key: 'shop', label: '店名', kind: 'text' },
+      { key: 'shop', label: '店名', kind: 'text', placeholder: '常去的店', suggest: 'drinkShops' },
       { key: 'price', label: '价格', kind: 'money', required: true },
       { key: 'review', label: '评价', kind: 'longtext' }
     ]
   },
-  film: {
-    key: 'film',
-    label: '观后感',
-    list: 'thumbs',
+  review: {
+    key: 'review',
+    label: '感想',
+    list: 'rows',
     exportMode: 'single',
     card: 'TicketCard',
-    cover: { bg: '#EDE3D6', ink: '#6B4F3F', mark: '影' },
+    cover: { bg: '#F3E9DA', ink: '#8A6F58', mark: '感' },
+    subtypes: {
+      film: {
+        label: '观后感',
+        fields: ['name', 'creator', 'watched_at', 'times', 'price', 'rating', 'review', 'tag']
+      },
+      book: {
+        label: '读后感',
+        fields: ['name', 'creator', 'read_at', 'times', 'price', 'rating', 'review', 'tag']
+      },
+      music: {
+        label: '听后感',
+        fields: ['name', 'artist', 'price', 'rating', 'review', 'cover']
+      }
+    },
+    defaultSubtype: 'film',
     fields: [
-      { key: 'name', label: '名称', kind: 'text', required: true, placeholder: '电影 / 剧名' },
-      { key: 'price', label: '价格', kind: 'money' },
-      { key: 'rating', label: '打分', kind: 'rating', required: true },
-      { key: 'review', label: '评价', kind: 'longtext' },
-      { key: 'creator', label: '作者/导演', kind: 'text' },
+      { key: 'name', label: '名称', kind: 'text', required: true, placeholder: '片名 / 书名 / 歌名' },
+      { key: 'creator', label: '作者/导演', kind: 'text', placeholder: '导演或作者' },
+      { key: 'artist', label: '歌手', kind: 'text', placeholder: '演唱者' },
       { key: 'watched_at', label: '观看日期', kind: 'datetime' },
-      { key: 'times', label: '第几次看', kind: 'text', placeholder: '如：第 2 遍' },
-      { key: 'tag', label: '类型标签', kind: 'multi', options: FILM_TAGS }
-    ]
-  },
-  book: {
-    key: 'book',
-    label: '读后感',
-    list: 'thumbs',
-    exportMode: 'single',
-    card: 'BookmarkCard',
-    cover: { bg: '#F1E9D8', ink: '#A5B494', mark: '书' },
-    fields: [
-      { key: 'name', label: '名称', kind: 'text', required: true, placeholder: '书名' },
-      { key: 'price', label: '价格', kind: 'money' },
-      { key: 'rating', label: '打分', kind: 'rating', required: true },
-      { key: 'review', label: '评价', kind: 'longtext' },
-      { key: 'creator', label: '作者/导演', kind: 'text' },
       { key: 'read_at', label: '阅读日期', kind: 'datetime' },
       { key: 'times', label: '第几次看', kind: 'text', placeholder: '如：第 2 遍' },
-      { key: 'tag', label: '类型标签', kind: 'multi', options: BOOK_TAGS }
-    ]
-  },
-  music: {
-    key: 'music',
-    label: '听后感',
-    list: 'thumbs',
-    exportMode: 'single',
-    card: 'PlayerCard',
-    cover: { bg: '#EFE9DD', ink: '#9A6B45', mark: '音' },
-    fields: [
-      { key: 'name', label: '名称', kind: 'text', required: true, placeholder: '歌名 / 专辑名' },
-      { key: 'artist', label: '歌手', kind: 'text' },
       { key: 'price', label: '价格', kind: 'money' },
       { key: 'rating', label: '打分', kind: 'rating', required: true },
       { key: 'review', label: '评价', kind: 'longtext' },
+      {
+        key: 'tag', label: '类型标签', kind: 'multi', options: FILM_TAGS,
+        optionsBySubtype: { film: FILM_TAGS, book: BOOK_TAGS }
+      },
       { key: 'cover', label: '封面图', kind: 'image' }
     ]
   },
@@ -139,11 +130,11 @@ export const TYPES = {
     list: 'checkin',
     exportMode: 'single',
     card: 'PetCard',
-    cover: { bg: '#F3EBDD', ink: '#A5B494', mark: '宠' },
+    cover: { bg: '#FCEFD9', ink: '#C09A6B', mark: '宠' },
     subtypes: {
       walk: { label: '遛狗打卡', fields: ['date', 'duration', 'place', 'photo'], required: ['date'] },
       weight: { label: '体重', fields: ['date', 'weight'], required: ['date', 'weight'] },
-      status: { label: '状态卡', fields: ['weight', 'health'], required: [] }
+      status: { label: '状态卡', fields: ['health'], required: [] }
     },
     defaultSubtype: 'walk',
     fields: [
@@ -152,7 +143,10 @@ export const TYPES = {
       { key: 'place', label: '地点', kind: 'text' },
       { key: 'photo', label: '照片', kind: 'image' },
       { key: 'weight', label: '体重', kind: 'number', placeholder: 'kg' },
-      { key: 'health', label: '健康事项', kind: 'longtext', placeholder: '疫苗 / 驱虫 / 看病 / 洗澡…' }
+      {
+        key: 'health', label: '健康事项', kind: 'checks',
+        options: HEALTH_OPTIONS, allowCustom: true, placeholder: '打勾或自己加一项'
+      }
     ]
   },
   travel: {
@@ -161,7 +155,7 @@ export const TYPES = {
     list: 'thumbs',
     exportMode: 'route',
     card: 'RouteCard',
-    cover: { bg: '#E9EFE3', ink: '#A5B494', mark: '游' },
+    cover: { bg: '#E5EFDA', ink: '#7C9464', mark: '游' },
     fields: [
       { key: 'title', label: '旅行名', kind: 'text', placeholder: '可空，列表用第一个地点名' },
       {
@@ -185,7 +179,7 @@ export const TYPES = {
     list: 'thumbs',
     exportMode: 'single',
     card: 'MenuCard',
-    cover: { bg: '#FDF3E3', ink: '#E09A66', mark: '食' },
+    cover: { bg: '#FDF0C4', ink: '#E09A66', mark: '食' },
     fields: [
       { key: 'name', label: '料理名', kind: 'text', required: true },
       { key: 'difficulty', label: '难易程度', kind: 'select', options: DIFFICULTY_OPTIONS },
@@ -202,7 +196,7 @@ export const TYPES = {
     list: 'thumbs',
     exportMode: 'single',
     card: 'GenericCard',
-    cover: { bg: '#EFE9DD', ink: '#6B4F3F', mark: '自' },
+    cover: { bg: '#EFE6D5', ink: '#6B4F3F', mark: '自' },
     fields: [
       { key: 'title', label: '标题', kind: 'text', required: true },
       { key: 'content', label: '正文', kind: 'longtext' }
@@ -214,7 +208,7 @@ export const TYPES = {
     list: 'todo',
     exportMode: 'list',
     card: 'NoteListCard',
-    cover: { bg: '#F7F1E1', ink: '#C0654A', mark: '事' },
+    cover: { bg: '#F7F1DC', ink: '#C0654A', mark: '事' },
     fields: [
       { key: 'title', label: '任务名', kind: 'text', required: true },
       { key: 'due_at', label: '截止日期', kind: 'datetime' },
@@ -223,12 +217,51 @@ export const TYPES = {
   }
 }
 
+// v2 时代的三个本子类型已经合并进 review，读旧数据时要能认出来
+export const LEGACY_TYPE_ALIAS = {
+  film: 'review',
+  book: 'review',
+  music: 'review'
+}
+
+// 旧类型名 -> 新类型名；认不出的回落到 custom
+export function resolveTypeKey(key) {
+  if (TYPES[key]) return key
+  if (LEGACY_TYPE_ALIAS[key]) return LEGACY_TYPE_ALIAS[key]
+  return 'custom'
+}
+
 export function getType(key) {
-  return TYPES[key] || TYPES.custom
+  return TYPES[resolveTypeKey(key)]
 }
 
 export function typeLabel(key) {
   return getType(key).label
+}
+
+// 本子/记录的小分类（宠物 walk/weight/status、感想 film/book/music）
+export function kindOf(notebook, data) {
+  const payload = data || {}
+  if (payload.subtype) return payload.subtype
+  if (notebook && notebook.kind) return notebook.kind
+  const t = getType(notebook && notebook.type)
+  return t.defaultSubtype || ''
+}
+
+export function kindLabel(typeKey, kind) {
+  const t = getType(typeKey)
+  const sub = t.subtypes && t.subtypes[kind]
+  return sub ? sub.label : ''
+}
+
+// 全 App 唯一的小分类标签：感想本子显示「观后感 / 读后感 / 听后感」，其它类型用类型名
+// （宠物的 walk/weight/status 是本子内部的打卡分类，不能拿来当标题）
+export function fullLabel(typeKey, kind) {
+  if (resolveTypeKey(typeKey) === 'review') {
+    const k = kindLabel(typeKey, kind)
+    if (k) return k
+  }
+  return typeLabel(typeKey)
 }
 
 export function getField(typeKey, fieldKey) {
@@ -252,7 +285,7 @@ export function defaultData(typeKey, subtype) {
   const t = getType(typeKey)
   const data = {}
   ;(t.fields || []).forEach(function (f) {
-    if (f.kind === 'multi' || f.kind === 'images') data[f.key] = []
+    if (f.kind === 'multi' || f.kind === 'images' || f.kind === 'checks') data[f.key] = []
     else if (f.kind === 'items' || f.kind === 'places' || f.kind === 'pairs') data[f.key] = []
     else if (f.kind === 'longtext') data[f.key] = []
     else if (f.kind === 'rating') data[f.key] = 0
@@ -260,7 +293,7 @@ export function defaultData(typeKey, subtype) {
     else if (f.kind === 'number' || f.kind === 'money') data[f.key] = null
     else data[f.key] = ''
   })
-  if (typeKey === 'pet') data.subtype = subtype || t.defaultSubtype || 'walk'
+  if (t.subtypes) data.subtype = subtype || t.defaultSubtype || ''
   if (typeKey === 'todo') data.done = false
   return data
 }
@@ -270,7 +303,7 @@ export function emptyItem(itemFields) {
   ;(itemFields || []).forEach(function (f) {
     if (f.kind === 'bool') item[f.key] = false
     else if (f.kind === 'number' || f.kind === 'money') item[f.key] = null
-    else if (f.kind === 'multi' || f.kind === 'images') item[f.key] = []
+    else if (f.kind === 'multi' || f.kind === 'images' || f.kind === 'checks') item[f.key] = []
     else if (f.kind === 'longtext') item[f.key] = []
     else item[f.key] = ''
   })
@@ -289,7 +322,9 @@ function isEmptyForValidate(field, value) {
   if (field.kind === 'items' || field.kind === 'places') return !Array.isArray(value) || value.length === 0
   if (field.kind === 'pairs') return !Array.isArray(value) || value.length === 0
   if (field.kind === 'longtext') return blocksAreEmpty(value)
-  if (field.kind === 'multi' || field.kind === 'images') return !Array.isArray(value) || value.length === 0
+  if (field.kind === 'multi' || field.kind === 'images' || field.kind === 'checks') {
+    return !Array.isArray(value) || value.length === 0
+  }
   if (field.kind === 'rating') return !(toNumber(value) > 0)
   if (field.kind === 'number' || field.kind === 'money') return toNumber(value) === null
   if (field.kind === 'bool') return false
@@ -306,7 +341,7 @@ export function validateRecord(typeKey, data, subtype) {
     const sub = t.subtypes[subtype || payload.subtype] || t.subtypes[t.defaultSubtype]
     if (sub) {
       fields = fields.filter(function (f) { return sub.fields.indexOf(f.key) >= 0 })
-      requiredKeys = sub.required || []
+      requiredKeys = sub.required || null
     }
   }
   fields.forEach(function (f) {
@@ -348,11 +383,15 @@ export function resolveOccurredAt(typeKey, data, fallbackISO) {
     })
     if (min !== null) return new Date(min).toISOString()
   }
+  if (typeKey === 'review') {
+    const kind = payload.subtype || 'film'
+    const key = kind === 'book' ? 'read_at' : (kind === 'film' ? 'watched_at' : '')
+    if (key && payload[key]) return payload[key]
+    return fallbackISO || new Date().toISOString()
+  }
   const priority = {
     diary: 'date',
     shopping: 'purchased_at',
-    film: 'watched_at',
-    book: 'read_at',
     pet: 'date',
     todo: 'due_at'
   }

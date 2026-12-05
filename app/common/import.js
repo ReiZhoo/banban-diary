@@ -56,13 +56,16 @@ export function mergeBackup(state, parsed) {
   parsed.notebooks.forEach(function (nb, i) {
     const nextId = newId('nb')
     idMap[nb.id] = nextId
-    st.notebooks.push({
+    const copy = {
       id: nextId,
       type: nb.type || 'custom',
       title: nb.title || '导入的本子',
       order: maxOrder + 1 + i,
       createdAt: nb.createdAt || nowISO()
-    })
+    }
+    if (nb.kind) copy.kind = nb.kind
+    if (nb.meta && typeof nb.meta === 'object') copy.meta = Object.assign({}, nb.meta)
+    st.notebooks.push(copy)
   })
   let count = 0
   parsed.records.forEach(function (r) {

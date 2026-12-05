@@ -5,7 +5,7 @@
 import { normalizeBlocks, textBlock, imageBlock } from './blocks.js'
 import { composeISO, fmtDate, toDate, nowISO } from './date.js'
 import { newId, trimText, arrayOf } from './util.js'
-import { TYPES, getType } from './schema.js'
+import { TYPES, LEGACY_TYPE_ALIAS, REVIEW_KINDS, getType } from './schema.js'
 import { resolveOccurredAt } from './schema.js'
 
 export const SCHEMA_VERSION = 3
@@ -130,18 +130,39 @@ export function migrateV2(v2) {
   }
 }
 
+// 状态卡的健康事项从「长文本块」改成「勾选项数组」，老数据在这里补一次
+function normalizeHealth(value) {
+  if (Array.isArray(value)) {
+    const out = []
+    value.forEach(function (v) {
+      if (typeof v === 'string' && trimText(v)) out.push(trimText(v))
+      else if (v && typeof v === 'object' && v.t === 'text' && trimText(v.v)) out.push(trimText(v.v))
+    })
+    return out
+  }
+  const txt = trimText(value)
+  if (!txt) return []
+  return txt.split(/\s*[、,，/／]\s*/).filter(function (x) { return !!trimText(x) })
+}
+
 function normalizeRecord(raw, notebook, index) {
   const r = raw || {}
   const type = getType(notebook.type).key
   const createdAt = r.createdAt || r.occurredAt || nowISO()
-  const occurredAt = r.occurredAt || resolveOccurredAt(type, r.data, createdAt)
+  const data = r.data && typeof r.data === 'object' ? Object.assign({}, r.data) : {}
+  // 感想本子合并后：老记录没有 subtype，用本子的 kind 补上
+  if (type === 'review' && !data.subtype && REVIEW_KINDS.indexOf(notebook.kind) >= 0) {
+    data.subtype = notebook.kind
+  }
+  if (type === 'pet' && data.subtype === 'status') data.health = normalizeHealth(data.health)
+  const occurredAt = r.occurredAt || resolveOccurredAt(type, data, createdAt)
   return {
     id: r.id || newId('rec') + '_' + index,
     notebookId: r.notebookId || notebook.id,
     createdAt: createdAt,
     updatedAt: r.updatedAt || createdAt,
     occurredAt: occurredAt,
-    data: r.data && typeof r.data === 'object' ? r.data : {},
+    data: data,
     legacy: r.legacy && typeof r.legacy === 'object' ? r.legacy : undefined
   }
 }
@@ -150,15 +171,26 @@ function normalizeRecord(raw, notebook, index) {
 export function normalizeState(raw) {
   const src = raw && typeof raw === 'object' ? raw : {}
   const notebooks = arrayOf(src.notebooks).filter(function (nb) {
-    return nb && typeof nb === 'object' && TYPES[nb.type]
+    if (!nb || typeof nb !== 'object') return false
+    return !!(TYPES[nb.type] || LEGACY_TYPE_ALIAS[nb.type])
   }).map(function (nb, i) {
-    return {
+    const legacyKind = LEGACY_TYPE_ALIAS[nb.type] ? nb.type : ''
+    const type = legacyKind ? LEGACY_TYPE_ALIAS[nb.type] : nb.type
+    const t = TYPES[type]
+    // 只有老数据/用户显式设过的小分类才保留；新本子不强行塞默认小分类
+    let kind = nb.kind || legacyKind || ''
+    if (!t.subtypes || (kind && !t.subtypes[kind])) kind = ''
+    if (!t.subtypes) kind = ''
+    const out = {
       id: nb.id || newId('nb') + '_' + i,
-      type: nb.type,
-      title: nb.title || TYPES[nb.type].label,
+      type: type,
+      title: nb.title || t.label,
       order: typeof nb.order === 'number' ? nb.order : i,
       createdAt: nb.createdAt || nowISO()
     }
+    if (kind) out.kind = kind
+    if (nb.meta && typeof nb.meta === 'object') out.meta = Object.assign({}, nb.meta)
+    return out
   })
   notebooks.sort(function (a, b) { return a.order - b.order })
   notebooks.forEach(function (nb, i) { nb.order = i })
@@ -172,10 +204,12 @@ export function normalizeState(raw) {
     return normalizeRecord(r, nbMap[r.notebookId], i)
   })
 
-  return {
+  const out = {
     schemaVersion: SCHEMA_VERSION,
     savedAt: src.savedAt || Date.now(),
     notebooks: notebooks,
     records: records
   }
+  if (src.settings && typeof src.settings === 'object') out.settings = Object.assign({}, src.settings)
+  return out
 }
