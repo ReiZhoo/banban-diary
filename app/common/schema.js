@@ -152,7 +152,7 @@ export const TYPES = {
   travel: {
     key: 'travel',
     label: '旅行',
-    list: 'thumbs',
+    list: 'rows',
     exportMode: 'route',
     card: 'RouteCard',
     cover: { bg: '#E5EFDA', ink: '#7C9464', mark: '游' },

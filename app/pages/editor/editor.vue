@@ -52,6 +52,20 @@
         </view>
 
         <view v-else-if="f.kind === 'places'" class="places-box">
+          <view class="place-grid">
+            <view
+              class="pg-cell"
+              v-for="n in 9"
+              :key="'pg' + n"
+              :class="{ filled: placeSlotFilled(f.key, n - 1) }"
+              @click="addPlaceAt(f.key, n - 1)"
+            >
+              <text class="pg-num">{{ n }}</text>
+              <text class="pg-name" v-if="placeSlotFilled(f.key, n - 1)">{{ placeSlotName(f.key, n - 1) }}</text>
+              <text class="pg-plus" v-else>＋</text>
+            </view>
+          </view>
+          <view class="muted info">点格子把地点放到对应位置；保存后只显示地点和虚线路径</view>
           <scroll-view class="places-scroll" scroll-x="true" :show-scrollbar="false">
             <view class="item-card place-card" v-for="(p, idx) in form[f.key]" :key="idx">
               <view class="item-head">
@@ -66,10 +80,6 @@
                   @input="setItem(f.key, idx, sf.key, $event)"
                 ></field-control>
               </view>
-            </view>
-            <view class="place-add" @click="addItem(f.key)">
-              <text class="place-add-plus">＋</text>
-              <text class="place-add-text">加地点</text>
             </view>
           </scroll-view>
           <view class="scroll-hint muted" v-if="form[f.key] && form[f.key].length">横向滑动查看、编辑每个地点</view>
@@ -262,6 +272,22 @@ export default {
       if (this.typeKey === 'travel') item.arrived_at = nowISO()
       this.form[fieldKey] = (this.form[fieldKey] || []).concat([item])
     },
+    placeSlotFilled(fieldKey, idx) {
+      return !!(this.form[fieldKey] || [])[idx]
+    },
+    placeSlotName(fieldKey, idx) {
+      const p = (this.form[fieldKey] || [])[idx]
+      if (!p) return ''
+      return p.place || ('地点 ' + (idx + 1))
+    },
+    addPlaceAt(fieldKey, idx) {
+      const list = (this.form[fieldKey] || []).slice()
+      if (list[idx]) return
+      const item = newItem(this.typeKey, fieldKey)
+      item.arrived_at = nowISO()
+      list.splice(idx, 0, item)
+      this.form[fieldKey] = list
+    },
     removeAt(fieldKey, idx) {
       const list = (this.form[fieldKey] || []).slice()
       list.splice(idx, 1)
@@ -354,6 +380,18 @@ export default {
 .field { margin-bottom: 26rpx; }
 .field-label { display: flex; align-items: center; font-size: 26rpx; color: var(--primary, #9A6B45); margin-bottom: 8rpx; }
 .req { color: var(--danger, #C0654A); margin-left: 4rpx; }
+.place-grid { display: flex; flex-wrap: wrap; margin: 8rpx 0 10rpx; }
+.pg-cell {
+  width: 30.5%; margin: 0 4% 12rpx 0; height: 116rpx;
+  border: 3rpx dashed var(--muted, #D2BC96); border-radius: 14rpx;
+  background-color: var(--card-soft, #FFFDF4);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.pg-cell:nth-child(3n) { margin-right: 0; }
+.pg-cell.filled { border-style: solid; border-color: var(--primary, #8F5F3B); }
+.pg-num { font-size: 20rpx; color: var(--muted, #D2BC96); }
+.pg-name { font-size: 22rpx; color: var(--ink, #6B4F3F); margin-top: 6rpx; max-width: 88%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pg-plus { font-size: 32rpx; color: var(--primary, #8F5F3B); line-height: 1.2; }
 .places-scroll { white-space: nowrap; }
 .place-card { display: inline-block; width: 540rpx; margin-right: 14rpx; margin-bottom: 0; vertical-align: top; white-space: normal; }
 .place-add { display: inline-block; width: 210rpx; height: 210rpx; padding-top: 56rpx; vertical-align: top; text-align: center; border: 3rpx dashed var(--muted, #D2BC96); border-radius: 18rpx; background-color: var(--card-soft, #FFFDF4); color: var(--primary, #8F5F3B); white-space: normal; }

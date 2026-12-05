@@ -164,7 +164,7 @@
         </view>
       </template>
 
-      <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord">＋</view>
+      <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord"><image v-if="fabIcon" class="fab-icon" :src="fabIcon" mode="aspectFit"></image><text v-else class="fab-plus">＋</text></view>
       <export-canvas ref="exporter"></export-canvas>
       <app-ui ref="ui"></app-ui>
     </view>
@@ -180,6 +180,7 @@ import { saveOrShareImage } from '@/common/share.js'
 import { walkStateByDate, toggleWalk, weightRangeOf, normalizeWeightRange, weightPointsOf, WALKED } from '@/common/pet.js'
 import { coverOfNotebook } from '@/common/covers.js'
 import uiMixin from '@/common/ui-mixin.js'
+import { staticFileUrl } from '@/common/appearance.js'
 
 import MonthCalendar from '@/components/MonthCalendar/MonthCalendar.vue'
 import RecordCard from '@/components/RecordCard/RecordCard.vue'
@@ -215,6 +216,11 @@ export default {
   computed: {
     type() {
       return this.notebook ? this.notebook.type : 'custom'
+    },
+    fabIcon() {
+      const m = { diary: 'fab-diary', drink: 'fab-drink', travel: 'fab-travel', shopping: 'fab-shopping', pet: 'fab-pet', recipe: 'fab-recipe', review: 'fab-review' }
+      const name = m[this.type]
+      return name ? staticFileUrl('stickers/' + name + '.svg') : ''
     },
     typeLabel() {
       return fullLabel(this.type, this.notebook ? this.notebook.kind : '')
@@ -559,9 +565,11 @@ export default {
 
 .fab {
   position: fixed; right: 40rpx; bottom: 70rpx; z-index: 40;
-  width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
+  width: 110rpx; height: 110rpx; display: flex; align-items: center; justify-content: center;
   background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); font-size: 56rpx;
   border-radius: 45% 55% 48% 52% / 52% 48% 55% 45%;
   box-shadow: 0 6rpx 20rpx rgba(92, 64, 51, 0.3);
 }
+.fab-icon { width: 78rpx; height: 78rpx; }
+.fab-plus { font-size: 56rpx; line-height: 1; color: var(--primary-ink, #FFFDF7); }
 </style>
