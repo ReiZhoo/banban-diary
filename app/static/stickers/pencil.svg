@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="i1_46_pencil">
+<defs><filter id="hand" x="-30%" y="-30%" width="160%" height="160%" filterUnits="objectBoundingBox"><feTurbulence type="fractalNoise" baseFrequency="0.0115 0.0155" numOctaves="2" seed="142" result="w1"/><feGaussianBlur in="w1" stdDeviation="1.1" result="w1b"/><feDisplacementMap in="SourceGraphic" in2="w1b" scale="2.20" xChannelSelector="R" yChannelSelector="G" result="d1"/><feTurbulence type="fractalNoise" baseFrequency="0.021 0.029" numOctaves="2" seed="179" result="w2"/><feGaussianBlur in="w2" stdDeviation="0.85" result="w2b"/><feDisplacementMap in="d1" in2="w2b" scale="0.50" xChannelSelector="R" yChannelSelector="G" result="d2"/><feTurbulence type="fractalNoise" baseFrequency="0.026 0.034" numOctaves="2" seed="233" result="w3"/><feColorMatrix in="w3" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.7 0 0 0 0.18" result="mA"/><feMorphology in="d2" operator="dilate" radius="0.25" result="fat"/><feComposite in="fat" in2="mA" operator="in" result="fatA"/><feComposite in="fatA" in2="d2" operator="over"/></filter></defs>
+<g filter="url(#hand)" stroke-linecap="round" stroke-linejoin="round" stroke="#6b5a52" stroke-width="2.4" fill="none">
+<g transform="rotate(0 120 120)">
+<rect x="113" y="86" width="14" height="58" rx="2" fill="#c9b8e8" stroke-width="2.26" />
+<path d="M 113 144 l 14 0 l -7 12 Z" fill="#f5e0c0" stroke-width="1.88" />
+<ellipse cx="120" cy="86" rx="9" ry="5" fill="#f4c9d8" stroke-width="1.59" />
+<line x1="113" y1="130" x2="127" y2="130" stroke-width="1.17" />
+</g>
+</g>
+</svg>

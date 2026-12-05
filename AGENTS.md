@@ -50,6 +50,7 @@
 - **改 JSON 后检查 BOM**：`manifest.json` / `pages.json` 必须无 BOM；`tools/verify-vue.ps1` 本身要带 BOM（Windows PowerShell 5.1 才认中文）。
 - **自定义组件事件不要用 `tap`**：`<icon-btn @tap="...">` 会被 uni-app 当成原生事件，组件里的 `$emit('tap')` 不触发（已踩过：左上角放大镜点了没反应）。改用 `@select` 这类自定义事件名。
 - **computed 按对象引用缓存**：同一个对象只改字段（如 `notebook.coverStyle`）不会触发依赖它的 computed 重算；computed 里要显式读那个字段（`nb.coverStyle`），或者整体换新对象。
+- **`v-if`/`v-else-if`/`v-else` 中间不能插别的元素**：装饰贴纸插在条件链中间会让模板编译失败、整页白屏（已踩过：书架空白页）。装饰要放在条件链外。
 - **排序模式下要隐藏右下角 ＋**，并把提示条放在 z-index 60：否则「完成」按钮与 ＋ 重叠，点完成会打开新建面板（已踩过）。
 - **拖动排序用 FLIP**：改数组前后各量一次 `.slot` 的 rect，给其他卡片反向 translate + 0.18s 过渡，30ms 后清空；被拖卡片 `transition:none` 跟手。不要退回「直接换位置」。
 - **主题化 UI 统一入口**：页面 `mixins: [uiMixin]` + 模板末尾 `<app-ui ref="ui" />`，用 `uiToast/uiAlert/uiConfirm/uiSheet/uiLoading`，不要再写 `uni.showModal/showActionSheet/picker`（`App.vue` 崩溃兜底除外）。

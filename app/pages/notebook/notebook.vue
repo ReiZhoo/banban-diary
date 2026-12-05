@@ -38,6 +38,7 @@
 
       <!-- 日历（日记 / 宠物打卡） -->
       <template v-if="listMode === 'calendar' || (listMode === 'checkin' && tab === 'walk')">
+        <view class="cal-card">
         <month-calendar
           :year="year"
           :month="month"
@@ -47,6 +48,7 @@
           @next="nextMonth"
           @select="onCalendarSelect"
         />
+        </view>
         <view class="cal-hint muted" v-if="listMode === 'calendar'">点日期写当天日记，画圈的日子有记录</view>
         <view class="cal-hint muted" v-else>点日期直接切换「遛了 / 没遛」，绿圈是遛了，灰圈是没遛</view>
 
@@ -57,6 +59,7 @@
             <view class="btn-hand mini" @click="addRecord">＋ 记一条</view>
           </view>
           <view v-if="!dayRecords.length" class="empty small">
+            <sticker name="panda" :size="80" :rotate="-6"></sticker>
             <text class="muted">{{ listMode === 'calendar' ? '这一天还没写，点右上角记一条' : '这一天还没有打卡' }}</text>
           </view>
           <view v-for="r in dayRecords" :key="r.id" @click="openRecord(r)">
@@ -189,9 +192,10 @@ import IconBtn from '@/components/IconBtn/IconBtn.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
 import UiArt from '@/components/UiArt/UiArt.vue'
+import Sticker from '@/components/Sticker/Sticker.vue'
 
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, UiArt, 'app-ui': AppUI },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, UiArt, Sticker, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -467,10 +471,11 @@ export default {
 .wrap { padding: 20rpx 24rpx 180rpx; }
 
 /* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
+.cal-card { background-color: rgba(255, 253, 247, 0.94); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 24rpx; padding: 16rpx 14rpx 10rpx; box-shadow: 0 6rpx 18rpx rgba(92, 64, 51, 0.10); }
 .nav-custom {
   position: sticky; top: 0; z-index: 50;
   background-color: var(--nav-bg, #8A5A3C);
-  padding-top: var(--status-bar-height, 44rpx);
+  padding-top: calc(var(--status-bar-height, 44rpx) + 14rpx);
 }
 .nav-row {
   display: flex; align-items: center;

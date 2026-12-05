@@ -20,6 +20,9 @@
         <sticker name="cat" :size="72" :rotate="-8"></sticker>
       </view>
 
+      <sticker class="deco-cloud" name="cloud" :size="120" :opacity="0.5"></sticker>
+      <sticker class="deco-heart" name="heart" :size="58" :rotate="12" :opacity="0.75"></sticker>
+
       <view v-if="migrationError" class="paper-card err-card">
         <view class="err-title">旧数据迁移失败</view>
         <view class="muted err-text">{{ migrationError }}</view>
@@ -66,7 +69,7 @@
         <view class="btn-hand mini" @click="exitSort">完成</view>
       </view>
 
-      <view class="fab" v-if="!sortMode && !showPicker" @click="openPicker"><sticker name="add" :size="88"></sticker></view>
+      <view class="fab" v-if="!sortMode && !showPicker" @click="openPicker"><text class="fab-plus">＋</text></view>
 
       <view v-if="showPicker" class="mask picker-mask" @click="showPicker = false">
         <view class="picker" @click.stop="noop">
@@ -493,7 +496,7 @@ export default {
 .nav-custom {
   position: sticky; top: 0; z-index: 50;
   background-color: var(--nav-bg, #8A5A3C);
-  padding-top: var(--status-bar-height, 44rpx);
+  padding-top: calc(var(--status-bar-height, 44rpx) + 14rpx);
 }
 .nav-row {
   position: relative; height: 88rpx; display: flex; align-items: center;
@@ -566,6 +569,9 @@ export default {
 }
 .sort-text { font-size: 24rpx; color: var(--primary, #9A6B45); }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; }
+.fab-plus { font-size: 64rpx; line-height: 1; color: var(--primary-ink, #FFFDF7); }
+.deco-cloud { position: fixed; left: 10rpx; bottom: 120rpx; z-index: 1; pointer-events: none; }
+.deco-heart { position: fixed; right: 40rpx; bottom: 240rpx; z-index: 1; pointer-events: none; }
 .fab {
   position: fixed; right: 40rpx; bottom: 90rpx; z-index: 40;
   width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
