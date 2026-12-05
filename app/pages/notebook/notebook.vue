@@ -7,7 +7,7 @@
     <view class="nav-custom">
       <view class="nav-row">
         <icon-btn type="back" @select="goBack"></icon-btn>
-        <view class="nb-mark" :style="{ backgroundColor: cover.bg, color: cover.ink, borderColor: cover.ink }">{{ cover.mark }}</view>
+        <view class="nb-thumb"><notebook-cover :notebook="notebook" :theme="theme" mode="mini" :show-name="false" :show-count="false"></notebook-cover></view>
         <view class="nb-title-box">
           <text class="nb-title">{{ notebook ? notebook.title : '本子' }}</text>
           <text class="nb-sub">{{ headLabel }} · {{ records.length }} 条</text>
@@ -188,12 +188,13 @@ import WeightChart from '@/components/WeightChart/WeightChart.vue'
 import DrinkStats from '@/components/DrinkStats/DrinkStats.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
 import IconBtn from '@/components/IconBtn/IconBtn.vue'
+import NotebookCover from '@/components/NotebookCover/NotebookCover.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
 import UiArt from '@/components/UiArt/UiArt.vue'
 
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, UiArt, 'app-ui': AppUI },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, NotebookCover, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -487,6 +488,9 @@ export default {
 .nav-custom .ic-dot { background-color: var(--nav-ink, #FFF7DE); }
 .nav-custom .ic-back { border-color: var(--nav-ink, #FFF7DE); }
 
+.nb-thumb { width: 92rpx; height: 92rpx; flex-shrink: 0; margin: 0 12rpx 0 4rpx; display: flex; align-items: center; justify-content: center; }
+.nb-thumb .nbc-stage { width: 84rpx !important; }
+.nb-thumb .nbc-board { height: 84rpx !important; }
 .nb-mark {
   width: 72rpx; height: 72rpx; line-height: 68rpx; text-align: center;
   border: 3rpx solid var(--muted, #D2BC96); border-radius: 22rpx 34rpx 20rpx 30rpx / 30rpx 20rpx 34rpx 22rpx;
