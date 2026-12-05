@@ -220,7 +220,7 @@ export default {
     fabIcon() {
       const m = { diary: 'fab-diary', drink: 'fab-drink', travel: 'fab-travel', shopping: 'fab-shopping', pet: 'fab-pet', recipe: 'fab-recipe', review: 'fab-review' }
       const name = m[this.type]
-      return name ? staticFileUrl('stickers/' + name + '.svg') : ''
+      return name ? staticFileUrl('stickers/' + name + '.png') : ''
     },
     typeLabel() {
       return fullLabel(this.type, this.notebook ? this.notebook.kind : '')
