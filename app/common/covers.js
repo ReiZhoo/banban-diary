@@ -84,9 +84,18 @@ export function coverOf(typeKey, kind) {
   return Object.assign({}, BASE, COVERS[key] || COVERS.custom)
 }
 
+// 封面字：用户可以自己改（改本子名时一起改），最多 2 个字
+export function normalizeCoverText(value) {
+  const raw = typeof value === 'string' ? value : ''
+  return raw.replace(/\s+/g, '').slice(0, 2)
+}
+
 export function coverOfNotebook(nb) {
   if (!nb) return Object.assign({}, BASE, COVERS.custom)
-  return coverOf(nb.type, nb.kind)
+  const c = coverOf(nb.type, nb.kind)
+  const text = normalizeCoverText(nb.coverText)
+  if (text) c.mark = text
+  return c
 }
 
 // 类型选择器里的小图标：仍用 schema 里登记的封面字，避免和封面画风重复

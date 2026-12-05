@@ -10,15 +10,18 @@
       <view class="btn-hand mini" @click="pick('album')">相册</view>
       <text v-if="multiple" class="muted tip">可多张</text>
     </view>
+    <app-ui ref="ui"></app-ui>
   </view>
 </template>
 
 <script>
 import { saveImage, resolvePath, removeImage } from '@/common/store.js'
 import { arrayOf } from '@/common/util.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 export default {
   name: 'ImageField',
+  mixins: [uiMixin],
   props: {
     value: { type: [String, Array], default: '' },
     multiple: { type: Boolean, default: false }
@@ -58,14 +61,15 @@ export default {
       const self = this
       const list = this.paths.slice()
       const removed = list.splice(i, 1)[0]
-      uni.showModal({
+      this.uiConfirm({
         title: '删掉这张图片吗？',
-        confirmText: '删掉', cancelText: '再想想', confirmColor: '#C0654A',
-        success(res) {
-          if (!res.confirm) return
-          removeImage(removed)
-          self.emit(list)
-        }
+        confirmText: '删掉',
+        cancelText: '再想想',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return
+        removeImage(removed)
+        self.emit(list)
       })
     }
   }

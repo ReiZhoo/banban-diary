@@ -85,6 +85,8 @@
       <view class="save-bar">
         <view class="btn-hand btn-hand-primary save-btn" @click="save">{{ isEdit ? '保存修改' : '保存' }}</view>
       </view>
+
+      <app-ui ref="ui"></app-ui>
     </view>
   </view>
 </template>
@@ -97,6 +99,7 @@ import {
 import { composeISO, nowISO, todayStr, fmtTime } from '@/common/date.js'
 import { newId, clone } from '@/common/util.js'
 import { drinkSuggestions } from '@/common/drinks.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 const OCCURRED_TYPES = ['drink', 'recipe', 'custom']
 
@@ -105,6 +108,7 @@ import DateTimeField from '@/components/DateTimeField/DateTimeField.vue'
 
 export default {
   components: { FieldControl, DateTimeField },
+  mixins: [uiMixin],
   data() {
     return {
       notebookId: '',
@@ -166,13 +170,13 @@ export default {
       const self = this
       ensureReady().then(function (res) {
         if (!res || !res.ok) {
-          uni.showToast({ title: '数据读取失败', icon: 'none' })
+          self.uiToast('数据读取失败')
           return
         }
         self.state = res.state
         const nb = (res.state.notebooks || []).filter(function (n) { return n.id === self.notebookId })[0]
         if (!nb) {
-          uni.showToast({ title: '本子不存在', icon: 'none' })
+          self.uiToast('本子不存在')
           return
         }
         self.notebook = nb
@@ -253,10 +257,12 @@ export default {
     switchSubtype(key) {
       if (this.isEdit) {
         const self = this
-        uni.showModal({
-          title: '切换打卡类型？',
+        this.uiConfirm({
+          title: '切换小分类？',
           content: '切换后保存会按新类型校验，已填的字段会保留。',
-          success(res) { if (res.confirm) self.applySubtype(key) }
+          confirmText: '切换'
+        }).then(function (ok) {
+          if (ok) self.applySubtype(key)
         })
         return
       }
@@ -277,7 +283,7 @@ export default {
       if (key === 'pet' || key === 'review') this.form.subtype = this.subtype
       const errors = validateRecord(key, this.form, this.subtype)
       if (errors.length) {
-        uni.showToast({ title: errors[0].message, icon: 'none' })
+        this.uiToast(errors[0].message)
         return
       }
       this.saving = true
@@ -307,11 +313,11 @@ export default {
       }
       saveState(st).then(function () {
         self.saving = false
-        uni.showToast({ title: '已保存', icon: 'none' })
+        self.uiToast('已保存')
         setTimeout(function () { uni.navigateBack() }, 350)
       }).catch(function () {
         self.saving = false
-        uni.showToast({ title: '保存失败', icon: 'none' })
+        self.uiToast('保存失败')
       })
     }
   }
@@ -358,7 +364,7 @@ export default {
 
 /* 保存按钮固定在底部，滚动列表时不跟着跑 */
 .save-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
   background-color: rgba(253, 249, 240, 0.96);
   border-top: 2rpx dashed #E6D6BA;

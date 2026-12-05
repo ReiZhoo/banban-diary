@@ -20,6 +20,7 @@
       </template>
 
       <export-canvas ref="exporter"></export-canvas>
+      <app-ui ref="ui"></app-ui>
     </view>
   </view>
 </template>
@@ -30,12 +31,14 @@ import { fullLabel } from '@/common/schema.js'
 import { shortDayText } from '@/common/card-helpers.js'
 import { saveOrShareImage } from '@/common/share.js'
 import { sortTodos } from '@/common/sort.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 import RecordCard from '@/components/RecordCard/RecordCard.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
 
 export default {
   components: { RecordCard, ExportCanvas },
+  mixins: [uiMixin],
   data() {
     return {
       recordId: '',
@@ -80,19 +83,20 @@ export default {
     },
     remove() {
       const self = this
-      uni.showModal({
+      this.uiConfirm({
         title: '删掉这条记录吗？',
         content: '删了就找不回来啦',
-        confirmText: '删掉', cancelText: '再想想', confirmColor: '#C0654A',
-        success(res) {
-          if (!res.confirm) return
-          const st = self.state
-          st.records = st.records.filter(function (r) { return r.id !== self.recordId })
-          saveState(st).then(function () {
-            uni.showToast({ title: '已删除', icon: 'none' })
-            setTimeout(function () { uni.navigateBack() }, 350)
-          })
-        }
+        confirmText: '删掉',
+        cancelText: '再想想',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return
+        const st = self.state
+        st.records = st.records.filter(function (r) { return r.id !== self.recordId })
+        saveState(st).then(function () {
+          self.uiToast('已删除')
+          setTimeout(function () { uni.navigateBack() }, 350)
+        })
       })
     },
     doExport() {
@@ -103,13 +107,13 @@ export default {
         return
       }
       const self = this
-      uni.showLoading({ title: '正在生成图片' })
+      this.uiLoading('正在生成图片')
       this.$refs.exporter.exportRecord(this.record, this.notebook).then(function (path) {
-        uni.hideLoading()
+        self.uiHideLoading()
         saveOrShareImage(path)
       }).catch(function (e) {
-        uni.hideLoading()
-        uni.showModal({ title: '导出失败', content: String((e && e.message) || e), showCancel: false })
+        self.uiHideLoading()
+        self.uiAlert({ title: '导出失败', content: String((e && e.message) || e) })
       })
     },
     exportTodoList() {
@@ -118,28 +122,29 @@ export default {
         return r.notebookId === self.notebook.id
       }))
       if (!all.length) {
-        uni.showToast({ title: '清单还是空的', icon: 'none' })
+        this.uiToast('清单还是空的')
         return
       }
-      uni.showActionSheet({
-        itemList: ['只导未完成', '只导已完成', '全部'],
-        success(res) {
-          let list = all.slice()
-          if (res.tapIndex === 0) list = list.filter(function (r) { return !(r.data && r.data.done) })
-          if (res.tapIndex === 1) list = list.filter(function (r) { return !!(r.data && r.data.done) })
-          if (!list.length) {
-            uni.showToast({ title: '这一类没有任务', icon: 'none' })
-            return
-          }
-          uni.showLoading({ title: '正在生成清单' })
-          self.$refs.exporter.exportTodoList(list, self.notebook).then(function (path) {
-            uni.hideLoading()
-            saveOrShareImage(path)
-          }).catch(function (e) {
-            uni.hideLoading()
-            uni.showModal({ title: '导出失败', content: String((e && e.message) || e), showCancel: false })
-          })
+      this.uiSheet({
+        title: '导出哪一类',
+        items: [{ label: '只导未完成' }, { label: '只导已完成' }, { label: '全部' }]
+      }).then(function (idx) {
+        if (idx < 0) return
+        let list = all.slice()
+        if (idx === 0) list = list.filter(function (r) { return !(r.data && r.data.done) })
+        if (idx === 1) list = list.filter(function (r) { return !!(r.data && r.data.done) })
+        if (!list.length) {
+          self.uiToast('这一类没有任务')
+          return
         }
+        self.uiLoading('正在生成清单')
+        self.$refs.exporter.exportTodoList(list, self.notebook).then(function (path) {
+          self.uiHideLoading()
+          saveOrShareImage(path)
+        }).catch(function (e) {
+          self.uiHideLoading()
+          self.uiAlert({ title: '导出失败', content: String((e && e.message) || e) })
+        })
       })
     }
   }

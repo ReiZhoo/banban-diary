@@ -11,10 +11,23 @@
         confirm-type="done"
         :adjust-position="true"
       />
+      <view v-if="secondLabel" class="dlg-second">
+        <text class="dlg-label">{{ secondLabel }}</text>
+        <input
+          class="ipt ipt-second"
+          v-model="text2"
+          :placeholder="secondPlaceholder"
+          :maxlength="secondMaxlength"
+          confirm-type="done"
+          :adjust-position="true"
+        />
+        <text class="dlg-hint">封面上的字，最多 2 个</text>
+      </view>
       <view class="dlg-row">
         <view class="btn-hand half" @click="cancel">取消</view>
         <view class="btn-hand btn-hand-primary half" @click="confirm">确定</view>
       </view>
+      <text v-if="error" class="dlg-error">{{ error }}</text>
     </view>
   </view>
 </template>
@@ -28,14 +41,24 @@ export default {
     placeholder: { type: String, default: '' },
     value: { type: String, default: '' },
     maxlength: { type: Number, default: 30 },
-    allowEmpty: { type: Boolean, default: false }
+    allowEmpty: { type: Boolean, default: false },
+    secondLabel: { type: String, default: '' },
+    secondValue: { type: String, default: '' },
+    secondPlaceholder: { type: String, default: '封面字' },
+    secondMaxlength: { type: Number, default: 2 }
   },
   data() {
-    return { text: '' }
+    return { text: '', text2: '', error: '' }
   },
   watch: {
-    visible(v) { if (v) this.text = this.value || '' },
-    value(v) { if (this.visible) this.text = v || '' }
+    visible(v) {
+      if (!v) return
+      this.text = this.value || ''
+      this.text2 = this.secondValue || ''
+      this.error = ''
+    },
+    value(v) { if (this.visible) this.text = v || '' },
+    secondValue(v) { if (this.visible) this.text2 = v || '' }
   },
   methods: {
     noop() {},
@@ -44,10 +67,11 @@ export default {
     confirm() {
       const v = (this.text || '').replace(/^\s+|\s+$/g, '')
       if (!v && !this.allowEmpty) {
-        uni.showToast({ title: '写点什么吧', icon: 'none' })
+        this.error = '写点什么吧'
         return
       }
-      this.$emit('confirm', v)
+      this.error = ''
+      this.$emit('confirm', v, (this.text2 || '').replace(/\s+/g, '').slice(0, this.secondMaxlength))
     }
   }
 }
@@ -55,7 +79,7 @@ export default {
 
 <style>
 .mask {
-  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 999;
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 940;
   background-color: rgba(60, 40, 30, 0.35);
   display: flex; align-items: flex-start; justify-content: center;
   padding-top: 16vh;
@@ -74,4 +98,9 @@ export default {
 }
 .dlg-row { display: flex; margin-top: 30rpx; }
 .half { flex: 1; margin: 0 10rpx; }
+.dlg-second { margin-top: 22rpx; display: flex; align-items: center; }
+.dlg-label { font-size: 26rpx; color: #9A6B45; margin-right: 16rpx; flex-shrink: 0; }
+.ipt-second { flex: 1; width: auto; text-align: center; font-size: 34rpx; height: 88rpx; padding: 0 10rpx; }
+.dlg-hint { font-size: 20rpx; color: #C9B79A; margin-left: 14rpx; }
+.dlg-error { display: block; text-align: center; font-size: 22rpx; color: #C0654A; margin-top: 12rpx; }
 </style>

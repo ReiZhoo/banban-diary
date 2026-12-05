@@ -32,6 +32,8 @@
       <view class="save-bar">
         <view class="btn-hand btn-hand-primary run" @click="doImport">开始导入</view>
       </view>
+
+      <app-ui ref="ui"></app-ui>
     </view>
   </view>
 </template>
@@ -39,8 +41,10 @@
 <script>
 import { ensureReady, saveState } from '@/common/store.js'
 import { parseBackup, mergeBackup } from '@/common/import.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 export default {
+  mixins: [uiMixin],
   data() {
     return { text: '', importing: false }
   },
@@ -51,14 +55,14 @@ export default {
         success(res) {
           const data = res && res.data ? String(res.data) : ''
           if (!data) {
-            uni.showToast({ title: '剪贴板是空的', icon: 'none' })
+            self.uiToast('剪贴板是空的')
             return
           }
           self.text = data
-          uni.showToast({ title: '已读取剪贴板', icon: 'none' })
+          self.uiToast('已读取剪贴板')
         },
         fail() {
-          uni.showToast({ title: '读取剪贴板失败', icon: 'none' })
+          self.uiToast('读取剪贴板失败')
         }
       })
     },
@@ -69,7 +73,7 @@ export default {
     readDownloads() {
       // eslint-disable-next-line
       if (typeof plus === 'undefined') {
-        uni.showToast({ title: '仅手机 App 内可用', icon: 'none' })
+        this.uiToast('仅手机 App 内可用')
         return
       }
       const self = this
@@ -81,29 +85,30 @@ export default {
             return e.isFile && /\.json$/i.test(e.name)
           })
           if (!files.length) {
-            uni.showToast({ title: '下载目录里没有 .json 文件', icon: 'none' })
+            self.uiToast('下载目录里没有 .json 文件')
             return
           }
-          uni.showActionSheet({
-            itemList: files.slice(0, 6).map(function (f) { return f.name }),
-            success(res) {
-              const f = files[res.tapIndex]
-              if (!f) return
-              f.file(function (file) {
-                const fr = new plus.io.FileReader()
-                fr.onloadend = function (e) {
-                  self.text = e.target.result || ''
-                  uni.showToast({ title: '已读取 ' + f.name, icon: 'none' })
-                }
-                fr.readAsText(file, 'utf-8')
-              })
-            }
+          self.uiSheet({
+            title: '选择备份文件',
+            items: files.slice(0, 6).map(function (f) { return { label: f.name } })
+          }).then(function (idx) {
+            if (idx < 0) return
+            const f = files[idx]
+            if (!f) return
+            f.file(function (file) {
+              const fr = new plus.io.FileReader()
+              fr.onloadend = function (e) {
+                self.text = e.target.result || ''
+                self.uiToast('已读取 ' + f.name)
+              }
+              fr.readAsText(file, 'utf-8')
+            })
           })
         }, function () {
-          uni.showToast({ title: '读取下载目录失败', icon: 'none' })
+          self.uiToast('读取下载目录失败')
         })
       }, function () {
-        uni.showToast({ title: '没有下载目录权限', icon: 'none' })
+        self.uiToast('没有下载目录权限')
       })
     },
     doImport() {
@@ -113,50 +118,48 @@ export default {
       try {
         parsed = parseBackup(this.text)
       } catch (e) {
-        uni.showModal({ title: '无法导入', content: String((e && e.message) || e), showCancel: false })
+        this.uiAlert({ title: '无法导入', content: String((e && e.message) || e) })
         return
       }
       this.importing = true
-      uni.showLoading({ title: '正在导入' })
+      this.uiLoading('正在导入')
       ensureReady().then(function (res) {
         if (!res || !res.ok) {
-          uni.hideLoading()
+          self.uiHideLoading()
           self.importing = false
-          uni.showModal({ title: '导入失败', content: '当前数据没能读取，请先回书架看错误提示。', showCancel: false })
+          self.uiAlert({ title: '导入失败', content: '当前数据没能读取，请先回书架看错误提示。' })
           return
         }
         let merged
         try {
           merged = mergeBackup(res.state, parsed)
         } catch (e) {
-          uni.hideLoading()
+          self.uiHideLoading()
           self.importing = false
-          uni.showModal({ title: '导入失败', content: String((e && e.message) || e), showCancel: false })
+          self.uiAlert({ title: '导入失败', content: String((e && e.message) || e) })
           return
         }
         saveState(merged.state).then(function () {
-          uni.hideLoading()
+          self.uiHideLoading()
           self.importing = false
           if (!merged.stats.records) {
-            uni.showModal({ title: '没有可导入的内容', content: '备份里没有解析出任何记录。', showCancel: false })
+            self.uiAlert({ title: '没有可导入的内容', content: '备份里没有解析出任何记录。' })
             return
           }
-          uni.showModal({
+          self.uiAlert({
             title: '导入完成',
             content: '新增 ' + merged.stats.records + ' 条记录、' + merged.stats.notebooks + ' 个本子。\n旧照片文件不会随备份恢复。',
-            confirmText: '回书架',
-            showCancel: false,
-            success() { uni.navigateBack() }
-          })
+            confirmText: '回书架'
+          }).then(function () { uni.navigateBack() })
         }).catch(function (e) {
-          uni.hideLoading()
+          self.uiHideLoading()
           self.importing = false
-          uni.showModal({ title: '保存失败', content: String((e && e.message) || e), showCancel: false })
+          self.uiAlert({ title: '保存失败', content: String((e && e.message) || e) })
         })
       }).catch(function () {
-        uni.hideLoading()
+        self.uiHideLoading()
         self.importing = false
-        uni.showToast({ title: '导入失败', icon: 'none' })
+        self.uiToast('导入失败')
       })
     }
   }
@@ -176,7 +179,7 @@ export default {
 .ops { display: flex; margin-top: 16rpx; }
 .ops .btn-hand { flex: 1; margin: 0 8rpx; font-size: 27rpx; }
 .save-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
   background-color: rgba(253, 249, 240, 0.96);
   border-top: 2rpx dashed #E6D6BA;

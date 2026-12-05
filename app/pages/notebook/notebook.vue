@@ -4,12 +4,13 @@
     <view class="wrap screen">
 
       <view class="nb-head">
+        <icon-btn type="search" @select="goSearch"></icon-btn>
         <view class="nb-mark" :style="{ backgroundColor: cover.bg, color: cover.ink, borderColor: cover.ink }">{{ cover.mark }}</view>
         <view class="nb-title-box">
           <text class="nb-sub">{{ headLabel }} · {{ records.length }} 条</text>
         </view>
         <view class="flex1"></view>
-        <view class="top-btn" @click="goSearch">搜</view>
+        <icon-btn type="more" @select="goSettings"></icon-btn>
       </view>
 
       <!-- 奶茶：记录 / 统计 -->
@@ -157,6 +158,7 @@
 
       <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord">＋</view>
       <export-canvas ref="exporter"></export-canvas>
+      <app-ui ref="ui"></app-ui>
     </view>
   </view>
 </template>
@@ -168,6 +170,8 @@ import { sortTodos, sortByOccurredDesc, filterByDate, localDateOf } from '@/comm
 import { shiftMonth, todayStr } from '@/common/date.js'
 import { saveOrShareImage } from '@/common/share.js'
 import { walkStateByDate, toggleWalk, weightRangeOf, normalizeWeightRange, weightPointsOf, WALKED } from '@/common/pet.js'
+import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 import MonthCalendar from '@/components/MonthCalendar/MonthCalendar.vue'
 import RecordCard from '@/components/RecordCard/RecordCard.vue'
@@ -175,9 +179,11 @@ import NoteListCard from '@/components/NoteListCard/NoteListCard.vue'
 import WeightChart from '@/components/WeightChart/WeightChart.vue'
 import DrinkStats from '@/components/DrinkStats/DrinkStats.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
+import IconBtn from '@/components/IconBtn/IconBtn.vue'
 
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn },
+  mixins: [uiMixin],
   data() {
     return {
       notebookId: '',
@@ -207,7 +213,11 @@ export default {
       return this.typeLabel
     },
     cover() {
-      return getType(this.type).cover
+      const nb = this.notebook
+      const cover = coverOfNotebook(nb)
+      const text = normalizeCoverText(nb && nb.coverText)
+      if (text) cover.mark = text
+      return cover
     },
     listMode() {
       return getType(this.type).list
@@ -287,13 +297,13 @@ export default {
       const self = this
       ensureReady().then(function (res) {
         if (!res || !res.ok) {
-          uni.showToast({ title: '数据读取失败', icon: 'none' })
+          self.uiToast('数据读取失败')
           return
         }
         self.state = res.state
         self.notebook = (res.state.notebooks || []).filter(function (nb) { return nb.id === self.notebookId })[0] || null
         if (!self.notebook) {
-          uni.showToast({ title: '本子不存在了', icon: 'none' })
+          self.uiToast('本子不存在了')
           setTimeout(function () { uni.navigateBack() }, 400)
           return
         }
@@ -307,7 +317,7 @@ export default {
         }
         uni.setNavigationBarTitle({ title: self.notebook.title })
       }).catch(function () {
-        uni.showToast({ title: '数据读取失败', icon: 'none' })
+        self.uiToast('数据读取失败')
       })
     },
     weightPoints(nbId) {
@@ -345,9 +355,9 @@ export default {
       st.records = res.records
       saveState(st).then(function () {
         self.load()
-        uni.showToast({ title: res.status === WALKED ? '已标记遛了' : '已标记没遛', icon: 'none' })
+        self.uiToast(res.status === WALKED ? '已标记遛了' : '已标记没遛')
       }).catch(function () {
-        uni.showToast({ title: '标记失败', icon: 'none' })
+        self.uiToast('标记失败')
       })
     },
     openRecord(r) {
@@ -379,7 +389,7 @@ export default {
       const self = this
       const rng = normalizeWeightRange(this.rangeDraft.min, this.rangeDraft.max)
       if (!rng) {
-        uni.showToast({ title: '上下限要填两个不同的数', icon: 'none' })
+        self.uiToast('上下限要填两个不同的数')
         return
       }
       const st = this.state
@@ -389,9 +399,9 @@ export default {
       })
       saveState(st).then(function () {
         self.load()
-        uni.showToast({ title: '基线已保存', icon: 'none' })
+        self.uiToast('基线已保存')
       }).catch(function () {
-        uni.showToast({ title: '保存失败', icon: 'none' })
+        self.uiToast('保存失败')
       })
     },
     toggleTodo(r) {
@@ -414,31 +424,33 @@ export default {
     exportTodo() {
       const self = this
       if (!this.records.length) {
-        uni.showToast({ title: '清单还是空的', icon: 'none' })
+        this.uiToast('清单还是空的')
         return
       }
-      uni.showActionSheet({
-        itemList: ['只导未完成', '只导已完成', '全部'],
-        success(res) {
-          let list = self.todoList.slice()
-          if (res.tapIndex === 0) list = list.filter(function (r) { return !(r.data && r.data.done) })
-          if (res.tapIndex === 1) list = list.filter(function (r) { return !!(r.data && r.data.done) })
-          if (!list.length) {
-            uni.showToast({ title: '这一类没有任务', icon: 'none' })
-            return
-          }
-          uni.showLoading({ title: '正在生成清单' })
-          self.$refs.exporter.exportTodoList(list, self.notebook).then(function (path) {
-            uni.hideLoading()
-            saveOrShareImage(path)
-          }).catch(function (e) {
-            uni.hideLoading()
-            uni.showModal({ title: '导出失败', content: String((e && e.message) || e), showCancel: false })
-          })
+      this.uiSheet({
+        title: '导出哪一类',
+        items: [{ label: '只导未完成' }, { label: '只导已完成' }, { label: '全部' }]
+      }).then(function (idx) {
+        if (idx < 0) return
+        let list = self.todoList.slice()
+        if (idx === 0) list = list.filter(function (r) { return !(r.data && r.data.done) })
+        if (idx === 1) list = list.filter(function (r) { return !!(r.data && r.data.done) })
+        if (!list.length) {
+          self.uiToast('这一类没有任务')
+          return
         }
+        self.uiLoading('正在生成清单')
+        self.$refs.exporter.exportTodoList(list, self.notebook).then(function (path) {
+          self.uiHideLoading()
+          saveOrShareImage(path)
+        }).catch(function (e) {
+          self.uiHideLoading()
+          self.uiAlert({ title: '导出失败', content: String((e && e.message) || e) })
+        })
       })
     },
-    goSearch() { uni.navigateTo({ url: '/pages/search/search' }) }
+    goSearch() { uni.navigateTo({ url: '/pages/search/search' }) },
+    goSettings() { uni.navigateTo({ url: '/pages/settings/settings' }) }
   }
 }
 </script>
@@ -510,7 +522,7 @@ export default {
 .range-tip { display: block; font-size: 20rpx; margin-top: 8rpx; }
 
 .fab {
-  position: fixed; right: 40rpx; bottom: 70rpx;
+  position: fixed; right: 40rpx; bottom: 70rpx; z-index: 40;
   width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
   background-color: #9A6B45; color: #FDF9F0; font-size: 56rpx;
   border-radius: 45% 55% 48% 52% / 52% 48% 55% 45%;

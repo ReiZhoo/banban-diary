@@ -11,7 +11,7 @@
             <view class="title">每日提醒</view>
             <view class="muted">{{ settings.enabled ? '已开启，到点会通知你' : '关闭中' }}</view>
           </view>
-          <view class="switch-wrap"><switch :checked="settings.enabled" color="#9A6B45" @change="toggleEnabled" /></view>
+          <toggle-switch :value="!!settings.enabled" @input="onToggleEnabled"></toggle-switch>
         </view>
       </view>
 
@@ -24,10 +24,14 @@
             <text class="chip-x"> ✕</text>
           </view>
         </view>
-        <picker mode="time" @change="onTimePicked">
-          <view class="btn-hand" style="margin-top: 20rpx;">选一个时间点，再点下面添加</view>
-        </picker>
+        <view class="btn-hand" style="margin-top: 20rpx;" @click="timeOpen = true">选一个时间点，再点下面添加</view>
         <view class="btn-hand" style="margin-top: 12rpx;" @click="addTime">＋ 添加 {{ picked || '（先选时间）' }}</view>
+        <time-picker
+          :visible="timeOpen"
+          :value="picked || '21:00'"
+          @cancel="timeOpen = false"
+          @confirm="onTimePicked"
+        ></time-picker>
       </view>
 
       <view class="paper-card">
@@ -45,6 +49,8 @@
         <view class="title">关于</view>
         <view class="muted info">斑斑的日记 {{ appVersion }}（数据字典 v3）· 长按这张卡片可打开自检页</view>
       </view>
+
+      <app-ui ref="ui"></app-ui>
     </view>
   </view>
 </template>
@@ -52,48 +58,53 @@
 <script>
 import { getSettings, saveSettings } from '@/common/notify.js'
 import { ensureReady, exportBackup, exportLegacyV2 } from '@/common/store.js'
+import uiMixin from '@/common/ui-mixin.js'
+
+import TimePicker from '@/components/TimePicker/TimePicker.vue'
+import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch.vue'
 
 export default {
+  components: { TimePicker, ToggleSwitch },
+  mixins: [uiMixin],
   data() {
     return {
       settings: getSettings(),
       picked: '',
+      timeOpen: false,
       state: null,
       appVersion: ''
     }
   },
   onShow() {
     const self = this
-    try {
-      const info = uni.getSystemInfoSync()
-      self.appVersion = '2.1.0'
-    } catch (e) {
-      self.appVersion = '2.1.0'
-    }
+    self.appVersion = '2.2.0'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })
   },
   methods: {
-    toggleEnabled(e) {
-      this.settings.enabled = e.detail.value
+    onToggleEnabled(v) {
+      this.settings.enabled = !!v
       saveSettings(this.settings)
-      uni.showToast({ title: this.settings.enabled ? '已开启提醒' : '已关闭提醒', icon: 'none' })
+      this.uiToast(this.settings.enabled ? '已开启提醒' : '已关闭提醒')
     },
-    onTimePicked(e) { this.picked = e.detail.value },
+    onTimePicked(time) {
+      this.timeOpen = false
+      this.picked = time
+    },
     addTime() {
       if (!this.picked) {
-        uni.showToast({ title: '请先选一个时间', icon: 'none' })
+        this.uiToast('请先选一个时间')
         return
       }
       if (this.settings.times.indexOf(this.picked) >= 0) {
-        uni.showToast({ title: '这个时间已经加过啦', icon: 'none' })
+        this.uiToast('这个时间已经加过啦')
         return
       }
       this.settings.times.push(this.picked)
       this.settings.times.sort()
       saveSettings(this.settings)
-      uni.showToast({ title: '已添加 ' + this.picked, icon: 'none' })
+      this.uiToast('已添加 ' + this.picked)
     },
     removeTime(t) {
       this.settings.times = this.settings.times.filter(function (x) { return x !== t })
@@ -103,31 +114,32 @@ export default {
       const self = this
       const go = function (state) {
         exportBackup(state || { notebooks: [], records: [] }).then(function (path) {
-          uni.showModal({ title: '已导出', content: '备份文件：' + path + '\n可在手机文件管理的应用目录找到。', showCancel: false })
+          self.uiAlert({ title: '已导出', content: '备份文件：' + path + '\n可在手机文件管理的应用目录找到。' })
         }).catch(function (e) {
-          uni.showToast({ title: (e && e.message) || '导出失败', icon: 'none' })
+          self.uiToast((e && e.message) || '导出失败')
         })
       }
       if (this.state) {
         go(this.state)
         return
       }
-      uni.showLoading({ title: '读取数据' })
+      this.uiLoading('读取数据')
       ensureReady().then(function (res) {
-        uni.hideLoading()
+        self.uiHideLoading()
         if (res && res.ok) {
           self.state = res.state
           go(res.state)
         } else {
-          uni.showToast({ title: '数据读取失败', icon: 'none' })
+          self.uiToast('数据读取失败')
         }
-      }).catch(function () { uni.hideLoading() })
+      }).catch(function () { self.uiHideLoading() })
     },
     doExportLegacy() {
+      const self = this
       exportLegacyV2().then(function (path) {
-        uni.showModal({ title: '已导出旧数据', content: '文件：' + path, showCancel: false })
+        self.uiAlert({ title: '已导出旧数据', content: '文件：' + path })
       }).catch(function (e) {
-        uni.showToast({ title: (e && e.message) || '没有旧数据', icon: 'none' })
+        self.uiToast((e && e.message) || '没有旧数据')
       })
     },
     goSelftest() {
