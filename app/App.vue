@@ -7,7 +7,7 @@ export default {
     migration: null
   },
   onLaunch() {
-    // 启动时应用上次选的主题（导航栏 / 窗口底色；页面内颜色由 CSS 变量负责）
+    // 启动时应用上次选的主题（只设导航栏；页面底色由 CSS 变量负责）
     applyTheme(getThemeId())
 
     // 手绘风字体（离线内嵌）。App 端 /static 根路径无效，必须换算成本地绝对路径
@@ -16,7 +16,9 @@ export default {
     if (typeof plus !== 'undefined') {
       try {
         // eslint-disable-next-line
-        src = 'url("' + plus.io.convertLocalFileSystemURL('_www/static/ZCOOLKuaiLe-Regular.ttf') + '")'
+        let local = plus.io.convertLocalFileSystemURL('_www/static/ZCOOLKuaiLe-Regular.ttf')
+        if (local && local.indexOf('file://') !== 0) local = 'file://' + local
+        src = 'url("' + local + '")'
       } catch (e) {}
     }
     uni.loadFontFace({

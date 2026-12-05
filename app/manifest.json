@@ -2,8 +2,8 @@
     "name" : "斑斑的日记本",
     "appid" : "__UNI__BC148BA",
     "description" : "个人离线手绘风日记本（数据字典 v3：书架多本子 + 11 类记录）",
-    "versionName": "2.4.24",
-    "versionCode": "230",
+    "versionName": "2.4.25",
+    "versionCode": "231",
     "transformPx" : false,
     "app-plus" : {
         "usingComponents" : true,
