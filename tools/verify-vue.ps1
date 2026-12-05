@@ -58,7 +58,7 @@ $components = @(
     'MonthCalendar', 'RecordCard', 'DiaryCard', 'ReceiptCard', 'DrinkTagCard',
     'TicketCard', 'BookmarkCard', 'PlayerCard', 'MenuCard', 'PetCard',
     'RouteCard', 'NoteListCard', 'GenericCard', 'FieldControl', 'DateTimeField',
-    'PairEditor', 'WeightChart', 'ExportCanvas'
+    'PairEditor', 'WeightChart', 'ExportCanvas', 'NotebookCover', 'DrinkStats'
 )
 foreach ($c in $components) {
     $p = Join-Path $app "components\$c\$c.vue"

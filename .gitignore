@@ -35,3 +35,6 @@ yarn-error.log*
 # 里面是私人日记内容，绝不入库
 diary_backup_*.json
 diary-*.html
+
+# ---------- 单测输出 ----------
+tools/test/result.json

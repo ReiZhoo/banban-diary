@@ -22,9 +22,13 @@ import { migrateV2, normalizeState } from '@/common/migrate.js'
 import { sortTodos, sortByOccurredDesc } from '@/common/sort.js'
 import { layoutRoute } from '@/common/route-layout.js'
 import { searchState } from '@/common/search.js'
-import { validateRecord, resolveOccurredAt } from '@/common/schema.js'
+import { validateRecord, resolveOccurredAt, resolveTypeKey, defaultData } from '@/common/schema.js'
 import { blocksToText } from '@/common/blocks.js'
 import { composeISO } from '@/common/date.js'
+import { toggleWalk, walkStateByDate, normalizeWeightRange, weightRangeOf } from '@/common/pet.js'
+import { smoothSegments } from '@/common/chart.js'
+import { drinkStats } from '@/common/drinks.js'
+import { toggleToken } from '@/common/suggest.js'
 
 export default {
   data() {
@@ -107,6 +111,46 @@ export default {
       })
       check('日记时间按当地 0 点', function () {
         return resolveOccurredAt('diary', { date: '2026-11-01' }) === composeISO('2026-11-01', '00:00')
+      })
+
+      // ---- 2.1 新增：感想合并 / 遛狗切换 / 体重基线 / 奶茶统计 ----
+      check('感想：老类型名映射到 review', function () {
+        return resolveTypeKey('film') === 'review' && resolveTypeKey('music') === 'review'
+      })
+      check('感想：默认小分类是观后感', function () {
+        return defaultData('review').subtype === 'film'
+      })
+      check('感想：听后感不需要日期', function () {
+        return validateRecord('review', { subtype: 'music', name: '歌', rating: 3 }, 'music').length === 0
+      })
+      check('遛狗：点一下创建、再点切换', function () {
+        const first = toggleWalk([], 'nb_t', '2026-12-01')
+        if (first.records.length !== 1 || first.status !== 'walked') return first.status
+        const second = toggleWalk(first.records, 'nb_t', '2026-12-01')
+        if (second.status !== 'missed') return second.status
+        const third = toggleWalk(second.records, 'nb_t', '2026-12-01')
+        return third.status === 'walked' && walkStateByDate(third.records)['2026-12-01'] === 'walked'
+      })
+      check('体重：基线上下限写反会换过来', function () {
+        const r = normalizeWeightRange(6, 4)
+        return r && r.min === 4 && r.max === 6
+      })
+      check('体重：本子上的基线能读回来', function () {
+        return weightRangeOf({ meta: { weightMin: 4, weightMax: 6 } }).max === 6
+      })
+      check('曲线：单调数据不过冲', function () {
+        const segs = smoothSegments([{ x: 0, y: 10 }, { x: 10, y: 10 }, { x: 20, y: 30 }])
+        return segs.length === 2 && segs.every(function (s) { return s.c1y >= 10 && s.c2y <= 30 })
+      })
+      check('奶茶：统计第一杯数与花费', function () {
+        const st = drinkStats([
+          { occurredAt: composeISO('2026-12-01', '10:00'), data: { name: 'A', shop: 'S', price: 10 } },
+          { occurredAt: composeISO('2026-12-01', '11:00'), data: { name: 'A', shop: 'S', price: 12 } }
+        ])
+        return st.total === 2 && st.spend === 22 && st.byName[0].name === 'A'
+      })
+      check('历史复选：点两下拼成一句', function () {
+        return toggleToken('一点点', '茶百道') === '一点点、茶百道'
       })
 
       this.results = out
