@@ -85,6 +85,12 @@
           <view class="scroll-hint muted" v-if="form[f.key] && form[f.key].length">横向滑动查看、编辑每个地点</view>
         </view>
 
+        <view v-else-if="f.kind === 'time'" class="time-field">
+          <picker mode="time" :value="form[f.key] || '12:00'" @change="setValue(f.key, $event.detail.value)">
+            <view class="time-pick">{{ form[f.key] || '选择时间' }}</view>
+          </picker>
+        </view>
+
         <field-control
           v-else
           :field="f"
@@ -140,7 +146,7 @@ export default {
       subtype: '',
       form: {},
       occurredAt: nowISO(),
-      saving: false
+      saving: false,
     }
   },
   computed: {
@@ -435,4 +441,9 @@ export default {
 }
 .save-btn { font-size: 32rpx; padding: 22rpx 0; }
 .wrap { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
+.time-field { padding: 4rpx 0; }
+.time-pick {
+  display: inline-block; padding: 14rpx 26rpx; border: 2rpx dashed var(--line, #C9B79A);
+  border-radius: 14rpx; font-size: 28rpx; color: var(--ink-strong, #4F3A2E);
+}
 </style>

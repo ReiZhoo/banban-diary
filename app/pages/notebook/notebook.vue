@@ -206,7 +206,7 @@ export default {
       loaded: false,
       year: new Date().getFullYear(),
       month: new Date().getMonth(),
-      selectedDate: '',
+      selectedDate: todayStr(),
       tab: 'walk',
       drinkTab: 'list',
       compareIds: [],

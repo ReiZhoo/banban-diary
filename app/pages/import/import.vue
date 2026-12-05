@@ -19,11 +19,11 @@
         ></textarea>
         <view class="ops">
           <view class="btn-hand" @click="readClipboard">从剪贴板读取</view>
-          <view class="btn-hand" @click="readDownloads">从下载目录选</view>
+          <view class="btn-hand" @click="chooseFile">选择文件</view>
           <view class="btn-hand" @click="clearText">清空</view>
         </view>
         <view class="path-row">
-          <input class="ipt path-ipt" v-model="filePath" placeholder="或输入文件路径，如 /sdcard/Download/diary_data.json" />
+          <input class="ipt path-ipt" v-model="filePath" confirm-type="done" placeholder="或输入文件路径" @confirm="readPath" />
           <view class="btn-hand" @click="readPath">读取路径</view>
         </view>
       </view>
@@ -119,6 +119,42 @@ export default {
           }, done)
         }, done)
       })
+    },
+    chooseFile() {
+      // eslint-disable-next-line
+      if (typeof plus === 'undefined') { this.uiToast('仅手机 App 内可用'); return }
+      const self = this
+      try {
+        // eslint-disable-next-line
+        const main = plus.android.runtimeMainActivity()
+        // eslint-disable-next-line
+        const Intent = plus.android.importClass('android.content.Intent')
+        const intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
+        intent.setType('*/*')
+        main.onActivityResult = function (requestCode, resultCode, data) {
+          if (requestCode !== 1001) return
+          if (resultCode !== -1 || !data) { self.uiToast('没有选择文件'); return }
+          try {
+            const uri = data.getData()
+            const input = main.getContentResolver().openInputStream(uri)
+            const BufferedReader = plus.android.importClass('java.io.BufferedReader')
+            const InputStreamReader = plus.android.importClass('java.io.InputStreamReader')
+            const reader = new BufferedReader(new InputStreamReader(input, 'UTF-8'))
+            let text = ''
+            let line = reader.readLine()
+            while (line !== null) { text += line + '\n'; line = reader.readLine() }
+            reader.close()
+            self.text = text
+            self.uiToast('已读取文件')
+          } catch (e) {
+            self.uiToast('读取文件失败')
+          }
+        }
+        main.startActivityForResult(intent, 1001)
+      } catch (e) {
+        self.uiToast('打开文件选择器失败')
+      }
     },
     readPlusEntry(entry) {
       if (!entry) return
@@ -226,5 +262,5 @@ export default {
 }
 .run { font-size: 32rpx; padding: 22rpx 0; }
 .path-row { display: flex; align-items: center; margin-top: 14rpx; }
-.path-ipt { flex: 1; height: 88rpx; font-size: 24rpx; padding: 0 18rpx; border: 2rpx dashed var(--line, #C9B79A); border-radius: 14rpx; margin-right: 12rpx; }
+.path-ipt { flex: 1; height: 88rpx; min-height: 88rpx; max-height: 88rpx; line-height: 88rpx; font-size: 24rpx; padding: 0 18rpx; border: 2rpx dashed var(--line, #C9B79A); border-radius: 14rpx; margin-right: 12rpx; }
 </style>
