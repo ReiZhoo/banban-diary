@@ -296,10 +296,9 @@ export default {
 .cover-item:nth-child(3n) { margin-right: 0; }
 .cover-thumb {
   width: 100%; height: 190rpx; border-radius: 12rpx;
-  border: 3rpx solid var(--line, #C9B79A);
-  background-color: var(--card-soft, #FFFDF7);
+  background-color: transparent;
 }
-.cover-item.on .cover-thumb { box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B); }
+.cover-item.on .cover-thumb { box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B); border-radius: 12rpx; }
 .cover-thumb-img { width: 100%; height: 100%; }
 .cover-name { font-size: 22rpx; color: var(--ink, #6B4F3F); margin-top: 8rpx; }
 .cover-desc { font-size: 18rpx; color: var(--ink-soft, #9A7B5E); }

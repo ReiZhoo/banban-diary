@@ -1,7 +1,7 @@
 <template>
   <view class="nbc" :class="'nbc-' + mode">
     <view class="nbc-stage">
-      <view class="nbc-pages" :style="{ backgroundColor: c.page, borderColor: c.pageEdge }"></view>
+      <view v-if="!artSrc" class="nbc-pages" :style="{ backgroundColor: c.page, borderColor: c.pageEdge }"></view>
       <view class="nbc-board" :class="['shape-' + shape, 'cover-' + variant, { 'has-art': !!artSrc }]" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
         <image v-if="artSrc" class="nbc-art" :src="artSrc" mode="aspectFit"></image>
         <view v-if="artSrc && coverText" class="nbc-art-mark" :style="{ backgroundColor: c.label, color: c.labelInk, borderColor: c.ink }">{{ coverText }}</view>
@@ -53,12 +53,12 @@
         </block>
       </view>
 
-      <view class="nbc-charm" v-if="c.charm && mode === 'full'">
+      <view class="nbc-charm" v-if="!artSrc && c.charm && mode === 'full'">
         <view class="charm-chain" :style="{ borderColor: c.ink }"></view>
         <text class="charm-char" :style="{ color: c.ink }">{{ c.charm }}</text>
       </view>
 
-      <text class="nbc-sticker" v-if="mode === 'full'" :style="{ color: c.ink }">{{ c.sticker }}</text>
+      <text class="nbc-sticker" v-if="!artSrc && mode === 'full'" :style="{ color: c.ink }">{{ c.sticker }}</text>
     </view>
 
     <text class="nbc-name" v-if="showName">{{ displayTitle }}</text>
@@ -365,4 +365,19 @@ export default {
   min-width: 40rpx; height: 40rpx; line-height: 36rpx; padding: 0 8rpx;
   text-align: center; font-size: 22rpx; border: 2rpx solid; border-radius: 20rpx;
 }
+
+/* 贴纸封面：不要外框、不要内页叠边，插画直接浮在壁纸上 */
+.nbc-board.has-art {
+  border: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.nbc-board.has-art .nbc-art {
+  filter: drop-shadow(0 8rpx 12rpx rgba(90, 60, 40, 0.16));
+}
+.nbc-board.has-art .nbc-art-mark {
+  border: 0; background-color: var(--card, #FFF7DE);
+  box-shadow: 0 3rpx 8rpx rgba(90, 60, 40, 0.14);
+}
+
 </style>

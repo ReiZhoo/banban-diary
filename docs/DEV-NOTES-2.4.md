@@ -16,9 +16,9 @@
 
 ## 2. 行为
 
-- **主题色**：改 `--primary/--accent/--dialog-bg/--nav-bg/--nav-ink`，并调 `uni.setNavigationBarColor`。弹窗/操作菜单/时间选择/日期选择的底色统一走 `var(--dialog-bg)`（App.vue 里统一覆盖）。
+- **主题色**：7 套马卡龙色（原木棕/樱花粉/薄荷绿/雾霾蓝/葡萄紫/奶油黄/豆沙红），改 `--primary/--accent/--dialog-bg/--nav-bg/--nav-ink`，并调 `uni.setNavigationBarColor`；导航栏用浅色底 + 深墨字，弹窗/操作菜单/时间选择/日期选择底色统一走 `var(--dialog-bg)`。
 - **壁纸**：`paper-lines` 绑 `:style="wallpaperStyle"`，用 `static/wallpapers/w1..w6.png` 铺满；「无」时不设样式，回到纸张横线。
-- **本子样式**：`NotebookCover` 的 `artSrc` 优先取 `coverArtOf(coverStyleId, type)`，没有 `coverStyleId` 时退回 `ui-assets` 的可选皮肤；封面字（1–2 字）仍以小徽章显示在左下角。
+- **本子样式**：`NotebookCover` 的 `artSrc` 优先取 `coverArtOf(coverStyleId, type)`；贴纸封面**不画外框、不画内页叠边、不画装帧**（`.has-art` 下 border/背景/阴影全关，`nbc-pages` 也不渲染），插画直接浮在壁纸上，只保留左下角封面字小标签。
 - **贴纸图标**：`IconBtn` 用 CSS 画语义图标（放大镜/三点/返回），角上叠一颗 `star`/`heart` 贴纸；书架空状态用 `note` 贴纸、右下 ＋ 用 `add` 星星贴纸、设置「关于」用 `bunny`、书架标题旁用 `cat`。
 
 ## 3. 素材

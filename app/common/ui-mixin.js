@@ -44,7 +44,7 @@ export default {
         '--accent': c.accent,
         '--dialog-bg': c.dialog,
         '--nav-bg': c.nav,
-        '--nav-ink': '#FFF7DE'
+        '--nav-ink': c.ink
       })
     },
     styleClass() { return styleClassOf(this.theme) },
