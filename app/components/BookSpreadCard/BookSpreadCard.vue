@@ -62,14 +62,17 @@ export default {
   background-color: #FFF9E6;
   border: 5rpx solid #2E2A28;
   display: flex; overflow: hidden;
+  transform-origin: 50% 100%;
 }
 .bk-left {
   margin-right: 3rpx;
-  border-radius: 18rpx 2rpx 4rpx 56rpx / 46rpx 6rpx 24rpx 68rpx;
+  border-radius: 52% 5% 46% 58% / 26% 8% 30% 20%;
+  transform: rotate(3.5deg);
 }
 .bk-right {
   margin-left: 3rpx;
-  border-radius: 2rpx 18rpx 56rpx 4rpx / 6rpx 46rpx 68rpx 24rpx;
+  border-radius: 5% 52% 58% 46% / 8% 26% 20% 30%;
+  transform: rotate(-3.5deg);
 }
 .bk-left::after,
 .bk-right::after {
