@@ -1,8 +1,9 @@
 <template>
   <view class="card-book">
-    <view class="bk-cover"></view>
-
     <view class="bk-page bk-left">
+      <view class="bk-arc bk-top"></view>
+      <view class="bk-arc bk-bottom"></view>
+      <view class="bk-edge"></view>
       <view class="bk-inner">
         <text class="bk-title">{{ d.name }}</text>
         <view class="bk-rating">
@@ -13,6 +14,9 @@
     </view>
 
     <view class="bk-page bk-right">
+      <view class="bk-arc bk-top"></view>
+      <view class="bk-arc bk-bottom"></view>
+      <view class="bk-edge"></view>
       <view class="bk-inner">
         <view class="bk-meta" v-if="d.read_at || hasText(d.times) || hasText(moneyText(d.price))">
           <text v-if="d.read_at" class="bk-row">{{ fullTimeText(d.read_at) }}</text>
@@ -27,6 +31,8 @@
         </view>
       </view>
     </view>
+
+    <view class="bk-spine"></view>
   </view>
 </template>
 
@@ -36,7 +42,7 @@ import cardMixin from '@/common/card-mixin.js'
 import BlockView from '@/components/BlockView/BlockView.vue'
 import RatingStars from '@/components/RatingStars/RatingStars.vue'
 
-// 读后感：摊开的书（左页书名+评分，右页作者/日期/标签/感想）
+// 读后感：线稿摊开书（左右页圆弧 + 中间书脊）
 export default {
   components: { BlockView, RatingStars },
   name: 'BookSpreadCard',
@@ -45,43 +51,31 @@ export default {
 </script>
 
 <style>
-/* 摊开的书：红色封面 + 米色内页 + 粗描边，页面有弧度 */
 .card-book {
-  position: relative; margin: 22rpx 0; padding: 12rpx;
-  display: flex; align-items: stretch;
+  position: relative; margin: 24rpx 0; display: flex;
+  background-color: rgba(255, 251, 235, 0.72);
+  border-radius: 24rpx;
+  padding: 6rpx 0;
 }
-.bk-cover {
-  position: absolute; left: 0; right: 0; top: 10rpx; bottom: 0;
-  background-color: #C9564F;
-  border: 6rpx solid #2E2A28;
-  border-radius: 26rpx 26rpx 34rpx 34rpx;
-  box-shadow: 0 8rpx 18rpx rgba(90, 60, 40, 0.18);
-}
-.bk-page {
-  position: relative; width: 50%; z-index: 2;
-  background-color: #FFF9E6;
-  border: 5rpx solid #2E2A28;
-  display: flex; overflow: hidden;
-  transform-origin: 50% 100%;
-}
-.bk-left {
-  margin-right: 3rpx;
-  border-radius: 52% 5% 46% 58% / 26% 8% 30% 20%;
-  transform: rotate(3.5deg);
-}
-.bk-right {
-  margin-left: 3rpx;
-  border-radius: 5% 52% 58% 46% / 8% 26% 20% 30%;
-  transform: rotate(-3.5deg);
-}
-.bk-left::after,
-.bk-right::after {
-  content: ''; position: absolute; top: 10%; bottom: 10%; width: 12rpx; pointer-events: none;
-}
-.bk-left::after { right: -5rpx; background: linear-gradient(90deg, rgba(80, 60, 40, 0.10), transparent); }
-.bk-right::after { left: -5rpx; background: linear-gradient(90deg, transparent, rgba(80, 60, 40, 0.10)); }
+.bk-page { position: relative; width: 50%; padding: 58rpx 22rpx 62rpx; }
+.bk-inner { position: relative; z-index: 2; }
 .bk-left .bk-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.bk-inner { width: 100%; padding: 26rpx 20rpx; }
+.bk-right .bk-inner { display: flex; flex-direction: column; }
+.bk-arc { position: absolute; left: 0; right: 0; height: 56rpx; border-color: #B98A5E; }
+.bk-top {
+  top: 0;
+  border-top: 3rpx solid #B98A5E;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.bk-bottom {
+  bottom: 0;
+  border-bottom: 3rpx solid #B98A5E;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.bk-edge { position: absolute; top: 52rpx; bottom: 52rpx; width: 3rpx; background-color: #B98A5E; }
+.bk-left .bk-edge { left: 0; }
+.bk-right .bk-edge { right: 0; }
+.bk-spine { position: absolute; left: 50%; top: 22rpx; bottom: 22rpx; width: 3rpx; margin-left: -1.5rpx; background-color: #B98A5E; }
 .bk-title {
   font-size: 34rpx; color: #4F3A2E; text-align: center; line-height: 1.35;
   max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2;
@@ -89,7 +83,6 @@ export default {
 }
 .bk-rating { margin-top: 14rpx; }
 .bk-author { margin-top: 12rpx; font-size: 22rpx; color: #A58B6B; }
-.bk-right .bk-inner { display: flex; flex-direction: column; }
 .bk-meta { display: flex; flex-direction: column; }
 .bk-row { font-size: 21rpx; color: #A58B6B; line-height: 1.55; }
 .bk-tags { display: flex; flex-wrap: wrap; margin-top: 6rpx; }
