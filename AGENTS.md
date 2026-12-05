@@ -12,12 +12,15 @@
 - `app/`：**当前主线**，uni-app（Vue 2）安卓工程，存储 v3 JSON 文件。
 - `web/diary.html`：单文件网页版，**已冻结**，不再加功能；不要为了「两端一致」改它。
 
-## 当前结构（2.0）
-- 路由：`pages/home`（书架）→ `pages/notebook`（本子列表）→ `pages/record`（卡片详情）→ `pages/editor`（表单）；另有 `search` / `settings` / `selftest`。
-- 11 类元数据全部在 `common/schema.js`，**加字段/改必填只改这里**，页面与导出都读它。
-- 卡片组件：`components/<Name>Card/<Name>Card.vue`，由 `components/RecordCard` 按类型分发。
-- 导出：`common/export/draw.js`（指令）→ `styles.js`（各样式）→ `components/ExportCanvas.vue`（落图）。
-- 数据：`common/store.js`（v3 原子写/迁移/备份）、`common/migrate.js`（v2→v3 纯函数）、`common/import.js`（导入旧备份）。
+## 当前结构（2.1）
+- 路由：`pages/home`（书架）→ `pages/notebook`（本子列表）→ `pages/record`（卡片详情）→ `pages/editor`（表单）；另有 `search` / `settings` / `selftest` / `import`。
+- 9 类元数据全部在 `common/schema.js`，**加字段/改必填只改这里**，页面与导出都读它。
+- 观后感 / 读后感 / 听后感已合并成一个 `review` 类型，用 `subtype`（film/book/music）区分；老数据里的 `film/book/music` 本子由 `normalizeState` 就地转成 `review` + `notebook.kind`，记录补 `data.subtype`（**别再给 TYPES 加回三个旧键，否则老本子会被过滤掉**）。
+- 卡片组件：`components/<Name>Card/<Name>Card.vue`，由 `components/RecordCard` 按类型（感想再按 kind）分发。
+- 封面画风：`common/covers.js` + `components/NotebookCover`（书架与新建选择器共用）。
+- 导出：`common/export/draw.js`（指令）→ `styles.js`（各样式，感想按 kind 分发）→ `components/ExportCanvas.vue`（落图）。
+- 数据：`common/store.js`（v3 原子写/迁移/备份）、`common/migrate.js`（v2→v3 + 结构归一）、`common/import.js`（导入旧备份）。
+- 奶茶：`common/drinks.js`（统计/历史建议）+ `components/DrinkStats`；宠物：`common/pet.js`（遛狗两态、体重基线、曲线取点）+ `common/chart.js`（平滑曲线）；历史复选：`common/suggest.js`。
 
 ## 命令与陷阱
 - 改完必须跑 `tools/verify-vue.ps1`（单根元素、标签配对、H5 标签、字面 `</script>`、`@/` 导入、页面/组件缺失、双份字体）。
@@ -36,6 +39,13 @@
 - **`hasText()` 必须能判断数字/布尔**：体重、时长、数量、花费是 `number`，只按字符串判断会被当成空值，卡片上整项消失（已踩过：宠物状态卡不显示体重、小票不显示数量）。
 - **App 端裸 `<input>` 要给显式高度**：只写 padding/font-size 时原生输入层可能只有几像素高，点不到、字被裁（已踩过：搜索框）。统一 `height: 88rpx`。
 - **待办列表点整行要能进详情**：`NoteListCard` 根节点 emit `open`，勾选框用 `@click.stop` 只切换完成状态，否则待办记录无法编辑/删除。
+- **保存按钮固定在底部**：编辑页 / 导入页用 `.save-bar`（`position: fixed` + `env(safe-area-inset-bottom)`），页面容器要留 `padding-bottom: calc(180rpx + env(...))`，否则最后一栏会被挡住。不要再把保存按钮放在表单末尾。
+- **横向滑动的商品行**：`scroll-view scroll-x` 里只能用 `display: inline-block`（用 flex 会滑不动），每张卡固定宽度、`white-space: normal` 让卡内文字正常换行；末尾放「＋ 加商品」卡提示可滑。
+- **原生 `<switch>` 在这套配色下几乎看不见**（白圆点浮在米色底上）：布尔字段统一用 `FieldControl` 里的自绘 `.fc-toggle`，别再写裸 `switch`。
+- **宠物打卡日历是两态的**：点某天 = 没有记录就建一条「遛了」，已遛改「没遛」，没遛改回「遛了」；状态存在 `data.walked`，`common/pet.js` 的 `toggleWalk` 是纯函数。日历要靠 `marks[date].state` 画绿圈/灰虚线圈。
+- **体重基线存在 `notebook.meta.weightMin/weightMax`**：`normalizeState` 会保留 `kind` 与 `meta`，加字段时别只拷 id/type/title。曲线用 `common/chart.js` 的单调三次插值（贝塞尔），不要退回折线。
+- **奶茶统计别在页面里算**：`common/drinks.js` 出数据，`DrinkStats` 只画；名称/店名的历史复选走 `common/suggest.js` 的 `toggleToken`（顿号拼接）。
+- **改 JSON 后检查 BOM**：`manifest.json` / `pages.json` 必须无 BOM；`tools/verify-vue.ps1` 本身要带 BOM（Windows PowerShell 5.1 才认中文）。
 
 ## 约定
 - UI 米白/浅黄 + 棕色点缀，手写字体，见 `docs/DESIGN.md`；不要用默认蓝紫。

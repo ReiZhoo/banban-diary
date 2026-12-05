@@ -15,7 +15,7 @@
 
 | 决策 | 做法 |
 |---|---|
-| 类型驱动 | `common/schema.js` 是 11 类的单一事实源；表单、卡片、导出、搜索都读它 |
+| 类型驱动 | `common/schema.js` 是 9 类的单一事实源（感想含 film/book/music 三个小分类）；表单、卡片、导出、搜索都读它 |
 | 记录模型 | 所有类型共用 `{id, notebookId, createdAt, occurredAt, data}`；`data` 内保留各类型字段 |
 | 长文本 | 块模型 `[{t:'text'|'img'}]`，支持段落间插图；App 端 textarea 拿不到光标，做不到字符级混排 |
 | 排序 | `occurredAt` 由类型时间字段推导；待办单独用 `sortTodos`（未完成→截止日→无截止垫底） |
