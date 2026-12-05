@@ -12,13 +12,13 @@
 | `components/Sticker/Sticker.vue` | 贴纸图标组件，内部是 `<image mode="aspectFit">` 加载 `static/stickers/*.svg` |
 | `components/IconBtn` | 手绘放大镜 / 三个点 / 返回 + 角标小贴纸 |
 | `components/NotebookCover` | `coverStyleId` 传入后，用 `<image>` 显示 `static/covers/<a|b|c>/<type>.svg`，隐藏代码画的标签与类型字，只保留封面字小徽章 |
-| `pages/settings` | 三个卡片：主题色（8 色）、壁纸（无 + 6 张）、本子样式（3 套，带封面预览） |
+| `pages/settings` | 两个卡片：主题色（7 色）、壁纸（无 + 6 张） |`n| `pages/home` | 长按本子 →「换封面样式」：3 套贴纸预览，仅改这个本子的 `coverStyle` |
 
 ## 2. 行为
 
 - **主题色**：7 套马卡龙色（原木棕/樱花粉/薄荷绿/雾霾蓝/葡萄紫/奶油黄/豆沙红），改 `--primary/--accent/--dialog-bg/--nav-bg/--nav-ink`，并调 `uni.setNavigationBarColor`；导航栏用浅色底 + 深墨字，弹窗/操作菜单/时间选择/日期选择底色统一走 `var(--dialog-bg)`。
 - **壁纸**：`paper-lines` 绑 `:style="wallpaperStyle"`，用 `static/wallpapers/w1..w6.png` 铺满；「无」时不设样式，回到纸张横线。
-- **本子样式**：`NotebookCover` 的 `artSrc` 优先取 `coverArtOf(coverStyleId, type)`；贴纸封面**不画外框、不画内页叠边、不画装帧**（`.has-art` 下 border/背景/阴影全关，`nbc-pages` 也不渲染），插画直接浮在壁纸上，只保留左下角封面字小标签。
+- **本子样式**：`NotebookCover` 的 `artSrc` 取 `coverArtOf(nb.coverStyle, nb.type)`（缺省 a）；`coverStyle` 存进本子对象，`normalizeState` 里显式保留；贴纸封面**不画外框、不画内页叠边、不画装帧**（`.has-art` 下 border/背景/阴影全关，`nbc-pages` 也不渲染），插画直接浮在壁纸上，只保留左下角封面字小标签。
 - **贴纸图标**：`IconBtn` 用 CSS 画语义图标（放大镜/三点/返回），角上叠一颗 `star`/`heart` 贴纸；书架空状态用 `note` 贴纸、右下 ＋ 用 `add` 星星贴纸、设置「关于」用 `bunny`、书架标题旁用 `cat`。
 
 ## 3. 素材

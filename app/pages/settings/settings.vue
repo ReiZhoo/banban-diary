@@ -75,24 +75,6 @@
       </view>
 
       <view class="paper-card">
-        <view class="title">本子样式</view>
-        <view class="muted info">书架封面换成对应的手绘贴纸</view>
-        <view class="cover-grid">
-          <view
-            class="cover-item"
-            v-for="s in coverStyleList"
-            :key="s.id"
-            :class="{ on: coverStyleId === s.id }"
-            @click="pickCover(s)"
-          >
-            <view class="cover-thumb"><image class="cover-thumb-img" :src="coverThumbSrc(s)" mode="aspectFit"></image></view>
-            <text class="cover-name">{{ s.name }}</text>
-            <text class="cover-desc">{{ s.desc }}</text>
-          </view>
-        </view>
-      </view>
-
-      <view class="paper-card">
         <view class="title">数据</view>
         <view class="muted info">
           新数据存在 App 私有文件 diary_data_v3.json 里，卸载会删除；旧版 diary_data.json 原样保留不覆盖。
@@ -117,7 +99,7 @@
 <script>
 import { getSettings, saveSettings } from '@/common/notify.js'
 import { ensureReady, exportBackup, exportLegacyV2 } from '@/common/store.js'
-import { COLOR_PRESETS, WALLPAPERS, COVER_STYLES, staticFileUrl } from '@/common/appearance.js'
+import { COLOR_PRESETS, WALLPAPERS, staticFileUrl } from '@/common/appearance.js'
 import uiMixin from '@/common/ui-mixin.js'
 
 import TimePicker from '@/components/TimePicker/TimePicker.vue'
@@ -141,8 +123,7 @@ export default {
   },
   computed: {
     colorList() { return COLOR_PRESETS },
-    wallpaperList() { return WALLPAPERS },
-    coverStyleList() { return COVER_STYLES }
+    wallpaperList() { return WALLPAPERS }
   },
   onShow() {
     this.syncTheme()
@@ -161,10 +142,6 @@ export default {
       this.setWallpaperTheme(w.id)
       this.uiToast(w.file ? '壁纸：' + w.name : '已关闭壁纸')
     },
-    pickCover(s) {
-      this.setCoverStyleTheme(s.id)
-      this.uiToast('本子样式：' + s.name)
-    },
     wpThumb(w) {
       if (!w.file) return { backgroundColor: 'var(--card-soft, #FFFDF7)' }
       return {
@@ -172,9 +149,6 @@ export default {
         backgroundSize: 'cover',
         backgroundPosition: 'center center'
       }
-    },
-    coverThumbSrc(s) {
-      return staticFileUrl('covers/' + s.files.diary)
     },
     onToggleEnabled(v) {
       this.settings.enabled = !!v
@@ -290,17 +264,5 @@ export default {
 .wp-none { font-size: 24rpx; color: var(--ink-soft, #9A7B5E); }
 .wp-name { font-size: 20rpx; color: var(--ink-soft, #9A7B5E); margin-top: 6rpx; }
 
-/* 本子样式 */
-.cover-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
-.cover-item { width: 30%; margin: 0 5% 16rpx 0; display: flex; flex-direction: column; align-items: center; }
-.cover-item:nth-child(3n) { margin-right: 0; }
-.cover-thumb {
-  width: 100%; height: 190rpx; border-radius: 12rpx;
-  background-color: transparent;
-}
-.cover-item.on .cover-thumb { box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B); border-radius: 12rpx; }
-.cover-thumb-img { width: 100%; height: 100%; }
-.cover-name { font-size: 22rpx; color: var(--ink, #6B4F3F); margin-top: 8rpx; }
-.cover-desc { font-size: 18rpx; color: var(--ink-soft, #9A7B5E); }
 .about-sticker { position: absolute; right: 18rpx; bottom: 10rpx; opacity: 0.9; }
 </style>

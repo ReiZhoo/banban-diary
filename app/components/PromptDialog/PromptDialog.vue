@@ -11,18 +11,6 @@
         confirm-type="done"
         :adjust-position="true"
       />
-      <view v-if="secondLabel" class="dlg-second">
-        <text class="dlg-label">{{ secondLabel }}</text>
-        <input
-          class="ipt ipt-second"
-          v-model="text2"
-          :placeholder="secondPlaceholder"
-          :maxlength="secondMaxlength"
-          confirm-type="done"
-          :adjust-position="true"
-        />
-        <text class="dlg-hint">封面上的字，最多 2 个</text>
-      </view>
       <view class="dlg-row">
         <view class="btn-hand half" @click="cancel">取消</view>
         <view class="btn-hand btn-hand-primary half" @click="confirm">确定</view>
@@ -41,24 +29,18 @@ export default {
     placeholder: { type: String, default: '' },
     value: { type: String, default: '' },
     maxlength: { type: Number, default: 30 },
-    allowEmpty: { type: Boolean, default: false },
-    secondLabel: { type: String, default: '' },
-    secondValue: { type: String, default: '' },
-    secondPlaceholder: { type: String, default: '封面字' },
-    secondMaxlength: { type: Number, default: 2 }
+    allowEmpty: { type: Boolean, default: false }
   },
   data() {
-    return { text: '', text2: '', error: '' }
+    return { text: '', error: '' }
   },
   watch: {
     visible(v) {
       if (!v) return
       this.text = this.value || ''
-      this.text2 = this.secondValue || ''
       this.error = ''
     },
-    value(v) { if (this.visible) this.text = v || '' },
-    secondValue(v) { if (this.visible) this.text2 = v || '' }
+    value(v) { if (this.visible) this.text = v || '' }
   },
   methods: {
     noop() {},
@@ -71,7 +53,7 @@ export default {
         return
       }
       this.error = ''
-      this.$emit('confirm', v, (this.text2 || '').replace(/\s+/g, '').slice(0, this.secondMaxlength))
+      this.$emit('confirm', v)
     }
   }
 }
@@ -85,7 +67,7 @@ export default {
   padding-top: 16vh;
 }
 .dialog {
-  width: 660rpx; background-color: var(--bg, #FDF9F0);
+  width: 660rpx; background-color: var(--dialog-bg, #FDF9F0);
   border: 3rpx solid var(--muted, #D2BC96);
   border-radius: 34rpx 12rpx 30rpx 14rpx / 14rpx 30rpx 12rpx 34rpx;
   padding: 34rpx 30rpx 30rpx;
@@ -98,9 +80,5 @@ export default {
 }
 .dlg-row { display: flex; margin-top: 30rpx; }
 .half { flex: 1; margin: 0 10rpx; }
-.dlg-second { margin-top: 22rpx; display: flex; align-items: center; }
-.dlg-label { font-size: 26rpx; color: var(--primary, #9A6B45); margin-right: 16rpx; flex-shrink: 0; }
-.ipt-second { flex: 1; width: auto; text-align: center; font-size: 34rpx; height: 88rpx; padding: 0 10rpx; }
-.dlg-hint { font-size: 20rpx; color: var(--line, #C9B79A); margin-left: 14rpx; }
 .dlg-error { display: block; text-align: center; font-size: 22rpx; color: var(--danger, #C0654A); margin-top: 12rpx; }
 </style>

@@ -56,7 +56,7 @@
           @touchcancel="onTouchEnd"
         >
           <view v-if="shelfVariant === 'journal'" class="journal-index">{{ i + 1 }}</view>
-          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0" :theme="theme" :cover-style-id="coverStyleId"></notebook-cover>
+          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0" :theme="theme"></notebook-cover>
           <view v-if="shelfVariant === 'journal'" class="journal-note">写一页，贴一张</view>
         </view>
       </view>
@@ -91,11 +91,30 @@
         :title="prompt.title"
         :value="prompt.value"
         :placeholder="prompt.placeholder"
-        :second-label="prompt.coverLabel"
-        :second-value="prompt.coverValue"
         @cancel="prompt.visible = false"
         @confirm="onPromptConfirm"
       />
+
+
+
+      <view v-if="coverPick.visible" class="cover-mask" @click="coverPick.visible = false">
+        <view class="cover-panel" @click.stop="noop">
+          <view class="cover-panel-title">选封面样式</view>
+          <view class="cover-panel-grid">
+            <view
+              class="cover-panel-item"
+              v-for="s in coverStyles"
+              :key="s.id"
+              :class="{ on: coverPick.value === s.id }"
+              @click="onCoverStylePicked(s)"
+            >
+              <image class="cover-panel-thumb" :src="coverArt(s)" mode="aspectFit"></image>
+              <text class="cover-panel-name">{{ s.name }}</text>
+            </view>
+          </view>
+          <view class="btn-hand" @click="coverPick.visible = false">取消</view>
+        </view>
+      </view>
 
       <app-ui ref="ui"></app-ui>
     </view>
@@ -107,7 +126,7 @@ import { ensureReady, retryReady, saveState, exportLegacyV2 } from '@/common/sto
 import { TYPE_ORDER, TYPES } from '@/common/schema.js'
 import { newId } from '@/common/util.js'
 import { nowISO } from '@/common/date.js'
-import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
+import { COVER_STYLES, coverArtOf } from '@/common/appearance.js'
 import uiMixin from '@/common/ui-mixin.js'
 
 import PromptDialog from '@/components/PromptDialog/PromptDialog.vue'
@@ -139,9 +158,12 @@ export default {
         title: '',
         value: '',
         placeholder: '本子名',
-        coverLabel: '封面字',
-        coverValue: '',
         action: null
+      },
+      coverPick: {
+        visible: false,
+        notebookId: '',
+        value: ''
       }
     }
   },
@@ -149,6 +171,7 @@ export default {
     typeList() {
       return TYPE_ORDER.map(function (k) { return TYPES[k] })
     },
+    coverStyles() { return COVER_STYLES },
     shelfVariant() { return uiVariant(this.themeId, 'shelf') },
     cols() { return shelfCols(this.themeId) }
   },
@@ -226,8 +249,6 @@ export default {
         title: '给「' + t.label + '」本子起个名字',
         value: t.label,
         placeholder: '本子名',
-        coverLabel: '封面字',
-        coverValue: t.cover.mark,
         action: { kind: 'create', type: t.key }
       }
     },
@@ -237,14 +258,16 @@ export default {
       this.uiSheet({
         title: nb.title,
         items: [
-          { label: '改名字 / 封面字' },
+          { label: '改名字' },
+          { label: '换封面样式' },
           { label: '拖动排序' },
           { label: '删除本子', danger: true }
         ]
       }).then(function (index) {
         if (index === 0) self.startRename(nb)
-        else if (index === 1) self.enterSort()
-        else if (index === 2) self.confirmDelete(nb)
+        else if (index === 1) self.openCoverStyle(nb)
+        else if (index === 2) self.enterSort()
+        else if (index === 3) self.confirmDelete(nb)
       })
     },
     startRename(nb) {
@@ -253,18 +276,30 @@ export default {
         title: '改本子名',
         value: nb.title,
         placeholder: '本子名',
-        coverLabel: '封面字',
-        coverValue: normalizeCoverText(nb.coverText) || coverOfNotebook(nb).mark,
         action: { kind: 'rename', id: nb.id }
       }
     },
-    onPromptConfirm(value, cover) {
+    coverArt(s) { return coverArtOf(s.id, 'diary') },
+    openCoverStyle(nb) {
+      this.coverPick = { visible: true, notebookId: nb.id, value: nb.coverStyle || 'a' }
+    },
+    onCoverStylePicked(s) {
+      const self = this
+      const st = this.state
+      const id = this.coverPick.notebookId
+      this.coverPick.visible = false
+      ;(st.notebooks || []).forEach(function (n) { if (n.id === id) n.coverStyle = s.id })
+      saveState(st).then(function () {
+        self.layState()
+        self.uiToast('已换成「' + s.name + '」')
+      })
+    },
+    onPromptConfirm(value) {
       const action = this.prompt.action
       this.prompt.visible = false
       if (!action) return
       const self = this
       const st = this.state
-      const coverText = normalizeCoverText(cover)
       if (action.kind === 'create') {
         const maxOrder = (st.notebooks || []).reduce(function (m, n) { return Math.max(m, n.order) }, -1)
         const nb = {
@@ -274,14 +309,11 @@ export default {
           order: maxOrder + 1,
           createdAt: nowISO()
         }
-        if (coverText) nb.coverText = coverText
         st.notebooks.push(nb)
       } else if (action.kind === 'rename') {
         st.notebooks.forEach(function (n) {
           if (n.id !== action.id) return
           n.title = value
-          if (coverText) n.coverText = coverText
-          else delete n.coverText
         })
       }
       saveState(st).then(function () { self.layState() })
@@ -555,4 +587,27 @@ export default {
 .type-grid { display: flex; flex-wrap: wrap; }
 .type-item { width: 25%; display: flex; flex-direction: column; align-items: center; margin-bottom: 24rpx; }
 .type-label { margin-top: 8rpx; font-size: 23rpx; color: var(--ink, #6B4F3F); }
+
+/* 单个本子的封面样式选择 */
+.cover-mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 940;
+  background-color: rgba(60, 40, 30, 0.35);
+  display: flex; align-items: flex-end;
+}
+.cover-panel {
+  width: 100%; background-color: var(--dialog-bg, #FDF9F0);
+  border-radius: 34rpx 34rpx 0 0; border-top: 3rpx solid var(--line, #C9B79A);
+  padding: 30rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+.cover-panel-title { font-size: 32rpx; color: var(--ink, #6B4F3F); text-align: center; margin-bottom: 22rpx; }
+.cover-panel-grid { display: flex; justify-content: space-between; }
+.cover-panel-item { width: 30%; display: flex; flex-direction: column; align-items: center; }
+.cover-panel-thumb { width: 100%; height: 190rpx; }
+.cover-panel-item.on .cover-panel-thumb {
+  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: 16rpx;
+  box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B);
+}
+.cover-panel-name { margin-top: 10rpx; font-size: 24rpx; color: var(--ink-soft, #9A7B5E); }
+.cover-panel-item.on .cover-panel-name { color: var(--primary, #8F5F3B); }
 </style>

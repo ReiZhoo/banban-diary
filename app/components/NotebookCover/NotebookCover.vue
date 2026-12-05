@@ -4,7 +4,7 @@
       <view v-if="!artSrc" class="nbc-pages" :style="{ backgroundColor: c.page, borderColor: c.pageEdge }"></view>
       <view class="nbc-board" :class="['shape-' + shape, 'cover-' + variant, { 'has-art': !!artSrc }]" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
         <image v-if="artSrc" class="nbc-art" :src="artSrc" mode="aspectFit"></image>
-        <view v-if="artSrc && coverText" class="nbc-art-mark" :style="{ backgroundColor: c.label, color: c.labelInk, borderColor: c.ink }">{{ coverText }}</view>
+
         <view class="nbc-texture" :class="'tex-' + texture" :style="{ backgroundImage: texture === 'dots' ? dots : '' }"></view>
 
         <!-- 原木 / 水彩：沿用各类本子的装帧结构 -->
@@ -67,9 +67,8 @@
 </template>
 
 <script>
-import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
+import { coverOfNotebook } from '@/common/covers.js'
 import { fullLabel } from '@/common/schema.js'
-import { coverArt } from '@/common/ui-assets.js'
 import { uiVariant } from '@/common/theme-ui.js'
 import { coverArtOf } from '@/common/appearance.js'
 
@@ -86,8 +85,6 @@ export default {
     showCount: { type: Boolean, default: true },
     // 当前主题（含 style 设计风格）；不传则用默认手绘风
     theme: { type: Object, default: function () { return null } },
-    // 本子样式（a/b/c 三套贴纸插画）；不传则沿用 ui-assets 的可选图片皮肤
-    coverStyleId: { type: String, default: '' }
   },
   computed: {
     st() {
@@ -102,10 +99,8 @@ export default {
     texture() { return this.st.coverTexture || 'dots' },
     variant() { return uiVariant(this.theme && this.theme.id, 'cover') },
     // 可选图片皮肤：登记了图片就盖住 CSS 画的封面，封面字 / 类型字仍由代码绘制
-    coverText() { return normalizeCoverText(this.nb && this.nb.coverText) },
     artSrc() {
-      if (this.coverStyleId) return coverArtOf(this.coverStyleId, this.nb && this.nb.type)
-      return coverArt(this.nb && this.nb.type)
+      return coverArtOf(this.nb && this.nb.coverStyle, this.nb && this.nb.type)
     },
     nb() {
       if (this.notebook) return this.notebook
@@ -115,8 +110,6 @@ export default {
     c() {
       const nb = this.nb
       if (!nb) return coverOfNotebook(null)
-      // 显式读 coverText，改封面字时 computed 才会重算（否则只改同一个对象不会触发）
-      const text = normalizeCoverText(nb.coverText)
       const cover = coverOfNotebook(nb)
       // 主题可覆盖某类本子的封面纸色（可选）
       const themeCovers = this.theme && this.theme.covers
@@ -128,7 +121,6 @@ export default {
         cover.labelInk = cover.ink
         cover.tape = 'rgba(255,255,255,0.35)'
       }
-      if (text) cover.mark = text
       return cover
     },
     displayTitle() {

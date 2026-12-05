@@ -176,7 +176,7 @@ import { sortTodos, sortByOccurredDesc, filterByDate, localDateOf } from '@/comm
 import { shiftMonth, todayStr } from '@/common/date.js'
 import { saveOrShareImage } from '@/common/share.js'
 import { walkStateByDate, toggleWalk, weightRangeOf, normalizeWeightRange, weightPointsOf, WALKED } from '@/common/pet.js'
-import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
+import { coverOfNotebook } from '@/common/covers.js'
 import uiMixin from '@/common/ui-mixin.js'
 
 import MonthCalendar from '@/components/MonthCalendar/MonthCalendar.vue'
@@ -223,10 +223,7 @@ export default {
     },
     cover() {
       const nb = this.notebook
-      const cover = coverOfNotebook(nb)
-      const text = normalizeCoverText(nb && nb.coverText)
-      if (text) cover.mark = text
-      return cover
+      return coverOfNotebook(nb)
     },
     listMode() {
       return getType(this.type).list

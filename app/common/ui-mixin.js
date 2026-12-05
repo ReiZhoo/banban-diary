@@ -12,7 +12,7 @@
 import { getThemeId, applyTheme, themeById, themeStyleOf, styleClassOf } from './themes.js'
 import {
   colorById, getColorId, setColorId, getWallpaperId, setWallpaperId,
-  getCoverStyleId, setCoverStyleId, wallpaperById, coverStyleById, staticFileUrl
+  wallpaperById, staticFileUrl
 } from './appearance.js'
 
 function navFrontColor(hex) {
@@ -29,7 +29,7 @@ export default {
       themeId: getThemeId(),
       colorId: getColorId(),
       wallpaperId: getWallpaperId(),
-      coverStyleId: getCoverStyleId()
+
     }
   },
   computed: {
@@ -48,7 +48,6 @@ export default {
       })
     },
     styleClass() { return styleClassOf(this.theme) },
-    coverStyle() { return coverStyleById(this.coverStyleId) },
     wallpaperStyle() {
       const w = wallpaperById(this.wallpaperId)
       if (!w || !w.file) return {}
@@ -69,7 +68,6 @@ export default {
       this.themeId = getThemeId()
       this.colorId = getColorId()
       this.wallpaperId = getWallpaperId()
-      this.coverStyleId = getCoverStyleId()
       applyTheme(this.themeId)
       this.applyNavColor(this.colorTheme)
     },
@@ -89,10 +87,6 @@ export default {
     setWallpaperTheme(id) {
       this.wallpaperId = setWallpaperId(id)
       return wallpaperById(this.wallpaperId)
-    },
-    setCoverStyleTheme(id) {
-      this.coverStyleId = setCoverStyleId(id)
-      return coverStyleById(this.coverStyleId)
     },
     uiToast(text, duration) {
       const ui = this.$refs.ui

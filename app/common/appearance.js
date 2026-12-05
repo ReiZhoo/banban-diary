@@ -56,7 +56,6 @@ export const DEFAULT_COVER_STYLE = 'a'
 
 const K_COLOR = 'app_color'
 const K_WALLPAPER = 'app_wallpaper'
-const K_COVER = 'app_cover_style'
 
 function readKey(key, fallback) {
   try {
@@ -93,7 +92,6 @@ export function coverStyleById(id) {
 
 export function getColorId() { return readKey(K_COLOR, DEFAULT_COLOR) }
 export function getWallpaperId() { return readKey(K_WALLPAPER, DEFAULT_WALLPAPER) }
-export function getCoverStyleId() { return readKey(K_COVER, DEFAULT_COVER_STYLE) }
 
 export function setColorId(id) {
   const c = colorById(id)
@@ -104,11 +102,6 @@ export function setWallpaperId(id) {
   const w = wallpaperById(id)
   writeKey(K_WALLPAPER, w.id)
   return w.id
-}
-export function setCoverStyleId(id) {
-  const s = coverStyleById(id)
-  writeKey(K_COVER, s.id)
-  return s.id
 }
 
 // 本地静态资源 -> App 端可用的 file:// 路径（H5 用 /static/...）
@@ -125,7 +118,7 @@ export function wallpaperUrlOf(wallpaper) {
 
 // 本子封面插画：按本子类型取对应文件；review 三种小分类共用一张
 export function coverArtOf(styleId, type) {
-  const style = coverStyleById(styleId || getCoverStyleId())
+  const style = coverStyleById(styleId || DEFAULT_COVER_STYLE)
   const t = style.files[type] ? type : 'custom'
   return staticFileUrl('covers/' + style.files[t])
 }
