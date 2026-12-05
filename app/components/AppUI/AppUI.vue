@@ -1,8 +1,13 @@
 <template>
-  <view class="app-ui">
+  <view class="app-ui" :class="'ui-' + variant">
     <!-- 确认 / 提示弹窗 -->
     <view v-if="dialog.visible" class="ui-mask" @click="onDialogMask">
-      <view class="ui-dialog" @click.stop="noop">
+      <view class="ui-dialog" :class="'dlg-' + variant" @click.stop="noop">
+        <image v-if="dialogArtSrc" class="ui-dialog-art" :src="dialogArtSrc" mode="scaleToFill"></image>
+        <view v-if="variant === 'journal'" class="dlg-tape"></view>
+        <view v-if="variant === 'sticker'" class="dlg-cat">
+          <view class="dlg-ear l"></view><view class="dlg-ear r"></view><view class="dlg-face"></view>
+        </view>
         <view class="ui-dialog-title">{{ dialog.title }}</view>
         <text v-if="dialog.content" class="ui-dialog-content">{{ dialog.content }}</text>
         <view class="ui-dialog-ops">
@@ -14,7 +19,9 @@
 
     <!-- 底部操作菜单 -->
     <view v-if="sheet.visible" class="ui-mask ui-mask-bottom" @click="closeSheet(-1)">
-      <view class="ui-sheet" @click.stop="noop">
+      <view class="ui-sheet" :class="'sheet-' + variant" @click.stop="noop">
+        <image v-if="sheetArtSrc" class="ui-dialog-art" :src="sheetArtSrc" mode="scaleToFill"></image>
+        <view v-if="variant === 'journal'" class="sheet-head">要做点什么？</view>
         <view v-if="sheet.title" class="ui-sheet-title">{{ sheet.title }}</view>
         <view
           class="ui-sheet-item"
@@ -22,13 +29,16 @@
           :key="i"
           :class="{ 'ui-sheet-danger': it.danger }"
           @click="chooseSheet(i)"
-        >{{ it.label }}</view>
+        ><text v-if="variant === 'journal'" class="sheet-no">{{ i + 1 }}</text>{{ it.label }}</view>
         <view class="ui-sheet-item ui-sheet-cancel" @click="closeSheet(-1)">取消</view>
       </view>
     </view>
 
     <!-- 轻提示 -->
-    <view v-if="toast.visible" class="ui-toast">{{ toast.text }}</view>
+    <view v-if="toast.visible" class="ui-toast">
+      <image v-if="toastArtSrc" class="ui-dialog-art" :src="toastArtSrc" mode="scaleToFill"></image>
+      <text class="ui-toast-text">{{ toast.text }}</text>
+    </view>
 
     <!-- 加载 -->
     <view v-if="loading.visible" class="ui-loading-mask">
@@ -43,18 +53,31 @@
 <script>
 // 统一主题化的弹窗 / 操作菜单 / 轻提示 / 加载遮罩。
 // 用法：<app-ui ref="ui" />，然后 this.$refs.ui.confirm({...}) 等（见 common/ui-mixin.js）
+import { dialogArt } from '@/common/ui-assets.js'
+import { getThemeId } from '@/common/themes.js'
+import { uiVariant } from '@/common/theme-ui.js'
+
 export default {
   name: 'AppUI',
   data() {
     return {
+      themeId: getThemeId(),
       dialog: { visible: false, title: '', content: '', confirmText: '确定', cancelText: '', danger: false, resolve: null },
       sheet: { visible: false, title: '', items: [], resolve: null },
       toast: { visible: false, text: '' },
       loading: { visible: false, text: '' }
     }
   },
+  computed: {
+    variant() { return uiVariant(this.themeId, 'dialog') },
+    dialogArtSrc() { return dialogArt('confirm') },
+    sheetArtSrc() { return dialogArt('sheet') },
+    toastArtSrc() { return dialogArt('toast') }
+  },
   methods: {
     noop() {},
+    // 页面切主题后由 ui-mixin 调用，弹窗结构随主题实时切换
+    refreshTheme() { this.themeId = getThemeId() },
     // ---------- 弹窗 ----------
     openAlert(opts) {
       const o = opts || {}
@@ -145,6 +168,52 @@ export default {
 
 <style>
 .app-ui { position: relative; z-index: 900; }
+
+/* 可选图片皮肤：有图时铺在弹窗纸面上，标题/正文/按钮仍由代码绘制 */
+.ui-dialog, .ui-sheet { position: relative; overflow: hidden; }
+.ui-dialog-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; }
+.ui-dialog-title, .ui-dialog-content, .ui-dialog-ops,
+.ui-sheet-title, .ui-sheet-item, .ui-toast-text { position: relative; z-index: 1; }
+
+/* ===== 弹窗结构变体：手账 / 糖纸 ===== */
+.ui-dialog.dlg-journal, .ui-dialog.dlg-sticker { overflow: visible; }
+.dlg-journal { padding-top: 46rpx; }
+.dlg-journal .ui-dialog-title { text-align: center; }
+.dlg-journal .ui-dialog-ops { flex-direction: column; margin-top: 24rpx; }
+.dlg-journal .ui-btn + .ui-btn { margin-left: 0; margin-top: 14rpx; }
+.dlg-tape {
+  position: absolute; left: 50%; top: -12rpx; width: 116rpx; height: 22rpx; margin-left: -58rpx;
+  background-color: var(--tape, rgba(246,201,216,0.42));
+  background-image: radial-gradient(rgba(255,255,255,0.7) 0 1rpx, transparent 1.5rpx);
+  background-size: 10rpx 10rpx; transform: rotate(-3deg);
+  border-top: 1rpx solid rgba(165,78,112,0.3); z-index: 2;
+}
+.sheet-journal .sheet-head {
+  text-align: center; font-size: 22rpx; color: var(--ink-soft, #8A7A7E);
+  padding-bottom: 12rpx; border-bottom: 2rpx dashed var(--line-soft, #D8CCC2); margin-bottom: 6rpx;
+}
+.sheet-journal .ui-sheet-item { text-align: left; padding-left: 62rpx; }
+.sheet-no {
+  position: absolute; left: 14rpx; top: 22rpx; width: 32rpx; height: 32rpx; line-height: 32rpx;
+  text-align: center; border-radius: 50%; background-color: var(--primary, #A54E70);
+  color: var(--primary-ink, #FFF8F2); font-size: 18rpx;
+}
+.ui-journal .ui-toast { transform: translateX(-50%) rotate(-1.5deg); }
+
+.dlg-cat { position: absolute; right: 20rpx; top: -18rpx; width: 44rpx; height: 36rpx; z-index: 3; }
+.dlg-ear { position: absolute; width: 16rpx; height: 16rpx; background: var(--card-soft, #FFFEFB);
+  border: 1.5rpx solid var(--line, #6B5A5E); border-radius: 2rpx 8rpx 2rpx 8rpx; top: -4rpx; }
+.dlg-ear.l { left: 2rpx; transform: rotate(45deg); }
+.dlg-ear.r { right: 2rpx; transform: rotate(135deg); }
+.dlg-face { position: absolute; left: 0; right: 0; top: 5rpx; bottom: 0;
+  background-color: var(--card-soft, #FFFEFB);
+  background-image:
+    radial-gradient(circle at 32% 44%, var(--line, #6B5A5E) 0 2rpx, transparent 3rpx),
+    radial-gradient(circle at 68% 44%, var(--line, #6B5A5E) 0 2rpx, transparent 3rpx),
+    radial-gradient(ellipse at 50% 66%, var(--accent, #8FB8D4) 0 3rpx, transparent 4rpx);
+  border: 1.5rpx solid var(--line, #6B5A5E);
+  border-radius: 48% 48% 44% 44% / 44% 44% 56% 56%;
+}
 
 .ui-mask {
   position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 900;

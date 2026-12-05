@@ -1,16 +1,23 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="home"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
+
+    <!-- 自绘顶栏：搜索 / 设置图标与「我的书架」在同一行（pages.json 已设 navigationStyle: custom） -->
+    <view class="nav-custom">
+      <view class="nav-row">
+        <icon-btn type="search" @select="goSearch"></icon-btn>
+        <view class="nav-title"><text class="nav-title-text">我的书架</text></view>
+        <icon-btn type="more" @select="goSettings"></icon-btn>
+      </view>
+    </view>
+
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
 
-      <view class="topbar">
-        <icon-btn type="search" @select="goSearch"></icon-btn>
-        <view class="title-box">
-          <text class="app-sub">{{ notebooks.length }} 个本子</text>
-        </view>
-        <view class="flex1"></view>
-        <icon-btn type="more" @select="goSettings"></icon-btn>
+      <view class="count-line">
+        <text class="app-sub">{{ notebooks.length }} 个本子</text>
+        <sticker name="cat" :size="72" :rotate="-8"></sticker>
       </view>
 
       <view v-if="migrationError" class="paper-card err-card">
@@ -26,11 +33,15 @@
         <text class="muted">正在打开书架…</text>
       </view>
       <view v-else-if="!notebooks.length" class="empty">
-        <text class="empty-face">▤</text>
+        <sticker name="note" :size="140" :rotate="-6"></sticker>
         <text class="muted">书架还是空的，点右下角 ＋ 建一个本子</text>
       </view>
 
-      <view class="shelf" v-else>
+      <view class="shelf" :class="'shelf-' + shelfVariant" v-else>
+        <view v-if="shelfVariant === 'journal'" class="journal-head">
+          <text class="journal-head-title">我的手账架</text>
+          <text class="journal-head-line"></text>
+        </view>
         <view
           class="slot"
           v-for="(nb, i) in notebooks"
@@ -44,7 +55,9 @@
           @touchend="onTouchEnd"
           @touchcancel="onTouchEnd"
         >
-          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0" :theme="theme"></notebook-cover>
+          <view v-if="shelfVariant === 'journal'" class="journal-index">{{ i + 1 }}</view>
+          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0" :theme="theme" :cover-style-id="coverStyleId"></notebook-cover>
+          <view v-if="shelfVariant === 'journal'" class="journal-note">写一页，贴一张</view>
         </view>
       </view>
 
@@ -53,7 +66,7 @@
         <view class="btn-hand mini" @click="exitSort">完成</view>
       </view>
 
-      <view class="fab" v-if="!sortMode && !showPicker" @click="openPicker">＋</view>
+      <view class="fab" v-if="!sortMode && !showPicker" @click="openPicker"><sticker name="add" :size="88"></sticker></view>
 
       <view v-if="showPicker" class="mask picker-mask" @click="showPicker = false">
         <view class="picker" @click.stop="noop">
@@ -102,10 +115,12 @@ import NotebookCover from '@/components/NotebookCover/NotebookCover.vue'
 import IconBtn from '@/components/IconBtn/IconBtn.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
-const COLS = 3
+import UiArt from '@/components/UiArt/UiArt.vue'
+import Sticker from '@/components/Sticker/Sticker.vue'
+import { uiVariant, shelfCols } from '@/common/theme-ui.js'
 
 export default {
-  components: { PromptDialog, NotebookCover, IconBtn, 'app-ui': AppUI },
+  components: { PromptDialog, NotebookCover, IconBtn, UiArt, Sticker, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -133,7 +148,9 @@ export default {
   computed: {
     typeList() {
       return TYPE_ORDER.map(function (k) { return TYPES[k] })
-    }
+    },
+    shelfVariant() { return uiVariant(this.themeId, 'shelf') },
+    cols() { return shelfCols(this.themeId) }
   },
   onShow() {
     this.syncTheme()
@@ -309,7 +326,7 @@ export default {
         const slots = (res && res[0]) || []
         if (slots.length < 2) { cb(null); return }
         const cellW = Math.max(1, slots[1].left - slots[0].left)
-        const cellH = slots.length > COLS ? Math.max(1, slots[COLS].top - slots[0].top) : (slots[0].height + 20)
+        const cellH = slots.length > this.cols ? Math.max(1, slots[this.cols].top - slots[0].top) : (slots[0].height + 20)
         cb({ left: slots[0].left, top: slots[0].top, cellW: cellW, cellH: cellH })
       })
     },
@@ -336,8 +353,8 @@ export default {
       this.measureShelf(function (m) {
         if (!m) return
         self.suppressClickUntil = Date.now() + 600
-        const cx = m.left + (i % COLS) * m.cellW + m.cellW / 2
-        const cy = m.top + Math.floor(i / COLS) * m.cellH + m.cellH / 2
+        const cx = m.left + (i % this.cols) * m.cellW + m.cellW / 2
+        const cy = m.top + Math.floor(i / this.cols) * m.cellH + m.cellH / 2
         self.drag = {
           active: true,
           index: i,
@@ -361,15 +378,15 @@ export default {
       const desiredX = t.clientX - this.drag.grabX
       const desiredY = t.clientY - this.drag.grabY
       let col = Math.floor((desiredX - m.left) / m.cellW)
-      col = Math.max(0, Math.min(COLS - 1, col))
+      col = Math.max(0, Math.min(this.cols - 1, col))
       let row = Math.floor((desiredY - m.top) / m.cellH)
       row = Math.max(0, row)
-      let target = row * COLS + col
+      let target = row * this.cols + col
       target = Math.max(0, Math.min(this.notebooks.length - 1, target))
       if (target !== this.drag.index) this.reorderTo(target)
       const idx = this.drag.index
-      const cx = m.left + (idx % COLS) * m.cellW + m.cellW / 2
-      const cy = m.top + Math.floor(idx / COLS) * m.cellH + m.cellH / 2
+      const cx = m.left + (idx % this.cols) * m.cellW + m.cellW / 2
+      const cy = m.top + Math.floor(idx / this.cols) * m.cellH + m.cellH / 2
       this.drag.offsetX = desiredX - cx
       this.drag.offsetY = desiredY - cy
     },
@@ -439,10 +456,34 @@ export default {
 
 <style>
 .wrap { padding: 20rpx 24rpx 180rpx; }
-.topbar { display: flex; align-items: center; margin-bottom: 6rpx; }
-.title-box { display: flex; flex-direction: column; margin-left: 10rpx; }
+
+/* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
+.nav-custom {
+  position: sticky; top: 0; z-index: 50;
+  background-color: var(--nav-bg, #8A5A3C);
+  padding-top: var(--status-bar-height, 44rpx);
+}
+.nav-row {
+  position: relative; height: 88rpx; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 20rpx;
+}
+.nav-title {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.nav-title-text {
+  font-size: 34rpx; color: var(--nav-ink, #FFF7DE); letter-spacing: 2rpx;
+}
+.nav-custom .ic-glass {
+  border-color: var(--nav-ink, #FFF7DE);
+  background-color: transparent;
+}
+.nav-custom .ic-handle { background-color: var(--nav-ink, #FFF7DE); }
+.nav-custom .ic-dot { background-color: var(--nav-ink, #FFF7DE); }
+.count-line { display: flex; align-items: center; padding: 2rpx 0 6rpx; }
+
 .app-sub { font-size: 22rpx; color: var(--muted, #D2BC96); }
-.flex1 { flex: 1; }
 .err-card { border-color: var(--danger, #C0654A); }
 .err-title { font-size: 32rpx; color: var(--danger, #C0654A); }
 .err-text { margin-top: 8rpx; line-height: 1.6; }
@@ -460,6 +501,24 @@ export default {
 }
 .slot:nth-child(3n) { margin-right: 0; }
 .slot.dragging { opacity: 0.96; }
+
+/* 主题变体：书架局部排版不同，排序 FLIP 读同一个 cols */
+.shelf-sticker .slot { margin-bottom: 24rpx; }
+.shelf-soft .slot, .shelf-journal .slot { position: relative; width: 48%; margin-right: 4%; margin-bottom: 44rpx; }
+.shelf-soft .slot:nth-child(3n), .shelf-journal .slot:nth-child(3n) { margin-right: 4%; }
+.shelf-soft .slot:nth-child(2n), .shelf-journal .slot:nth-child(2n) { margin-right: 0; }
+.journal-head { width: 100%; display: flex; align-items: center; margin: 2rpx 0 18rpx; }
+.journal-head-title { font-size: 30rpx; color: var(--ink-strong, #564549); transform: rotate(-1deg); }
+.journal-head-line { flex: 1; height: 3rpx; margin-left: 16rpx; border-radius: 3rpx;
+  background-color: var(--line, #6B5A5E); opacity: 0.5; }
+.journal-index {
+  position: absolute; left: -8rpx; top: 16rpx; z-index: 5;
+  width: 42rpx; height: 42rpx; line-height: 42rpx; text-align: center;
+  border-radius: 50%; background-color: var(--primary, #A54E70);
+  color: var(--primary-ink, #FFF8F2); font-size: 20rpx; transform: rotate(-8deg);
+}
+.journal-note { font-size: 18rpx; color: var(--muted, #B9ABB0); transform: rotate(-1deg); }
+
 .slot.sorting .nbc-stage { animation: shelf-breathe 1.6s ease-in-out infinite; }
 @keyframes shelf-breathe {
   0%, 100% { transform: scale(1); }

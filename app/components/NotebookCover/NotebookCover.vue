@@ -2,31 +2,55 @@
   <view class="nbc" :class="'nbc-' + mode">
     <view class="nbc-stage">
       <view class="nbc-pages" :style="{ backgroundColor: c.page, borderColor: c.pageEdge }"></view>
-      <view class="nbc-board" :class="'shape-' + shape" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
+      <view class="nbc-board" :class="['shape-' + shape, 'cover-' + variant, { 'has-art': !!artSrc }]" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
+        <image v-if="artSrc" class="nbc-art" :src="artSrc" mode="aspectFit"></image>
+        <view v-if="artSrc && coverText" class="nbc-art-mark" :style="{ backgroundColor: c.label, color: c.labelInk, borderColor: c.ink }">{{ coverText }}</view>
         <view class="nbc-texture" :class="'tex-' + texture" :style="{ backgroundImage: texture === 'dots' ? dots : '' }"></view>
 
-        <view class="nbc-spiral" v-if="deco === 'spiral'">
-          <view class="spiral-ring" v-for="n in 6" :key="n" :style="{ borderColor: c.ink }"></view>
-        </view>
+        <!-- 原木 / 水彩：沿用各类本子的装帧结构 -->
+        <block v-if="variant === 'classic' || variant === 'watercolor'">
+          <view class="nbc-spiral" v-if="deco === 'spiral'">
+            <view class="spiral-ring" v-for="n in 6" :key="n" :style="{ borderColor: c.ink }"></view>
+          </view>
+          <view class="nbc-tabs" v-if="deco === 'tabs'">
+            <view class="side-tab" v-for="n in 3" :key="n" :style="{ backgroundColor: tabColor(n) }"></view>
+          </view>
+          <view class="nbc-strap" v-if="deco === 'strap'" :style="{ backgroundColor: c.ink }">
+            <view class="strap-buckle" :style="{ borderColor: c.bg }"></view>
+          </view>
+          <view class="nbc-clip" v-if="deco === 'clip'" :style="{ backgroundColor: c.label, borderColor: c.ink }"></view>
+          <view class="nbc-tape" v-if="deco !== 'none'" :style="{ backgroundColor: c.tape }"></view>
+          <view class="nbc-label" :class="'label-' + shape" :style="{ backgroundColor: c.label, borderColor: c.ink }">
+            <text class="nbc-mark" :style="{ color: c.labelInk }">{{ c.mark }}</text>
+          </view>
+          <text class="nbc-doodle" :style="{ color: c.ink }">{{ c.doodle }}</text>
+          <text class="nbc-type" :style="{ color: c.ink }">{{ typeText }}</text>
+        </block>
 
-        <view class="nbc-tabs" v-if="deco === 'tabs'">
-          <view class="side-tab" v-for="n in 3" :key="n" :style="{ backgroundColor: tabColor(n) }"></view>
-        </view>
+        <!-- 糖纸：线圈贴纸本——猫头 + 波点胶带 + 旗形牌 + 星星 -->
+        <block v-else-if="variant === 'sticker'">
+          <view class="jv-rings" :style="{ color: c.ink }"><view class="ring" v-for="n in 6" :key="n"></view></view>
+          <view class="jv-cat" v-if="mode === 'full'">
+            <view class="jv-ear l"></view><view class="jv-ear r"></view><view class="jv-face"></view>
+          </view>
+          <view class="jv-tape"></view>
+          <view class="jv-label flag"><text :style="{ color: c.ink }">{{ c.mark }}</text></view>
+          <text class="jv-spark">✦</text>
+          <text class="jv-type" :style="{ color: c.ink }">{{ typeText }}</text>
+        </block>
 
-        <view class="nbc-strap" v-if="deco === 'strap'" :style="{ backgroundColor: c.ink }">
-          <view class="strap-buckle" :style="{ borderColor: c.bg }"></view>
-        </view>
-
-        <view class="nbc-clip" v-if="deco === 'clip'" :style="{ backgroundColor: c.label, borderColor: c.ink }"></view>
-
-        <view class="nbc-tape" v-if="deco !== 'none'" :style="{ backgroundColor: c.tape }"></view>
-
-        <view class="nbc-label" :class="'label-' + shape" :style="{ backgroundColor: c.label, borderColor: c.ink }">
-          <text class="nbc-mark" :style="{ color: c.labelInk }">{{ c.mark }}</text>
-        </view>
-
-        <text class="nbc-doodle" :style="{ color: c.ink }">{{ c.doodle }}</text>
-        <text class="nbc-type" :style="{ color: c.ink }">{{ typeText }}</text>
+        <!-- 手账：双线勾边 + 胶带 + 猫头 + 手册名牌 + 小花 -->
+        <block v-else-if="variant === 'journal'">
+          <view class="jv-outline" :style="{ borderColor: c.ink }"></view>
+          <view class="jv-tape"></view>
+          <view class="jv-cat" v-if="mode === 'full'">
+            <view class="jv-ear l"></view><view class="jv-ear r"></view><view class="jv-face"></view>
+          </view>
+          <view class="jv-label flag"><text :style="{ color: c.ink }">{{ c.mark }}</text></view>
+          <text class="jv-stamp" :style="{ color: c.ink }">手账</text>
+          <text class="jv-spark flower">✿</text>
+          <text class="jv-type" :style="{ color: c.ink }">{{ typeText }}</text>
+        </block>
       </view>
 
       <view class="nbc-charm" v-if="c.charm && mode === 'full'">
@@ -45,6 +69,9 @@
 <script>
 import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
 import { fullLabel } from '@/common/schema.js'
+import { coverArt } from '@/common/ui-assets.js'
+import { uiVariant } from '@/common/theme-ui.js'
+import { coverArtOf } from '@/common/appearance.js'
 
 export default {
   name: 'NotebookCover',
@@ -58,7 +85,9 @@ export default {
     showName: { type: Boolean, default: true },
     showCount: { type: Boolean, default: true },
     // 当前主题（含 style 设计风格）；不传则用默认手绘风
-    theme: { type: Object, default: function () { return null } }
+    theme: { type: Object, default: function () { return null } },
+    // 本子样式（a/b/c 三套贴纸插画）；不传则沿用 ui-assets 的可选图片皮肤
+    coverStyleId: { type: String, default: '' }
   },
   computed: {
     st() {
@@ -71,6 +100,13 @@ export default {
     },
     shape() { return this.st.coverShape || 'hand' },
     texture() { return this.st.coverTexture || 'dots' },
+    variant() { return uiVariant(this.theme && this.theme.id, 'cover') },
+    // 可选图片皮肤：登记了图片就盖住 CSS 画的封面，封面字 / 类型字仍由代码绘制
+    coverText() { return normalizeCoverText(this.nb && this.nb.coverText) },
+    artSrc() {
+      if (this.coverStyleId) return coverArtOf(this.coverStyleId, this.nb && this.nb.type)
+      return coverArt(this.nb && this.nb.type)
+    },
     nb() {
       if (this.notebook) return this.notebook
       if (!this.typeKey) return null
@@ -135,6 +171,18 @@ export default {
   box-shadow: 3rpx 6rpx 0 rgba(154, 107, 69, 0.16);
   display: flex; align-items: center; justify-content: center;
 }
+
+/* 图片皮肤层：有图时盖住 CSS 画的装帧/纹理，标签与文字留在上层 */
+.nbc-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; }
+.has-art .nbc-texture,
+.has-art .nbc-spiral,
+.has-art .nbc-tabs,
+.has-art .nbc-strap,
+.has-art .nbc-clip,
+.has-art .nbc-tape,
+.has-art .nbc-doodle,
+.has-art .nbc-sticker { display: none; }
+
 .nbc-mini .nbc-board { height: 96rpx; border-width: 3rpx; border-radius: 8rpx 18rpx 8rpx 16rpx; box-shadow: none; }
 
 /* 封面底纹：波点 / 横线 / 方格 / 纯色，由主题风格决定 */
@@ -249,4 +297,72 @@ export default {
 }
 .nbc-count { font-size: 19rpx; color: var(--muted, #D2BC96); margin-top: 2rpx; }
 .nbc-mini .nbc-name, .nbc-mini .nbc-count { display: none; }
+
+/* ===== 组件变体：糖纸 / 手账（结构不同，不是只换颜色） ===== */
+.cover-sticker .nbc-board {
+  border-width: 5rpx;
+  box-shadow: 0 0 0 6rpx var(--card-soft, #FFFEFB), 3rpx 6rpx 0 rgba(89, 72, 89, 0.10);
+}
+.jv-rings { position: absolute; left: -8rpx; top: 18rpx; display: flex; flex-direction: column; gap: 12rpx; z-index: 1; }
+.jv-rings .ring {
+  display: block; width: 12rpx; height: 14rpx; border: 2rpx solid currentColor;
+  border-radius: 6rpx; background: var(--card-soft, #FFFEFB); opacity: 0.75;
+}
+.jv-cat { position: absolute; left: 10rpx; top: 12rpx; width: 42rpx; height: 34rpx; z-index: 2; }
+.jv-ear { position: absolute; width: 15rpx; height: 15rpx; background: var(--card-soft, #FFFEFB);
+  border: 1.5rpx solid var(--line, #6B5A5E); border-radius: 2rpx 8rpx 2rpx 8rpx; top: -4rpx; }
+.jv-ear.l { left: 2rpx; transform: rotate(45deg); }
+.jv-ear.r { right: 2rpx; transform: rotate(135deg); }
+.jv-face { position: absolute; left: 0; right: 0; top: 5rpx; bottom: 0;
+  background-color: var(--card-soft, #FFFEFB);
+  background-image:
+    radial-gradient(circle at 32% 44%, var(--line, #6B5A5E) 0 2rpx, transparent 3rpx),
+    radial-gradient(circle at 68% 44%, var(--line, #6B5A5E) 0 2rpx, transparent 3rpx),
+    radial-gradient(ellipse at 50% 66%, var(--accent, #8FB8D4) 0 3rpx, transparent 4rpx);
+  border: 1.5rpx solid var(--line, #6B5A5E);
+  border-radius: 48% 48% 44% 44% / 44% 44% 56% 56%;
+}
+.jv-tape { position: absolute; right: -10rpx; top: 16rpx; width: 66rpx; height: 20rpx;
+  background-color: var(--tape, rgba(246,201,216,0.42));
+  background-image: radial-gradient(rgba(255,255,255,0.7) 0 1rpx, transparent 1.5rpx);
+  background-size: 10rpx 10rpx; transform: rotate(7deg); z-index: 3; }
+.jv-label { position: absolute; left: 22rpx; top: 52rpx; min-width: 82rpx; height: 62rpx;
+  display: flex; align-items: center; justify-content: center; font-size: 44rpx;
+  background: var(--card-soft, #FFFEFB); border: 3rpx solid var(--line, #6B5A5E); z-index: 4; }
+.jv-label.flag { clip-path: polygon(0 0,100% 0,88% 50%,100% 100%,0 100%); }
+.jv-spark { position: absolute; right: 14rpx; bottom: 12rpx; font-size: 26rpx; color: var(--accent, #8FB8D4); opacity: 0.8; z-index: 2; }
+.jv-spark.flower { color: var(--primary, #A54E70); }
+.jv-type { position: absolute; left: 0; right: 0; bottom: 8rpx; text-align: center; font-size: 20rpx; opacity: 0.75; z-index: 2; }
+.jv-stamp { position: absolute; left: 12rpx; bottom: 34rpx; font-size: 20rpx; opacity: 0.55;
+  transform: rotate(-8deg); z-index: 2; }
+
+/* 手账：错位双线勾边 + 手册名牌 */
+.cover-journal .nbc-board {
+  border-radius: 12rpx 30rpx 14rpx 28rpx / 28rpx 14rpx 30rpx 12rpx;
+  box-shadow: 0 0 0 6rpx var(--card-soft, #FFFEFB), 4rpx 5rpx 0 0 var(--line, #6B5A5E),
+    7rpx 12rpx 0 rgba(107, 90, 94, 0.10);
+}
+.jv-outline { position: absolute; left: 5rpx; right: -5rpx; top: 4rpx; bottom: -4rpx;
+  border: 2rpx solid var(--line, #6B5A5E); border-radius: 10rpx 26rpx 12rpx 24rpx / 24rpx 12rpx 26rpx 10rpx;
+  transform: rotate(0.6deg); opacity: 0.6; pointer-events: none; z-index: 1; }
+.cover-journal .jv-tape { background-color: rgba(246, 201, 216, 0.42); border-top: 1rpx solid rgba(165,78,112,0.3); }
+.cover-journal .jv-label { border-radius: 0; border-width: 3rpx; }
+.cover-journal .jv-cat { left: 12rpx; top: 14rpx; }
+
+.nbc-mini .jv-rings { top: 8rpx; gap: 4rpx; }
+.nbc-mini .jv-rings .ring { width: 7rpx; height: 8rpx; border-width: 1rpx; }
+.nbc-mini .jv-cat, .nbc-mini .jv-stamp, .nbc-mini .jv-spark, .nbc-mini .jv-type { display: none; }
+.nbc-mini .jv-tape { width: 34rpx; height: 10rpx; right: -4rpx; top: 6rpx; }
+.nbc-mini .jv-label { min-width: 44rpx; height: 32rpx; left: 12rpx; top: 26rpx; font-size: 26rpx; border-width: 2rpx; }
+.nbc-mini .jv-outline { display: none; }
+
+/* 图片封面：隐藏代码画的标签和类型字，只保留可选封面字小徽章 */
+.has-art .nbc-label,
+.has-art .nbc-type,
+.has-art .nbc-charm { display: none; }
+.nbc-art-mark {
+  position: absolute; left: 12rpx; bottom: 12rpx; z-index: 4;
+  min-width: 40rpx; height: 40rpx; line-height: 36rpx; padding: 0 8rpx;
+  text-align: center; font-size: 22rpx; border: 2rpx solid; border-radius: 20rpx;
+}
 </style>

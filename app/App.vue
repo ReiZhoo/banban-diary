@@ -147,6 +147,85 @@ page {
 .style-sticker .ui-sheet { border-radius: 34rpx 34rpx 0 0; }
 .style-sticker .ui-toast { border-radius: 28rpx; }
 
+/* 糖果贴纸：模切白边 + 波点纸 + 更圆的手绘角（粉蓝紫贴纸簿） */
+.style-candy .paper-card {
+  border-radius: 36rpx 16rpx 34rpx 18rpx / 18rpx 34rpx 16rpx 36rpx;
+  box-shadow: 0 0 0 8rpx var(--card-soft, #FFFEFB), 5rpx 8rpx 0 rgba(89, 72, 89, 0.07);
+  background-image: radial-gradient(circle, rgba(150, 116, 150, 0.10) 0 1.5rpx, transparent 2.5rpx);
+  background-size: 22rpx 22rpx;
+}
+.style-candy .btn-hand { border-radius: 30rpx 12rpx 28rpx 14rpx / 14rpx 28rpx 12rpx 30rpx; }
+.style-candy .card-ticket,
+.style-candy .card-receipt,
+.style-candy .card-player,
+.style-candy .card-bookmark,
+.style-candy .card-menu,
+.style-candy .card-route,
+.style-candy .card-drink,
+.style-candy .card-pet {
+  border-radius: 32rpx 14rpx 30rpx 16rpx / 16rpx 30rpx 14rpx 32rpx;
+  box-shadow: 0 0 0 6rpx var(--card-soft, #FFFEFB);
+}
+.style-candy .ui-dialog,
+.style-candy .tp-card,
+.style-candy .dt-card,
+.style-candy .dialog {
+  border-radius: 40rpx 18rpx 38rpx 20rpx / 20rpx 38rpx 18rpx 40rpx;
+  box-shadow: 0 0 0 8rpx var(--card-soft, #FFFEFB), 0 14rpx 30rpx rgba(74, 56, 78, 0.18);
+}
+.style-candy .ui-btn { border-radius: 26rpx 10rpx 24rpx 12rpx / 12rpx 24rpx 10rpx 26rpx; }
+.style-candy .ui-sheet { border-radius: 40rpx 40rpx 0 0; }
+.style-candy .ui-toast { border-radius: 30rpx 12rpx 28rpx 14rpx / 14rpx 28rpx 12rpx 30rpx; }
+
+/* 手账：深墨棕手抖线 + 错位双描边 + 细颗粒纸纹（对齐 docs/ui-v1 设计稿） */
+.style-sketchbook .paper-lines {
+  background-image:
+    radial-gradient(circle, var(--paper-line, rgba(227,217,207,0.16)) 0 1rpx, transparent 1.8rpx),
+    repeating-linear-gradient(to bottom, transparent 0 62rpx, var(--paper-line, rgba(227,217,207,0.16)) 62rpx 64rpx);
+  background-size: 38rpx 38rpx, auto;
+}
+.style-sketchbook .paper-card {
+  border-radius: 30rpx 12rpx 28rpx 14rpx / 14rpx 28rpx 12rpx 30rpx;
+  box-shadow: 0 0 0 6rpx var(--card-soft, #FFFEFB), 4rpx 5rpx 0 0 var(--line, #6B5A5E), 7rpx 12rpx 0 rgba(107, 90, 94, 0.10);
+  background-image: radial-gradient(circle, var(--paper-line, rgba(227,217,207,0.16)) 0 1rpx, transparent 1.8rpx);
+  background-size: 38rpx 38rpx;
+}
+.style-sketchbook .paper-card::after {
+  content: '';
+  position: absolute;
+  left: 4rpx; right: -4rpx; top: 3rpx; bottom: -3rpx;
+  border: 2rpx solid var(--line, #6B5A5E);
+  border-radius: 26rpx 14rpx 30rpx 11rpx / 12rpx 30rpx 14rpx 26rpx;
+  transform: rotate(0.6deg);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.style-sketchbook .btn-hand,
+.style-sketchbook .ui-btn {
+  border-radius: 26rpx 10rpx 24rpx 12rpx / 12rpx 24rpx 10rpx 26rpx;
+  box-shadow: 3rpx 3rpx 0 0 var(--line, #6B5A5E);
+}
+.style-sketchbook .card-ticket,
+.style-sketchbook .card-receipt,
+.style-sketchbook .card-player,
+.style-sketchbook .card-bookmark,
+.style-sketchbook .card-menu,
+.style-sketchbook .card-route,
+.style-sketchbook .card-drink,
+.style-sketchbook .card-pet {
+  border-radius: 30rpx 13rpx 28rpx 15rpx / 15rpx 28rpx 13rpx 30rpx;
+  box-shadow: 0 0 0 6rpx var(--card-soft, #FFFEFB), 3rpx 4rpx 0 0 var(--line, #6B5A5E);
+}
+.style-sketchbook .ui-dialog,
+.style-sketchbook .tp-card,
+.style-sketchbook .dt-card,
+.style-sketchbook .dialog {
+  border-radius: 34rpx 14rpx 32rpx 16rpx / 16rpx 32rpx 14rpx 34rpx;
+  box-shadow: 0 0 0 6rpx var(--card-soft, #FFFEFB), 4rpx 5rpx 0 0 var(--line, #6B5A5E), 0 16rpx 30rpx rgba(107, 90, 94, 0.18);
+}
+.style-sketchbook .ui-sheet { border-radius: 36rpx 36rpx 0 0; border-top-width: 4rpx; }
+.style-sketchbook .ui-toast { border-radius: 24rpx 9rpx 22rpx 11rpx / 11rpx 22rpx 9rpx 24rpx; }
+
 /* 极简线框：直角/细边、去掉胶带涂鸦、弹窗也方正 */
 .style-minimal .paper-card { border-radius: 6rpx; border-width: 2rpx; }
 .style-minimal .card-ticket,
@@ -190,4 +269,8 @@ page {
 .style-vintage .ui-btn { border-style: double; border-width: 5rpx; border-radius: 14rpx; }
 .style-vintage .ui-sheet { border-top-style: double; border-top-width: 6rpx; }
 .style-vintage .ui-toast { border: 3rpx double rgba(255, 247, 222, 0.6); }
+.page-root .ui-dialog, .page-root .ui-sheet,
+.page-root .dialog, .page-root .tp-card,
+.page-root .dt-card, .page-root .picker { background-color: var(--dialog-bg, #FDF9F0); }
+
 </style>

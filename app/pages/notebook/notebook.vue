@@ -1,17 +1,23 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
-    <view class="wrap screen">
+    <ui-art group="pages" name="notebook"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
 
-      <view class="nb-head">
-        <icon-btn type="search" @select="goSearch"></icon-btn>
+    <!-- 自绘顶栏：搜索 / 设置图标与本子标题同一行（pages.json 已设 navigationStyle: custom） -->
+    <view class="nav-custom">
+      <view class="nav-row">
+        <icon-btn type="back" @select="goBack"></icon-btn>
         <view class="nb-mark" :style="{ backgroundColor: cover.bg, color: cover.ink, borderColor: cover.ink }">{{ cover.mark }}</view>
         <view class="nb-title-box">
+          <text class="nb-title">{{ notebook ? notebook.title : '本子' }}</text>
           <text class="nb-sub">{{ headLabel }} · {{ records.length }} 条</text>
         </view>
-        <view class="flex1"></view>
+        <icon-btn type="search" @select="goSearch"></icon-btn>
         <icon-btn type="more" @select="goSettings"></icon-btn>
       </view>
+    </view>
+
+    <view class="wrap screen">
 
       <!-- 奶茶：记录 / 统计 -->
       <view v-if="type === 'drink'" class="tabs">
@@ -182,8 +188,10 @@ import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
 import IconBtn from '@/components/IconBtn/IconBtn.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, 'app-ui': AppUI },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas, IconBtn, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -451,6 +459,7 @@ export default {
         })
       })
     },
+    goBack() { uni.navigateBack({ delta: 1 }) },
     goSearch() { uni.navigateTo({ url: '/pages/search/search' }) },
     goSettings() { uni.navigateTo({ url: '/pages/settings/settings' }) }
   }
@@ -459,15 +468,36 @@ export default {
 
 <style>
 .wrap { padding: 20rpx 24rpx 180rpx; }
-.nb-head { display: flex; align-items: center; margin-bottom: 12rpx; }
-.nb-mark {
-  width: 80rpx; height: 80rpx; line-height: 76rpx; text-align: center;
-  border: 3rpx solid var(--muted, #D2BC96); border-radius: 22rpx 34rpx 20rpx 30rpx / 30rpx 20rpx 34rpx 22rpx;
-  font-size: 34rpx; margin-right: 16rpx;
+
+/* 自绘顶栏：整条与原生导航栏同高同色，图标与标题在同一行 */
+.nav-custom {
+  position: sticky; top: 0; z-index: 50;
+  background-color: var(--nav-bg, #8A5A3C);
+  padding-top: var(--status-bar-height, 44rpx);
 }
-.nb-title-box { display: flex; flex-direction: column; }
-.nb-title { font-size: 36rpx; color: var(--ink, #6B4F3F); }
-.nb-sub { font-size: 21rpx; color: var(--muted, #D2BC96); margin-top: 2rpx; }
+.nav-row {
+  display: flex; align-items: center;
+  min-height: 88rpx; padding: 0 20rpx;
+}
+.nav-custom .ic-glass {
+  border-color: var(--nav-ink, #FFF7DE);
+  background-color: transparent;
+}
+.nav-custom .ic-handle { background-color: var(--nav-ink, #FFF7DE); }
+.nav-custom .ic-dot { background-color: var(--nav-ink, #FFF7DE); }
+.nav-custom .ic-back { border-color: var(--nav-ink, #FFF7DE); }
+
+.nb-mark {
+  width: 72rpx; height: 72rpx; line-height: 68rpx; text-align: center;
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 22rpx 34rpx 20rpx 30rpx / 30rpx 20rpx 34rpx 22rpx;
+  font-size: 32rpx; margin-left: 4rpx; margin-right: 14rpx; flex-shrink: 0;
+}
+.nb-title-box { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow: hidden; }
+.nb-title {
+  font-size: 32rpx; color: var(--nav-ink, #FFF7DE);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.nb-sub { font-size: 20rpx; color: var(--nav-ink, #FFF7DE); opacity: 0.72; margin-top: 2rpx; }
 .flex1 { flex: 1; }
 .top-btn {
   width: 58rpx; height: 58rpx; line-height: 54rpx; text-align: center;

@@ -1,6 +1,7 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="settings"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view class="doodle doodle-heart">♡</view>
 
@@ -36,23 +37,57 @@
 
       <view class="paper-card">
         <view class="tape tape-green"></view>
-        <view class="title">主题</view>
-        <view class="muted info">换一套纸张、墨色与本子装帧</view>
-        <view class="theme-grid">
+        <view class="title">主题色</view>
+        <view class="muted info">换导航栏与弹窗的颜色，纸张和本子不变</view>
+        <view class="color-grid">
           <view
-            class="theme-item"
-            v-for="t in themes"
-            :key="t.id"
-            :class="{ on: themeId === t.id }"
-            @click="pickTheme(t)"
+            class="color-item"
+            v-for="c in colorList"
+            :key="c.id"
+            :class="{ on: colorId === c.id }"
+            @click="pickColor(c)"
           >
-            <view class="theme-swatch" :style="{ backgroundColor: t.colors.bg, borderColor: t.colors.line, borderRadius: swatchRadius(t) }">
-              <view class="swatch-card" :style="{ backgroundColor: t.colors.card }"></view>
-              <view class="swatch-dot" :style="{ backgroundColor: t.colors.primary }"></view>
-              <view class="swatch-dot small" :style="{ backgroundColor: t.colors.accent }"></view>
+            <view class="color-dot" :style="{ backgroundColor: c.nav }">
+              <view class="color-inner" :style="{ backgroundColor: c.dialog }"></view>
             </view>
-            <text class="theme-name">{{ t.name }}</text>
-            <text class="theme-desc">{{ styleName(t) }} · {{ t.desc }}</text>
+            <text class="color-name">{{ c.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="paper-card">
+        <view class="title">壁纸</view>
+        <view class="muted info">页面底图，本子卡片仍然清晰</view>
+        <view class="wp-grid">
+          <view
+            class="wp-item"
+            v-for="w in wallpaperList"
+            :key="w.id"
+            :class="{ on: wallpaperId === w.id }"
+            @click="pickWallpaper(w)"
+          >
+            <view class="wp-thumb" :style="wpThumb(w)">
+              <text v-if="!w.file" class="wp-none">无</text>
+            </view>
+            <text class="wp-name">{{ w.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="paper-card">
+        <view class="title">本子样式</view>
+        <view class="muted info">书架封面换成对应的手绘贴纸</view>
+        <view class="cover-grid">
+          <view
+            class="cover-item"
+            v-for="s in coverStyleList"
+            :key="s.id"
+            :class="{ on: coverStyleId === s.id }"
+            @click="pickCover(s)"
+          >
+            <view class="cover-thumb"><image class="cover-thumb-img" :src="coverThumbSrc(s)" mode="aspectFit"></image></view>
+            <text class="cover-name">{{ s.name }}</text>
+            <text class="cover-desc">{{ s.desc }}</text>
           </view>
         </view>
       </view>
@@ -71,6 +106,7 @@
       <view class="paper-card" @longpress="goSelftest">
         <view class="title">关于</view>
         <view class="muted info">斑斑的日记 {{ appVersion }}（数据字典 v3）· 长按这张卡片可打开自检页</view>
+        <sticker name="bunny" :size="92" :rotate="8" class="about-sticker"></sticker>
       </view>
 
       <app-ui ref="ui"></app-ui>
@@ -81,15 +117,18 @@
 <script>
 import { getSettings, saveSettings } from '@/common/notify.js'
 import { ensureReady, exportBackup, exportLegacyV2 } from '@/common/store.js'
-import { THEMES } from '@/common/themes.js'
+import { COLOR_PRESETS, WALLPAPERS, COVER_STYLES, staticFileUrl } from '@/common/appearance.js'
 import uiMixin from '@/common/ui-mixin.js'
 
 import TimePicker from '@/components/TimePicker/TimePicker.vue'
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+import Sticker from '@/components/Sticker/Sticker.vue'
+
 export default {
-  components: { TimePicker, ToggleSwitch, 'app-ui': AppUI },
+  components: { TimePicker, ToggleSwitch, UiArt, Sticker, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
@@ -101,30 +140,41 @@ export default {
     }
   },
   computed: {
-    themes() { return THEMES }
+    colorList() { return COLOR_PRESETS },
+    wallpaperList() { return WALLPAPERS },
+    coverStyleList() { return COVER_STYLES }
   },
   onShow() {
     this.syncTheme()
     const self = this
-    self.appVersion = '2.3.0'
+    self.appVersion = '2.4.0'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })
   },
   methods: {
-    styleName(t) {
-      const map = { classic: '手绘', sticker: '贴纸', minimal: '极简', vintage: '复古' }
-      return map[(t.style && t.style.id) || 'classic'] || ''
+    pickColor(c) {
+      this.setColorTheme(c.id)
+      this.uiToast('主题色：' + c.name)
     },
-    swatchRadius(t) {
-      const shape = (t.style && t.style.coverShape) || 'hand'
-      if (shape === 'square') return '6rpx'
-      if (shape === 'soft') return '24rpx'
-      return '18rpx 8rpx 16rpx 10rpx'
+    pickWallpaper(w) {
+      this.setWallpaperTheme(w.id)
+      this.uiToast(w.file ? '壁纸：' + w.name : '已关闭壁纸')
     },
-    pickTheme(t) {
-      this.switchTheme(t.id)
-      this.uiToast('已切换主题：' + t.name)
+    pickCover(s) {
+      this.setCoverStyleTheme(s.id)
+      this.uiToast('本子样式：' + s.name)
+    },
+    wpThumb(w) {
+      if (!w.file) return { backgroundColor: 'var(--card-soft, #FFFDF7)' }
+      return {
+        backgroundImage: 'url("' + staticFileUrl(w.file) + '")',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center center'
+      }
+    },
+    coverThumbSrc(s) {
+      return staticFileUrl('covers/' + s.files.diary)
     },
     onToggleEnabled(v) {
       this.settings.enabled = !!v
@@ -213,27 +263,45 @@ export default {
 .switch-wrap { transform: scale(0.72); transform-origin: right center; width: 84rpx; height: 44rpx; }
 
 /* 主题选择 */
-.theme-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
-.theme-item {
-  width: 48%; margin: 0 4% 20rpx 0;
-  display: flex; flex-direction: column;
+/* 主题色 */
+.color-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
+.color-item { width: 25%; display: flex; flex-direction: column; align-items: center; margin-bottom: 18rpx; }
+.color-dot {
+  width: 84rpx; height: 84rpx; border-radius: 50%;
+  border: 3rpx solid var(--line, #C9B79A); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
 }
-.theme-item:nth-child(2n) { margin-right: 0; }
-.theme-swatch {
-  position: relative; height: 126rpx; border: 3rpx solid var(--line, #C9B79A);
-  border-radius: 18rpx 8rpx 16rpx 10rpx; overflow: hidden; padding: 14rpx;
+.color-item.on .color-dot { box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B); }
+.color-inner { width: 40rpx; height: 40rpx; border-radius: 50%; border: 2rpx solid rgba(0,0,0,0.08); }
+.color-name { font-size: 20rpx; color: var(--ink-soft, #9A7B5E); margin-top: 6rpx; }
+.color-item.on .color-name { color: var(--primary, #8F5F3B); }
+
+/* 壁纸 */
+.wp-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
+.wp-item { width: 31%; margin: 0 3.5% 18rpx 0; display: flex; flex-direction: column; align-items: center; }
+.wp-item:nth-child(3n) { margin-right: 0; }
+.wp-thumb {
+  width: 100%; height: 150rpx; border-radius: 12rpx;
+  border: 3rpx solid var(--line, #C9B79A);
+  display: flex; align-items: center; justify-content: center;
+  background-size: cover; background-position: center;
 }
-.theme-item.on .theme-swatch { box-shadow: 0 0 0 4rpx var(--primary, #9A6B45); }
-.swatch-card {
-  width: 70%; height: 64rpx; border-radius: 8rpx;
-  border: 2rpx solid var(--line-soft, #EFE2CA);
+.wp-item.on .wp-thumb { box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B); }
+.wp-none { font-size: 24rpx; color: var(--ink-soft, #9A7B5E); }
+.wp-name { font-size: 20rpx; color: var(--ink-soft, #9A7B5E); margin-top: 6rpx; }
+
+/* 本子样式 */
+.cover-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
+.cover-item { width: 30%; margin: 0 5% 16rpx 0; display: flex; flex-direction: column; align-items: center; }
+.cover-item:nth-child(3n) { margin-right: 0; }
+.cover-thumb {
+  width: 100%; height: 190rpx; border-radius: 12rpx;
+  border: 3rpx solid var(--line, #C9B79A);
+  background-color: var(--card-soft, #FFFDF7);
 }
-.swatch-dot {
-  position: absolute; right: 18rpx; bottom: 18rpx;
-  width: 30rpx; height: 30rpx; border-radius: 50%;
-}
-.swatch-dot.small { right: 56rpx; width: 22rpx; height: 22rpx; bottom: 22rpx; }
-.theme-name { font-size: 26rpx; color: var(--ink, #6B4F3F); margin-top: 8rpx; }
-.theme-desc { font-size: 20rpx; color: var(--ink-soft, #9A7B5E); margin-top: 2rpx; }
-.theme-item.on .theme-name { color: var(--primary, #9A6B45); }
+.cover-item.on .cover-thumb { box-shadow: 0 0 0 4rpx var(--primary, #8F5F3B); }
+.cover-thumb-img { width: 100%; height: 100%; }
+.cover-name { font-size: 22rpx; color: var(--ink, #6B4F3F); margin-top: 8rpx; }
+.cover-desc { font-size: 18rpx; color: var(--ink-soft, #9A7B5E); }
+.about-sticker { position: absolute; right: 18rpx; bottom: 10rpx; opacity: 0.9; }
 </style>

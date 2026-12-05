@@ -1,6 +1,7 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="search"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view class="doodle doodle-star">✦</view>
       <input class="search-input" v-model="keyword" placeholder="搜遍所有本子的标题和正文…" confirm-type="search" />
@@ -31,7 +32,10 @@ import { getType } from '@/common/schema.js'
 import { shortDayText } from '@/common/card-helpers.js'
 import uiMixin from '@/common/ui-mixin.js'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+
 export default {
+  components: { UiArt },
   mixins: [uiMixin],
   data() {
     return { keyword: '', state: null, results: [] }

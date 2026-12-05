@@ -1,6 +1,7 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="selftest"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view class="st-head">
         <text class="st-sub">{{ passed }}/{{ results.length }} 通过</text>
@@ -31,7 +32,10 @@ import { drinkStats } from '@/common/drinks.js'
 import { toggleToken } from '@/common/suggest.js'
 import uiMixin from '@/common/ui-mixin.js'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+
 export default {
+  components: { UiArt },
   mixins: [uiMixin],
   data() {
     return { results: [] }

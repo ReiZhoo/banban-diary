@@ -3,8 +3,8 @@
     "autoscan": true
   },
   "pages": [
-    { "path": "pages/home/home", "style": { "navigationBarTitleText": "我的书架" } },
-    { "path": "pages/notebook/notebook", "style": { "navigationBarTitleText": "本子" } },
+    { "path": "pages/home/home", "style": { "navigationBarTitleText": "我的书架", "navigationStyle": "custom", "navigationBarTextStyle": "white", "app-plus": { "titleNView": false } } },
+    { "path": "pages/notebook/notebook", "style": { "navigationBarTitleText": "本子", "navigationStyle": "custom", "navigationBarTextStyle": "white", "app-plus": { "titleNView": false } } },
     { "path": "pages/record/record", "style": { "navigationBarTitleText": "记录" } },
     { "path": "pages/editor/editor", "style": { "navigationBarTitleText": "编辑" } },
     { "path": "pages/search/search", "style": { "navigationBarTitleText": "搜索" } },

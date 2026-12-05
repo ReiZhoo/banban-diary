@@ -1,6 +1,7 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="import"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view class="card paper-card">
         <view class="muted tip">
@@ -44,8 +45,10 @@ import { parseBackup, mergeBackup } from '@/common/import.js'
 import uiMixin from '@/common/ui-mixin.js'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+
 export default {
-  components: { 'app-ui': AppUI },
+  components: { UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return { text: '', importing: false }

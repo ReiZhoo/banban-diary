@@ -1,6 +1,7 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="editor"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view class="ed-head">
         <text v-if="notebook" class="ed-sub">{{ notebook.title }}</text>
@@ -107,8 +108,10 @@ import FieldControl from '@/components/FieldControl/FieldControl.vue'
 import DateTimeField from '@/components/DateTimeField/DateTimeField.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+
 export default {
-  components: { FieldControl, DateTimeField, 'app-ui': AppUI },
+  components: { FieldControl, DateTimeField, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {

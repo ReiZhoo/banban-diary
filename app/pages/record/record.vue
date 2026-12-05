@@ -1,6 +1,7 @@
 <template>
   <view class="page-root" :class="styleClass" :style="themeStyle">
-    <view class="paper-lines"></view>
+    <ui-art group="pages" name="record"></ui-art>
+    <view class="paper-lines" :style="wallpaperStyle"></view>
     <view class="wrap screen">
       <view v-if="!record" class="empty">
         <text class="muted">记录不在了</text>
@@ -37,8 +38,10 @@ import RecordCard from '@/components/RecordCard/RecordCard.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
 import AppUI from '@/components/AppUI/AppUI.vue'
 
+import UiArt from '@/components/UiArt/UiArt.vue'
+
 export default {
-  components: { RecordCard, ExportCanvas, 'app-ui': AppUI },
+  components: { RecordCard, ExportCanvas, UiArt, 'app-ui': AppUI },
   mixins: [uiMixin],
   data() {
     return {
