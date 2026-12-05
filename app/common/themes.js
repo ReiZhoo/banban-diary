@@ -121,5 +121,7 @@ export function applyTheme(id) {
       backgroundColorBottom: theme.colors.bg
     })
   } catch (e) {}
+  // 通知在页面里的子组件（如按主题取色的线稿卡）刷新
+  try { uni.$emit('theme:changed', theme.id) } catch (e) {}
   return theme
 }
