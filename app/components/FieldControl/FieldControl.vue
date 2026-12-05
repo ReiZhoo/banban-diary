@@ -1,13 +1,51 @@
 <template>
   <view class="fc">
-    <input
-      v-if="kind === 'text'"
-      class="fc-input"
-      :value="draft"
-      :placeholder="field.placeholder || ''"
-      :maxlength="120"
-      @input="onText"
-    />
+    <view v-if="kind === 'text'" class="fc-text-wrap">
+      <view v-if="suggestions.length" class="fc-suggest">
+        <text class="fc-suggest-label">记录过的，点一下多选</text>
+        <view class="fc-chips">
+          <view
+            class="fc-chip fc-chip-small"
+            v-for="s in suggestions"
+            :key="s"
+            :class="{ on: pickedHas(s) }"
+            @click="pickSuggestion(s)"
+          >{{ s }}</view>
+        </view>
+      </view>
+      <input
+        class="fc-input"
+        :value="draft"
+        :placeholder="field.placeholder || ''"
+        :maxlength="120"
+        @input="onText"
+      />
+    </view>
+    <view v-else-if="kind === 'checks'" class="fc-checks">
+      <view class="fc-chips">
+        <view
+          class="fc-chip"
+          v-for="o in checkValues"
+          :key="o"
+          :class="{ on: checkHas(o) }"
+          @click="toggleCheck(o)"
+        >
+          <text class="fc-box">{{ checkHas(o) ? '☑' : '☐' }}</text>
+          <text>{{ o }}</text>
+        </view>
+      </view>
+      <view class="fc-check-add" v-if="field.allowCustom">
+        <input
+          class="fc-input fc-check-input"
+          :value="customDraft"
+          :placeholder="field.placeholder || '自己加一项'"
+          :maxlength="24"
+          @input="onCustomInput"
+          @confirm="addCustom"
+        />
+        <view class="fc-add-btn" @click="addCustom">加入</view>
+      </view>
+    </view>
     <block-editor
       v-else-if="kind === 'longtext'"
       :value="blocksValue"
@@ -65,8 +103,8 @@
       @input="emit"
     ></image-field>
     <view v-else-if="kind === 'bool'" class="fc-bool">
-      <view class="fc-switch">
-        <switch :checked="!!value" color="#9A6B45" @change="onBool" />
+      <view class="fc-toggle" :class="{ on: !!value }" @click="emit(!value)">
+        <view class="fc-knob"></view>
       </view>
       <text class="fc-bool-text">{{ value ? '是' : '否' }}</text>
     </view>
@@ -80,6 +118,7 @@
 
 <script>
 import { normalizeBlocks } from '@/common/blocks.js'
+import { splitTokens, hasToken, toggleToken } from '@/common/suggest.js'
 
 import BlockEditor from '@/components/BlockEditor/BlockEditor.vue'
 import DateTimeField from '@/components/DateTimeField/DateTimeField.vue'
@@ -92,14 +131,26 @@ export default {
   name: 'FieldControl',
   props: {
     field: { type: Object, default: function () { return {} } },
-    value: { type: [String, Number, Array, Boolean], default: '' }
+    value: { type: [String, Number, Array, Boolean], default: '' },
+    // 文本字段的历史候选（奶茶名 / 店名），点一下多选拼接
+    suggestions: { type: Array, default: function () { return [] } }
   },
   data() {
-    return { draft: '' }
+    return { draft: '', customDraft: '' }
   },
   computed: {
     kind() { return this.field.kind },
-    blocksValue() { return normalizeBlocks(this.value) }
+    blocksValue() { return normalizeBlocks(this.value) },
+    // 预置项 + 自己加的项，都显示成可勾选的格子
+    checkValues() {
+      const opts = this.field.options || []
+      const list = Array.isArray(this.value) ? this.value : []
+      const out = opts.slice()
+      list.forEach(function (v) {
+        if (opts.indexOf(v) < 0) out.push(v)
+      })
+      return out
+    }
   },
   watch: {
     value: {
@@ -137,6 +188,38 @@ export default {
       if (i >= 0) list.splice(i, 1)
       else list.push(o)
       this.emit(list)
+    },
+    // ---- 文本历史复选：用「、」拼接，既能手输也能点选 ----
+    tokens() {
+      return splitTokens(this.value)
+    },
+    pickedHas(s) {
+      return hasToken(this.value, s)
+    },
+    pickSuggestion(s) {
+      const next = toggleToken(this.value, s)
+      this.draft = next
+      this.emit(next)
+    },
+    // ---- 健康事项勾选 ----
+    checkHas(o) {
+      return Array.isArray(this.value) && this.value.indexOf(o) >= 0
+    },
+    toggleCheck(o) {
+      const list = Array.isArray(this.value) ? this.value.slice() : []
+      const i = list.indexOf(o)
+      if (i >= 0) list.splice(i, 1)
+      else list.push(o)
+      this.emit(list)
+    },
+    onCustomInput(e) { this.customDraft = e.detail.value },
+    addCustom() {
+      const text = String(this.customDraft || '').trim()
+      if (!text) return
+      const list = Array.isArray(this.value) ? this.value.slice() : []
+      if (list.indexOf(text) < 0) list.push(text)
+      this.customDraft = ''
+      this.emit(list)
     }
   }
 }
@@ -160,6 +243,33 @@ export default {
 }
 .fc-chip.on { background-color: #9A6B45; color: #FDF9F0; border-color: #9A6B45; }
 .fc-bool { display: flex; align-items: center; }
-.fc-switch { transform: scale(0.78); transform-origin: left center; width: 84rpx; height: 44rpx; }
-.fc-bool-text { margin-left: 6rpx; font-size: 26rpx; color: #9A6B45; }
+.fc-toggle {
+  position: relative; width: 92rpx; height: 50rpx; border-radius: 26rpx;
+  border: 3rpx solid #C9B79A; background-color: #F3E8D2;
+  transition: background-color 0.15s;
+}
+.fc-toggle.on { background-color: #A5B494; border-color: #8FA07F; }
+.fc-knob {
+  position: absolute; top: 4rpx; left: 4rpx; width: 36rpx; height: 36rpx;
+  border-radius: 50%; background-color: #FFFDF4; border: 2rpx solid #C9B79A;
+  transition: left 0.15s;
+}
+.fc-toggle.on .fc-knob { left: 48rpx; border-color: #8FA07F; }
+.fc-bool-text { margin-left: 14rpx; font-size: 26rpx; color: #9A6B45; }
+.fc-text-wrap { width: 100%; }
+.fc-suggest {
+  background-color: #FBF4E4; border: 2rpx dashed #D2BC96; border-radius: 16rpx;
+  padding: 10rpx 12rpx 2rpx; margin-bottom: 10rpx;
+}
+.fc-suggest-label { font-size: 20rpx; color: #B79A72; display: block; margin-bottom: 6rpx; }
+.fc-chip-small { font-size: 22rpx; padding: 4rpx 16rpx; margin: 0 10rpx 8rpx 0; }
+.fc-checks { width: 100%; }
+.fc-box { margin-right: 6rpx; font-size: 24rpx; }
+.fc-check-add { display: flex; align-items: center; margin-top: 4rpx; }
+.fc-check-input { flex: 1; }
+.fc-add-btn {
+  margin-left: 12rpx; padding: 0 24rpx; height: 88rpx; line-height: 82rpx;
+  border: 3rpx solid #9A6B45; border-radius: 20rpx 8rpx 18rpx 10rpx;
+  color: #9A6B45; font-size: 26rpx;
+}
 </style>

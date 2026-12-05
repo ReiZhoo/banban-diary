@@ -26,7 +26,7 @@
 
 <script>
 import { ensureReady, saveState } from '@/common/store.js'
-import { typeLabel } from '@/common/schema.js'
+import { fullLabel } from '@/common/schema.js'
 import { shortDayText } from '@/common/card-helpers.js'
 import { saveOrShareImage } from '@/common/share.js'
 import { sortTodos } from '@/common/sort.js'
@@ -46,7 +46,9 @@ export default {
   },
   computed: {
     typeName() {
-      return this.notebook ? typeLabel(this.notebook.type) : ''
+      if (!this.notebook) return ''
+      const kind = (this.record && this.record.data && this.record.data.subtype) || this.notebook.kind
+      return fullLabel(this.notebook.type, kind)
     },
     dateLabel() {
       return this.record ? shortDayText(this.record.occurredAt) : ''

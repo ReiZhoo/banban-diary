@@ -19,25 +19,35 @@
       <view class="field" v-for="f in visibleFields" :key="f.key">
         <view class="field-label">
           <text>{{ f.label }}</text>
-          <text v-if="f.required" class="req">*</text>
+          <text v-if="requiredOf(f)" class="req">*</text>
         </view>
 
         <view v-if="f.kind === 'items'" class="items-box">
-          <view class="item-card" v-for="(it, idx) in form[f.key]" :key="idx">
-            <view class="item-head">
-              <text class="item-title">商品 {{ idx + 1 }}</text>
-              <view class="item-del" @click="removeAt(f.key, idx)">✕</view>
-            </view>
-            <view class="sub-field" v-for="sf in f.itemFields" :key="sf.key">
-              <text class="sub-label">{{ sf.label }}{{ sf.required ? ' *' : '' }}</text>
-              <field-control
-                :field="sf"
-                :value="it[sf.key]"
-                @input="setItem(f.key, idx, sf.key, $event)"
-              ></field-control>
-            </view>
+          <view v-if="!(form[f.key] && form[f.key].length)" class="items-empty">
+            <view class="btn-hand" @click="addItem(f.key)">＋ 加一件商品</view>
+            <text class="muted scroll-hint">一件商品一张卡，可以左右滑</text>
           </view>
-          <view class="btn-hand" @click="addItem(f.key)">＋ 加一行商品</view>
+          <scroll-view v-else class="items-scroll" scroll-x="true" :show-scrollbar="false">
+            <view class="item-card item-card-h" v-for="(it, idx) in form[f.key]" :key="idx">
+              <view class="item-head">
+                <text class="item-title">商品 {{ idx + 1 }}</text>
+                <view class="item-del" @click="removeAt(f.key, idx)">✕</view>
+              </view>
+              <view class="sub-field" v-for="sf in f.itemFields" :key="sf.key">
+                <text class="sub-label">{{ sf.label }}{{ sf.required ? ' *' : '' }}</text>
+                <field-control
+                  :field="sf"
+                  :value="it[sf.key]"
+                  @input="setItem(f.key, idx, sf.key, $event)"
+                ></field-control>
+              </view>
+            </view>
+            <view class="item-add-h" @click="addItem(f.key)">
+              <text class="item-add-plus">＋</text>
+              <text class="item-add-text">加商品</text>
+            </view>
+          </scroll-view>
+          <view class="scroll-hint muted" v-if="form[f.key] && form[f.key].length">横向滑动查看、编辑每件商品</view>
         </view>
 
         <view v-else-if="f.kind === 'places'" class="places-box">
@@ -62,6 +72,7 @@
           v-else
           :field="f"
           :value="form[f.key]"
+          :suggestions="suggestionsFor(f)"
           @input="setValue(f.key, $event)"
         ></field-control>
       </view>
@@ -71,8 +82,8 @@
         <date-time-field :value="occurredAt" @input="occurredAt = $event"></date-time-field>
       </view>
 
-      <view class="save-row">
-        <view class="btn-hand btn-hand-primary" @click="save">{{ isEdit ? '保存修改' : '保存' }}</view>
+      <view class="save-bar">
+        <view class="btn-hand btn-hand-primary save-btn" @click="save">{{ isEdit ? '保存修改' : '保存' }}</view>
       </view>
     </view>
   </view>
@@ -85,8 +96,9 @@ import {
 } from '@/common/schema.js'
 import { composeISO, nowISO, todayStr, fmtTime } from '@/common/date.js'
 import { newId, clone } from '@/common/util.js'
+import { drinkSuggestions } from '@/common/drinks.js'
 
-const OCCURRED_TYPES = ['drink', 'music', 'recipe', 'custom']
+const OCCURRED_TYPES = ['drink', 'recipe', 'custom']
 
 import FieldControl from '@/components/FieldControl/FieldControl.vue'
 import DateTimeField from '@/components/DateTimeField/DateTimeField.vue'
@@ -115,12 +127,33 @@ export default {
     visibleFields() {
       const t = this.typeDef
       if (!t.subtypes) return t.fields
-      const sub = t.subtypes[this.subtype] || t.subtypes[t.defaultSubtype]
+      const subKey = t.subtypes[this.subtype] ? this.subtype : t.defaultSubtype
+      const sub = t.subtypes[subKey]
       if (!sub) return t.fields
+      // 同一个字段在不同小分类下选项不同（观后感的标签 vs 读后感的标签）
       return t.fields.filter(function (f) { return sub.fields.indexOf(f.key) >= 0 })
+        .map(function (f) {
+          if (f.optionsBySubtype && f.optionsBySubtype[subKey]) {
+            return Object.assign({}, f, { options: f.optionsBySubtype[subKey] })
+          }
+          return f
+        })
     },
     showOccurred() {
-      return OCCURRED_TYPES.indexOf(this.typeKey) >= 0
+      if (OCCURRED_TYPES.indexOf(this.typeKey) >= 0) return true
+      return this.typeKey === 'review' && this.subtype === 'music'
+    },
+    // 奶茶名 / 店名的历史候选
+    drinkHistory() {
+      const st = this.state
+      if (!st || this.typeKey !== 'drink') return { names: [], shops: [] }
+      const nbMap = {}
+      ;(st.notebooks || []).forEach(function (nb) { nbMap[nb.id] = nb })
+      const list = (st.records || []).filter(function (r) {
+        const nb = nbMap[r.notebookId]
+        return nb && nb.type === 'drink'
+      })
+      return drinkSuggestions(list)
     }
   },
   onLoad(query) {
@@ -151,10 +184,13 @@ export default {
             self.form = clone(rec.data || {})
             self.occurredAt = rec.occurredAt || rec.createdAt || nowISO()
             if (nb.type === 'pet') self.subtype = self.form.subtype || 'walk'
+            if (nb.type === 'review') self.subtype = self.form.subtype || nb.kind || 'film'
           }
           uni.setNavigationBarTitle({ title: '编辑' + typeLabel(nb.type) })
         } else {
-          self.subtype = (query.subtype) || (nb.type === 'pet' ? 'walk' : '')
+          if (nb.type === 'pet') self.subtype = (query.subtype) || 'walk'
+          else if (nb.type === 'review') self.subtype = (query.subtype) || nb.kind || 'film'
+          else self.subtype = ''
           self.form = defaultData(nb.type, self.subtype)
           self.applyDefaults(query)
           self.occurredAt = nowISO()
@@ -172,8 +208,28 @@ export default {
         if (this.subtype === 'walk' || this.subtype === 'weight') f.date = base
         f.subtype = this.subtype || 'walk'
       }
+      if (key === 'review') {
+        f.subtype = this.subtype || 'film'
+        if (this.subtype === 'film' && !f.watched_at) f.watched_at = nowISO()
+        if (this.subtype === 'book' && !f.read_at) f.read_at = nowISO()
+      }
       if (key === 'travel') f.places = []
       if (key === 'todo') f.done = false
+    },
+    suggestionsFor(field) {
+      if (!field || (field.suggest !== 'drinkNames' && field.suggest !== 'drinkShops')) return []
+      const h = this.drinkHistory
+      return field.suggest === 'drinkNames' ? h.names : h.shops
+    },
+    // 必填标记：宠物/感想的小分类会用自己的 required 列表覆盖字段本身
+    requiredOf(f) {
+      const t = this.typeDef
+      if (t.subtypes) {
+        const subKey = t.subtypes[this.subtype] ? this.subtype : t.defaultSubtype
+        const sub = t.subtypes[subKey]
+        if (sub && sub.required) return sub.required.indexOf(f.key) >= 0
+      }
+      return !!f.required
     },
     setValue(key, v) {
       this.form[key] = v
@@ -212,11 +268,13 @@ export default {
       if (key === 'walk' || key === 'weight') {
         if (!this.form.date) this.form.date = nowISO()
       }
+      if (key === 'film' && !this.form.watched_at) this.form.watched_at = nowISO()
+      if (key === 'book' && !this.form.read_at) this.form.read_at = nowISO()
     },
     save() {
       if (this.saving) return
       const key = this.typeKey
-      if (key === 'pet') this.form.subtype = this.subtype
+      if (key === 'pet' || key === 'review') this.form.subtype = this.subtype
       const errors = validateRecord(key, this.form, this.subtype)
       if (errors.length) {
         uni.showToast({ title: errors[0].message, icon: 'none' })
@@ -281,5 +339,30 @@ export default {
 .item-del { color: #C0654A; font-size: 26rpx; padding: 0 8rpx; }
 .sub-field { margin-bottom: 12rpx; }
 .sub-label { font-size: 23rpx; color: #B79A72; display: block; margin-bottom: 6rpx; }
-.save-row { margin-top: 30rpx; }
+
+/* 商品行横向滑动：一屏一张，右侧永远留一张「加商品」卡 */
+.items-scroll { width: 100%; white-space: nowrap; }
+.item-card-h {
+  display: inline-block; white-space: normal; vertical-align: top;
+  width: 540rpx; margin-bottom: 6rpx; margin-right: 16rpx;
+}
+.item-add-h {
+  display: inline-block; vertical-align: top; width: 170rpx; min-height: 560rpx;
+  border: 3rpx dashed #D2BC96; border-radius: 18rpx; background-color: #FFF9EC;
+  color: #B79A72; text-align: center; padding-top: 200rpx;
+}
+.item-add-plus { display: block; font-size: 52rpx; line-height: 1; }
+.item-add-text { display: block; font-size: 22rpx; margin-top: 10rpx; }
+.items-empty { padding: 10rpx 0 4rpx; }
+.scroll-hint { font-size: 20rpx; text-align: center; margin-top: 8rpx; display: block; }
+
+/* 保存按钮固定在底部，滚动列表时不跟着跑 */
+.save-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
+  background-color: rgba(253, 249, 240, 0.96);
+  border-top: 2rpx dashed #E6D6BA;
+}
+.save-btn { font-size: 32rpx; padding: 22rpx 0; }
+.wrap { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
 </style>

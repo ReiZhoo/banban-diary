@@ -1,26 +1,50 @@
 <template>
-  <view class="card-drink">
-    <view class="tag-body">
-      <view class="tag-hole"></view>
-      <view class="drink-name">{{ d.name }}</view>
-      <view class="drink-specs">
-        <text v-if="sugarText" class="spec">甜 {{ sugarText }}</text>
-        <text v-if="iceText" class="spec">冰 {{ iceText }}</text>
+  <view class="card-drink" :style="{ backgroundColor: tone.bg, borderColor: tone.ink }">
+    <view class="perf">
+      <view class="perf-dot" v-for="n in 14" :key="'p' + n" :style="{ borderColor: tone.ink }"></view>
+    </view>
+
+    <view class="tag-inner">
+      <view class="tag-head">
+        <text class="brand" :style="{ color: tone.ink }">MILK TEA</text>
+        <text class="no" :style="{ color: tone.ink }">#{{ no }}</text>
       </view>
-      <view class="drink-row" v-if="hasText(d.shop) || hasText(moneyText(d.price))">
-        <text v-if="hasText(d.shop)" class="shop">{{ d.shop }}</text>
-        <text v-if="hasText(moneyText(d.price))" class="price">{{ moneyText(d.price) }}</text>
+
+      <view class="tag-name" :style="{ color: tone.text }">{{ d.name }}</view>
+
+      <view class="tag-checks" v-if="checks.length">
+        <view class="tag-check" v-for="(c, i) in checks" :key="i">
+          <text class="box" :style="{ borderColor: tone.ink }">✓</text>
+          <text class="check-text" :style="{ color: tone.text }">{{ c }}</text>
+        </view>
       </view>
-      <text class="drink-date">{{ shortDayText(record.occurredAt) }}</text>
-      <view class="drink-review" v-if="hasBlocks(d.review)">
+
+      <view class="tag-row" v-if="hasText(d.shop) || hasText(moneyText(d.price))">
+        <text class="shop" v-if="hasText(d.shop)" :style="{ color: tone.text }">{{ d.shop }}</text>
+        <text class="price" v-if="hasText(moneyText(d.price))" :style="{ color: tone.ink }">{{ moneyText(d.price) }}</text>
+      </view>
+
+      <view class="barcode" :style="{ backgroundImage: barPattern }"></view>
+
+      <view class="tag-foot">
+        <text class="date" :style="{ color: tone.ink }">{{ shortDayText(record.occurredAt) }}</text>
+        <view class="qr">
+          <view class="qr-cell" v-for="(on, i) in qrCells" :key="'q' + i" :class="{ on: on }" :style="{ backgroundColor: on ? tone.text : 'transparent' }"></view>
+        </view>
+      </view>
+
+      <view class="tag-review" v-if="hasBlocks(d.review)">
         <block-view :value="d.review"></block-view>
       </view>
     </view>
+
+    <view class="cut"></view>
   </view>
 </template>
 
 <script>
 import cardMixin from '@/common/card-mixin.js'
+import { tagToneOf, tagNoOf, hashOf } from '@/common/drinks.js'
 
 import BlockView from '@/components/BlockView/BlockView.vue'
 
@@ -29,37 +53,72 @@ export default {
   name: 'DrinkTagCard',
   mixins: [cardMixin],
   computed: {
-    sugarText() { return this.mergedOption(this.d.sugar, this.d.sugar_extra) },
-    iceText() { return this.mergedOption(this.d.ice, this.d.ice_extra) }
+    tone() {
+      return tagToneOf((this.record && this.record.id) || this.d.name || '')
+    },
+    no() {
+      return tagNoOf((this.record && this.record.id) || this.d.name || '')
+    },
+    checks() {
+      const out = []
+      const sugar = this.mergedOption(this.d.sugar, this.d.sugar_extra)
+      const ice = this.mergedOption(this.d.ice, this.d.ice_extra)
+      if (sugar) out.push(sugar)
+      if (ice) out.push(ice)
+      return out
+    },
+    barPattern() {
+      return 'repeating-linear-gradient(90deg, ' + this.tone.text + ' 0 2rpx, transparent 2rpx 6rpx, ' +
+        this.tone.text + ' 6rpx 7rpx, transparent 7rpx 12rpx, ' + this.tone.text + ' 12rpx 15rpx, transparent 15rpx 20rpx)'
+    },
+    qrCells() {
+      const h = hashOf((this.record && this.record.id) || this.d.name || 'x')
+      const out = []
+      for (let i = 0; i < 25; i++) out.push(((h >> (i % 20)) + i * 7) % 3 !== 0)
+      return out
+    }
   }
 }
 </script>
 
 <style>
-.card-drink { margin: 20rpx 0; }
-.tag-body {
-  position: relative;
-  background-color: #FFF3E2;
-  border: 3rpx solid #E09A66;
-  border-radius: 46rpx 18rpx 42rpx 20rpx / 20rpx 42rpx 18rpx 46rpx;
-  padding: 34rpx 30rpx 26rpx;
-  transform: rotate(-0.6deg);
+.card-drink {
+  position: relative; margin: 20rpx 0; overflow: hidden;
+  border: 3rpx solid #C9B79A;
+  border-radius: 10rpx 24rpx 12rpx 22rpx / 22rpx 12rpx 24rpx 10rpx;
+  box-shadow: 2rpx 4rpx 0 rgba(154, 107, 69, 0.12);
+  transform: rotate(-0.4deg);
+  padding-bottom: 8rpx;
 }
-.tag-hole {
-  position: absolute; top: 16rpx; left: 50%; margin-left: -10rpx;
-  width: 20rpx; height: 20rpx; border-radius: 50%;
-  border: 3rpx solid #E09A66; background-color: #FDF9F0;
+/* 顶部打孔边 */
+.perf { display: flex; justify-content: space-between; padding: 6rpx 10rpx 0; }
+.perf-dot {
+  width: 12rpx; height: 12rpx; border-radius: 50%;
+  border: 2rpx solid #B79A72; opacity: 0.7;
 }
-.drink-name { font-size: 40rpx; color: #9A6B45; text-align: center; margin-top: 6rpx; }
-.drink-specs { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 12rpx; }
-.spec {
-  font-size: 24rpx; color: #C0654A; border: 2rpx dashed #E09A66;
-  border-radius: 16rpx; padding: 2rpx 14rpx; margin: 4rpx 8rpx;
+.tag-inner { padding: 8rpx 20rpx 14rpx; }
+.tag-head { display: flex; align-items: baseline; justify-content: space-between; }
+.brand { font-size: 20rpx; letter-spacing: 3rpx; opacity: 0.85; }
+.no { font-size: 30rpx; font-weight: bold; }
+.tag-name { font-size: 38rpx; line-height: 1.2; margin-top: 4rpx; word-break: break-all; }
+.tag-checks { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
+.tag-check { display: flex; align-items: center; margin: 0 12rpx 4rpx 0; }
+.box {
+  width: 24rpx; height: 24rpx; line-height: 22rpx; text-align: center;
+  border: 2rpx solid #B79A72; border-radius: 4rpx; font-size: 18rpx;
+  margin-right: 6rpx; color: #7A5B47;
 }
-.drink-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16rpx; }
-.shop { font-size: 26rpx; color: #A58B6B; }
-.price { font-size: 30rpx; color: #E09A66; }
-.drink-date { display: block; text-align: center; font-size: 20rpx; color: #D2BC96; margin-top: 8rpx; }
-.drink-review { margin-top: 14rpx; padding-top: 12rpx; border-top: 2rpx dashed #F0D8C0; }
-.drink-review .bv-line { font-size: 27rpx; color: #7A5B47; }
+.check-text { font-size: 22rpx; }
+.tag-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8rpx; }
+.shop { font-size: 23rpx; opacity: 0.85; flex: 1; }
+.price { font-size: 28rpx; margin-left: 10rpx; }
+.barcode { height: 26rpx; margin-top: 10rpx; opacity: 0.55; }
+.tag-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 8rpx; }
+.date { font-size: 19rpx; opacity: 0.8; }
+.qr { display: flex; flex-wrap: wrap; width: 54rpx; }
+.qr-cell { width: 9rpx; height: 9rpx; margin: 1rpx; }
+.tag-review { margin-top: 10rpx; padding-top: 8rpx; border-top: 2rpx dashed rgba(154, 107, 69, 0.3); }
+.tag-review .bv-line { font-size: 25rpx; color: #7A5B47; }
+/* 撕口虚线 */
+.cut { border-top: 2rpx dashed rgba(154, 107, 69, 0.35); margin: 0 14rpx; }
 </style>

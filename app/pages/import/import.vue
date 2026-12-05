@@ -21,13 +21,16 @@
           <view class="btn-hand" @click="readDownloads">从下载目录选</view>
           <view class="btn-hand" @click="clearText">清空</view>
         </view>
-        <view class="btn-hand btn-hand-primary run" @click="doImport">开始导入</view>
       </view>
 
       <view class="card paper-card">
         <view class="muted tip">
           导入规则：旧版日记会进入一个新本子「旧版导入 YYYY-MM-DD」，不会覆盖现有数据；同一天多条会按时间合并成一条。导入完成后建议回书架确认条数。
         </view>
+      </view>
+
+      <view class="save-bar">
+        <view class="btn-hand btn-hand-primary run" @click="doImport">开始导入</view>
       </view>
     </view>
   </view>
@@ -161,7 +164,7 @@ export default {
 </script>
 
 <style>
-.wrap { padding: 20rpx 24rpx; }
+.wrap { padding: 20rpx 24rpx calc(180rpx + env(safe-area-inset-bottom)); }
 .title { font-size: 34rpx; margin-bottom: 8rpx; }
 .tip { line-height: 1.7; margin-bottom: 12rpx; }
 .warn { color: #C0654A; }
@@ -172,5 +175,11 @@ export default {
 }
 .ops { display: flex; margin-top: 16rpx; }
 .ops .btn-hand { flex: 1; margin: 0 8rpx; font-size: 27rpx; }
-.run { margin-top: 20rpx; }
+.save-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
+  background-color: rgba(253, 249, 240, 0.96);
+  border-top: 2rpx dashed #E6D6BA;
+}
+.run { font-size: 32rpx; padding: 22rpx 0; }
 </style>

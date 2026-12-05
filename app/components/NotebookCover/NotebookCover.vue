@@ -1,0 +1,201 @@
+<template>
+  <view class="nbc" :class="'nbc-' + mode">
+    <view class="nbc-stage">
+      <view class="nbc-pages" :style="{ backgroundColor: c.page, borderColor: c.pageEdge }"></view>
+      <view class="nbc-board" :style="{ backgroundColor: c.bg, borderColor: c.ink }">
+        <view class="nbc-polka" :style="{ backgroundImage: dots }"></view>
+
+        <view class="nbc-spiral" v-if="c.deco === 'spiral'">
+          <view class="spiral-ring" v-for="n in 6" :key="n" :style="{ borderColor: c.ink }"></view>
+        </view>
+
+        <view class="nbc-tabs" v-if="c.deco === 'tabs'">
+          <view class="side-tab" v-for="n in 3" :key="n" :style="{ backgroundColor: tabColor(n) }"></view>
+        </view>
+
+        <view class="nbc-strap" v-if="c.deco === 'strap'" :style="{ backgroundColor: c.ink }">
+          <view class="strap-buckle" :style="{ borderColor: c.bg }"></view>
+        </view>
+
+        <view class="nbc-clip" v-if="c.deco === 'clip'" :style="{ backgroundColor: c.label, borderColor: c.ink }"></view>
+
+        <view class="nbc-tape" :style="{ backgroundColor: c.tape }"></view>
+
+        <view class="nbc-label" :style="{ backgroundColor: c.label, borderColor: c.ink }">
+          <text class="nbc-mark" :style="{ color: c.labelInk }">{{ c.mark }}</text>
+        </view>
+
+        <text class="nbc-doodle" :style="{ color: c.ink }">{{ c.doodle }}</text>
+        <text class="nbc-type" :style="{ color: c.ink }">{{ typeText }}</text>
+      </view>
+
+      <view class="nbc-charm" v-if="c.charm && mode === 'full'">
+        <view class="charm-chain" :style="{ borderColor: c.ink }"></view>
+        <text class="charm-char" :style="{ color: c.ink }">{{ c.charm }}</text>
+      </view>
+
+      <text class="nbc-sticker" v-if="mode === 'full'" :style="{ color: c.ink }">{{ c.sticker }}</text>
+    </view>
+
+    <text class="nbc-name" v-if="showName">{{ displayTitle }}</text>
+    <text class="nbc-count" v-if="showCount">{{ count }} 条</text>
+  </view>
+</template>
+
+<script>
+import { coverOfNotebook } from '@/common/covers.js'
+import { fullLabel } from '@/common/schema.js'
+
+export default {
+  name: 'NotebookCover',
+  props: {
+    notebook: { type: Object, default: function () { return null } },
+    typeKey: { type: String, default: '' },
+    kind: { type: String, default: '' },
+    title: { type: String, default: '' },
+    count: { type: Number, default: 0 },
+    mode: { type: String, default: 'full' },
+    showName: { type: Boolean, default: true },
+    showCount: { type: Boolean, default: true }
+  },
+  computed: {
+    nb() {
+      if (this.notebook) return this.notebook
+      if (!this.typeKey) return null
+      return { type: this.typeKey, kind: this.kind, title: this.title }
+    },
+    c() {
+      return coverOfNotebook(this.nb)
+    },
+    displayTitle() {
+      if (this.title) return this.title
+      return (this.nb && this.nb.title) || ''
+    },
+    typeText() {
+      if (!this.nb) return ''
+      return fullLabel(this.nb.type, this.nb.kind)
+    },
+    dots() {
+      const color = this.c.ink
+      return 'radial-gradient(circle, ' + color + ' 0 3rpx, transparent 4rpx)'
+    }
+  },
+  methods: {
+    tabColor(n) {
+      const palette = ['#F7C9C9', '#F6E2A8', '#CFE0C0', '#CFE0EE']
+      return palette[(n - 1) % palette.length]
+    }
+  }
+}
+</script>
+
+<style>
+.nbc { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.nbc-stage { position: relative; width: 100%; padding: 10rpx 0 0; }
+.nbc-mini .nbc-stage { width: 96rpx; }
+
+/* 内页：露在封面右下的一叠纸 */
+.nbc-pages {
+  position: absolute; left: 8rpx; top: 16rpx; right: -6rpx; bottom: -8rpx;
+  border: 2rpx solid #E8DCC6; border-radius: 14rpx 34rpx 14rpx 30rpx / 30rpx 14rpx 34rpx 14rpx;
+  opacity: 0.9;
+}
+.nbc-board {
+  position: relative; width: 100%; height: 292rpx; overflow: hidden;
+  border: 4rpx solid #9A6B45;
+  border-radius: 14rpx 36rpx 16rpx 32rpx / 32rpx 16rpx 36rpx 14rpx;
+  box-shadow: 3rpx 6rpx 0 rgba(154, 107, 69, 0.16);
+  display: flex; align-items: center; justify-content: center;
+}
+.nbc-mini .nbc-board { height: 96rpx; border-width: 3rpx; border-radius: 8rpx 18rpx 8rpx 16rpx; box-shadow: none; }
+
+/* 波点底纹 */
+.nbc-polka {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background-size: 34rpx 34rpx; opacity: 0.16;
+}
+
+/* 线圈装订 */
+.nbc-spiral {
+  position: absolute; left: 6rpx; top: 10rpx; bottom: 10rpx; width: 30rpx;
+  display: flex; flex-direction: column; justify-content: space-around; align-items: center;
+}
+.spiral-ring {
+  width: 26rpx; height: 20rpx; border: 3rpx solid #9A6B45; border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+/* 侧边索引贴 */
+.nbc-tabs { position: absolute; right: 8rpx; top: 26rpx; display: flex; flex-direction: column; }
+.side-tab { width: 26rpx; height: 46rpx; margin-bottom: 8rpx; border-radius: 6rpx 12rpx 12rpx 6rpx; opacity: 0.9; }
+
+/* 皮筋绑带 */
+.nbc-strap {
+  position: absolute; right: 54rpx; top: 0; bottom: 0; width: 22rpx;
+  opacity: 0.55; border-radius: 6rpx;
+}
+.strap-buckle {
+  position: absolute; left: -8rpx; top: 44%; width: 38rpx; height: 34rpx;
+  border: 4rpx solid #FFF7DE; border-radius: 8rpx; background-color: transparent;
+}
+
+/* 夹子 */
+.nbc-clip {
+  position: absolute; top: -4rpx; left: 50%; margin-left: -26rpx;
+  width: 52rpx; height: 30rpx; border: 3rpx solid #9A6B45; border-radius: 6rpx 6rpx 10rpx 10rpx;
+}
+
+/* 胶带 */
+.nbc-tape {
+  position: absolute; top: 16rpx; left: -18rpx; width: 150rpx; height: 38rpx;
+  transform: rotate(-8deg); border-radius: 3rpx;
+}
+.nbc-mini .nbc-tape { width: 60rpx; height: 16rpx; top: 6rpx; }
+
+/* 封面标签 */
+.nbc-label {
+  position: relative; z-index: 2;
+  min-width: 150rpx; padding: 14rpx 22rpx;
+  border: 3rpx solid #9A6B45; border-radius: 10rpx 22rpx 12rpx 20rpx;
+  display: flex; align-items: center; justify-content: center;
+  transform: rotate(-2.5deg);
+  box-shadow: 2rpx 3rpx 0 rgba(154, 107, 69, 0.2);
+}
+.nbc-mark { font-size: 62rpx; line-height: 1.05; }
+.nbc-mini .nbc-label { min-width: 44rpx; padding: 2rpx 6rpx; border-width: 2rpx; box-shadow: none; }
+.nbc-mini .nbc-mark { font-size: 26rpx; }
+
+.nbc-doodle {
+  position: absolute; right: 16rpx; bottom: 44rpx; font-size: 34rpx; opacity: 0.45;
+  transform: rotate(-8deg);
+}
+.nbc-mini .nbc-doodle { display: none; }
+.nbc-type {
+  position: absolute; bottom: 10rpx; left: 0; right: 0; text-align: center;
+  font-size: 20rpx; opacity: 0.75;
+}
+.nbc-mini .nbc-type { display: none; }
+
+/* 挂饰 */
+.nbc-charm {
+  position: absolute; left: 2rpx; top: 26rpx; z-index: 3;
+  display: flex; flex-direction: column; align-items: center;
+}
+.charm-chain {
+  width: 2rpx; height: 44rpx; border-left: 3rpx dashed #9A6B45; opacity: 0.6;
+}
+.charm-char { font-size: 30rpx; margin-top: -6rpx; opacity: 0.85; }
+
+/* 贴纸：让封面中间不空 */
+.nbc-sticker {
+  position: absolute; right: 20rpx; top: 26rpx;
+  font-size: 34rpx; opacity: 0.42; transform: rotate(12deg);
+}
+
+.nbc-name {
+  margin-top: 14rpx; font-size: 29rpx; color: #6B4F3F;
+  max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.nbc-count { font-size: 21rpx; color: #D2BC96; margin-top: 2rpx; }
+.nbc-mini .nbc-name, .nbc-mini .nbc-count { display: none; }
+</style>

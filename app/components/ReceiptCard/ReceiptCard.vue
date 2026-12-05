@@ -44,19 +44,22 @@ export default {
 
 <style>
 .card-receipt { margin: 20rpx 0; }
+/* 锯齿边：纸色半圆压在同色系深一点的底上，边缘才看得出来 */
 .serrate {
-  height: 16rpx;
-  background-image: linear-gradient(45deg, #FFFDF7 25%, transparent 25%, transparent 75%, #FFFDF7 75%),
-    linear-gradient(45deg, #FFFDF7 25%, transparent 25%, transparent 75%, #FFFDF7 75%);
-  background-size: 24rpx 24rpx;
-  background-position: 0 0, 12rpx 12rpx;
-  background-color: transparent;
+  height: 18rpx;
+  background-color: #DCC0A0;
+  background-image: radial-gradient(circle at 50% 100%, #FFFDF7 0 10rpx, transparent 11rpx);
+  background-size: 24rpx 18rpx;
+  background-repeat: repeat-x;
 }
-.serrate.bottom { transform: rotate(180deg); }
+.serrate.bottom {
+  transform: rotate(180deg);
+  background-color: #DCC0A0;
+}
 .receipt-body {
   background-color: #FFFDF7;
-  border-left: 3rpx dashed #E3D2B4;
-  border-right: 3rpx dashed #E3D2B4;
+  border-left: 3rpx dashed #C9A87C;
+  border-right: 3rpx dashed #C9A87C;
   padding: 20rpx 26rpx;
 }
 .shop { text-align: center; font-size: 36rpx; color: #6B4F3F; letter-spacing: 2rpx; }

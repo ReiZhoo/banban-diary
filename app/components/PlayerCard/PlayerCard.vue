@@ -17,7 +17,6 @@
           <view class="p-play">▶</view>
           <text class="p-time">{{ totalText }}</text>
         </view>
-        <rating-stars :value="ratingOf(d.rating)" readonly :show-value="!thumb"></rating-stars>
         <text class="p-date">{{ shortDayText(record.occurredAt) }}</text>
       </view>
     </view>
@@ -32,10 +31,9 @@ import cardMixin from '@/common/card-mixin.js'
 import { resolvePath } from '@/common/store.js'
 
 import BlockView from '@/components/BlockView/BlockView.vue'
-import RatingStars from '@/components/RatingStars/RatingStars.vue'
 
 export default {
-  components: { BlockView, RatingStars },
+  components: { BlockView },
   name: 'PlayerCard',
   mixins: [cardMixin],
   computed: {
@@ -63,18 +61,18 @@ export default {
 }
 .player-top { display: flex; }
 .player-cover {
-  width: 220rpx; height: 220rpx; border-radius: 20rpx; overflow: hidden;
+  width: 190rpx; height: 190rpx; border-radius: 20rpx; overflow: hidden;
   background-color: #F1E4CD; border: 3rpx solid #D9C6A6;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .cover-img { width: 100%; height: 100%; }
 .cover-fallback { font-size: 90rpx; color: #D2BC96; }
-.player-info { flex: 1; margin-left: 24rpx; display: flex; flex-direction: column; }
-.p-name { font-size: 36rpx; color: #4F3A2E; }
+.player-info { flex: 1; min-width: 0; margin-left: 24rpx; display: flex; flex-direction: column; }
+.p-name { font-size: 36rpx; color: #4F3A2E; word-break: break-all; }
 .p-artist { font-size: 24rpx; color: #A58B6B; margin-top: 4rpx; }
 .p-bar {
   position: relative; height: 8rpx; background-color: #EADCC4; border-radius: 4rpx;
-  margin-top: 26rpx;
+  margin-top: 26rpx; width: 100%;
 }
 .p-bar-fill { height: 8rpx; background-color: #E09A66; border-radius: 4rpx; }
 .p-dot {

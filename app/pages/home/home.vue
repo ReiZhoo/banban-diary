@@ -43,13 +43,7 @@
           @touchend="onTouchEnd"
           @touchcancel="onTouchEnd"
         >
-          <view class="cover" :style="{ backgroundColor: coverOf(nb).bg, borderColor: coverOf(nb).ink }">
-            <text class="cover-mark" :style="{ color: coverOf(nb).ink }">{{ coverOf(nb).mark }}</text>
-            <view class="cover-line" :style="{ backgroundColor: coverOf(nb).ink }"></view>
-            <text class="cover-type" :style="{ color: coverOf(nb).ink }">{{ typeLabelOf(nb) }}</text>
-          </view>
-          <text class="book-name">{{ nb.title }}</text>
-          <text class="book-count">{{ counts[nb.id] || 0 }} 条</text>
+          <notebook-cover :notebook="nb" :count="counts[nb.id] || 0"></notebook-cover>
         </view>
       </view>
 
@@ -65,7 +59,12 @@
           <view class="picker-title">新建本子，先选类型</view>
           <view class="type-grid">
             <view class="type-item" v-for="t in typeList" :key="t.key" @click="chooseType(t)">
-              <view class="type-mark" :style="{ backgroundColor: t.cover.bg, color: t.cover.ink, borderColor: t.cover.ink }">{{ t.cover.mark }}</view>
+              <notebook-cover
+                :type-key="t.key"
+                mode="mini"
+                :show-name="false"
+                :show-count="false"
+              ></notebook-cover>
               <text class="type-label">{{ t.label }}</text>
             </view>
           </view>
@@ -86,14 +85,15 @@
 
 <script>
 import { ensureReady, retryReady, saveState, exportLegacyV2 } from '@/common/store.js'
-import { TYPE_ORDER, TYPES, getType, typeLabel } from '@/common/schema.js'
+import { TYPE_ORDER, TYPES } from '@/common/schema.js'
 import { newId } from '@/common/util.js'
 import { nowISO } from '@/common/date.js'
 
 import PromptDialog from '@/components/PromptDialog/PromptDialog.vue'
+import NotebookCover from '@/components/NotebookCover/NotebookCover.vue'
 
 export default {
-  components: { PromptDialog },
+  components: { PromptDialog, NotebookCover },
   data() {
     return {
       loaded: false,
@@ -150,12 +150,6 @@ export default {
       })
       this.notebooks = list
       this.counts = counts
-    },
-    coverOf(nb) {
-      return getType(nb.type).cover
-    },
-    typeLabelOf(nb) {
-      return typeLabel(nb.type)
     },
     openNotebook(nb) {
       if (this.sortMode) return
@@ -330,17 +324,6 @@ export default {
 .shelf { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 16rpx; }
 .slot { width: 48%; margin-bottom: 34rpx; display: flex; flex-direction: column; align-items: center; }
 .slot.dragging { transform: scale(1.04) rotate(-1deg); opacity: 0.92; }
-.cover {
-  width: 100%; height: 300rpx; border: 4rpx solid #9A6B45;
-  border-radius: 16rpx 40rpx 16rpx 34rpx / 34rpx 16rpx 40rpx 16rpx;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: relative; overflow: hidden;
-}
-.cover-mark { font-size: 72rpx; opacity: 0.85; }
-.cover-line { width: 60%; height: 3rpx; opacity: 0.5; margin-top: 10rpx; }
-.cover-type { position: absolute; bottom: 14rpx; font-size: 22rpx; opacity: 0.8; }
-.book-name { margin-top: 12rpx; font-size: 30rpx; color: #6B4F3F; }
-.book-count { font-size: 21rpx; color: #D2BC96; margin-top: 2rpx; }
 .sort-tip {
   position: fixed; left: 24rpx; right: 24rpx; bottom: 40rpx; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;

@@ -48,12 +48,12 @@ export default {
   border-radius: 18rpx 26rpx 18rpx 26rpx;
   overflow: hidden;
 }
-.ticket-main { flex: 1; padding: 24rpx 24rpx 22rpx; }
+.ticket-main { flex: 1; min-width: 0; padding: 24rpx 24rpx 22rpx; }
 .ticket-head { font-size: 22rpx; letter-spacing: 8rpx; color: #C0654A; }
-.ticket-title { font-size: 40rpx; color: #4F3A2E; margin: 8rpx 0 6rpx; }
+.ticket-title { font-size: 40rpx; color: #4F3A2E; margin: 8rpx 0 6rpx; word-break: break-all; }
 .ticket-rating { margin-bottom: 10rpx; }
 .ticket-meta { display: flex; flex-direction: column; }
-.row { font-size: 24rpx; color: #A58B6B; line-height: 1.6; }
+.row { font-size: 24rpx; color: #A58B6B; line-height: 1.6; word-break: break-all; }
 .tags { display: flex; flex-wrap: wrap; margin-top: 6rpx; }
 .tag {
   font-size: 20rpx; color: #A5B494; border: 2rpx solid #A5B494;
@@ -62,9 +62,9 @@ export default {
 .ticket-review { margin-top: 14rpx; padding-top: 12rpx; border-top: 2rpx dashed #E6D6BA; }
 .ticket-review .bv-line { font-size: 27rpx; color: #7A5B47; }
 .ticket-stub {
-  position: relative; width: 150rpx; border-left: 3rpx dashed #D9C6A6;
+  position: relative; width: 132rpx; flex-shrink: 0; border-left: 3rpx dashed #D9C6A6;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 20rpx 10rpx;
+  padding: 20rpx 8rpx;
 }
 .notch {
   position: absolute; width: 30rpx; height: 30rpx; border-radius: 50%;
@@ -72,6 +72,6 @@ export default {
 }
 .notch.top { top: -20rpx; left: -18rpx; }
 .notch.bottom { bottom: -20rpx; left: -18rpx; }
-.stub-price { font-size: 30rpx; color: #C0654A; }
-.stub-code { margin-top: 10rpx; font-size: 20rpx; color: #D2BC96; transform: rotate(90deg); }
+.stub-price { font-size: 28rpx; color: #C0654A; }
+.stub-code { margin-top: 10rpx; font-size: 19rpx; color: #D2BC96; }
 </style>

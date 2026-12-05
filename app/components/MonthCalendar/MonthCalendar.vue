@@ -14,7 +14,7 @@
         @click="onTap(c)"
       >
         <template v-if="c.day">
-          <view class="ring" v-if="hasMark(c.date)">
+          <view class="ring" v-if="hasMark(c.date)" :class="stateOf(c.date)">
             <text class="daynum today" :class="{ today: c.isToday }">{{ c.day }}</text>
             <view class="dots">
               <view class="dot" v-for="(col, j) in colorsOf(c.date)" :key="'d' + j" :style="{ background: col }"></view>
@@ -50,6 +50,11 @@ export default {
   },
   methods: {
     hasMark(date) { return !!(this.marks && this.marks[date]) },
+    stateOf(date) {
+      const m = this.marks && this.marks[date]
+      if (!m || !m.state) return ''
+      return 'ring-' + m.state
+    },
     colorsOf(date) {
       const m = this.marks && this.marks[date]
       return m && m.colors && m.colors.length ? m.colors.slice(0, 3) : ['#9A6B45']
@@ -79,6 +84,9 @@ export default {
   border-radius: 50% 45% 52% 48% / 48% 52% 45% 55%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
+.ring-walked { border-color: #A5B494; background-color: rgba(165, 180, 148, 0.16); }
+.ring-missed { border-color: #C4B8A8; border-style: dashed; background-color: rgba(196, 184, 168, 0.12); }
+.ring-missed .daynum { color: #B3A595; }
 .daynum { font-size: 30rpx; }
 .daynum.today { color: #E09A66; }
 .dots { display: flex; }

@@ -6,10 +6,16 @@
       <view class="nb-head">
         <view class="nb-mark" :style="{ backgroundColor: cover.bg, color: cover.ink, borderColor: cover.ink }">{{ cover.mark }}</view>
         <view class="nb-title-box">
-          <text class="nb-sub">{{ typeLabel }} · {{ records.length }} 条</text>
+          <text class="nb-sub">{{ headLabel }} · {{ records.length }} 条</text>
         </view>
         <view class="flex1"></view>
         <view class="top-btn" @click="goSearch">搜</view>
+      </view>
+
+      <!-- 奶茶：记录 / 统计 -->
+      <view v-if="type === 'drink'" class="tabs">
+        <view class="tab" :class="{ on: drinkTab === 'list' }" @click="drinkTab = 'list'">记录</view>
+        <view class="tab" :class="{ on: drinkTab === 'stats' }" @click="drinkTab = 'stats'">统计</view>
       </view>
 
       <view v-if="listMode === 'checkin'" class="tabs">
@@ -18,18 +24,24 @@
         <view class="tab" :class="{ on: tab === 'status' }" @click="tab = 'status'">状态卡</view>
       </view>
 
+      <!-- 奶茶统计 -->
+      <template v-if="type === 'drink' && drinkTab === 'stats'">
+        <drink-stats :records="records"></drink-stats>
+      </template>
+
       <!-- 日历（日记 / 宠物打卡） -->
       <template v-if="listMode === 'calendar' || (listMode === 'checkin' && tab === 'walk')">
         <month-calendar
           :year="year"
           :month="month"
           :marks="marks"
+          :interactive="listMode === 'checkin'"
           @prev="prevMonth"
           @next="nextMonth"
           @select="onCalendarSelect"
         />
         <view class="cal-hint muted" v-if="listMode === 'calendar'">点日期写当天日记，画圈的日子有记录</view>
-        <view class="cal-hint muted" v-else>点日期看当天的打卡</view>
+        <view class="cal-hint muted" v-else>点日期直接切换「遛了 / 没遛」，绿圈是遛了，灰圈是没遛</view>
 
         <view v-if="selectedDate" class="day-box">
           <view class="day-head">
@@ -48,7 +60,24 @@
 
       <!-- 宠物体重 -->
       <template v-if="listMode === 'checkin' && tab === 'weight'">
-        <weight-chart :series="weightSeries"></weight-chart>
+        <weight-chart :series="weightSeries" :range="weightRange"></weight-chart>
+
+        <view class="range-box">
+          <view class="range-head">
+            <text class="range-title">体重基线（理想区间）</text>
+            <text class="range-state" v-if="weightRange">{{ weightRange.min }}–{{ weightRange.max }} kg</text>
+            <text class="range-state off" v-else>未设置</text>
+          </view>
+          <view class="range-row">
+            <input class="range-input" type="digit" :value="rangeDraft.min" placeholder="下限" @input="onRangeInput('min', $event)" />
+            <text class="range-tilde">~</text>
+            <input class="range-input" type="digit" :value="rangeDraft.max" placeholder="上限" @input="onRangeInput('max', $event)" />
+            <text class="range-unit">kg</text>
+            <view class="btn-hand mini range-save" @click="saveRange">保存</view>
+          </view>
+          <text class="muted range-tip">图上两条横虚线就是区间，曲线落在中间说明体重正常</text>
+        </view>
+
         <view v-if="otherPets.length" class="compare">
           <text class="compare-title">对比本子</text>
           <view class="chips">
@@ -102,8 +131,19 @@
         <view class="btn-hand export-btn" @click="exportTodo">导出清单图片</view>
       </template>
 
-      <!-- 缩略图倒序 -->
-      <template v-if="listMode === 'thumbs'">
+      <!-- 一行一条（观后感票 / 书签 / 播放器） -->
+      <template v-if="listMode === 'rows'">
+        <view v-if="!thumbList.length" class="empty">
+          <text class="empty-face">▤</text>
+          <text class="muted">这个本子还是空的，点右下角 ＋ 记一条</text>
+        </view>
+        <view class="row-cell" v-for="r in thumbList" :key="r.id" @click="openRecord(r)">
+          <record-card :record="r" :notebook="notebook"></record-card>
+        </view>
+      </template>
+
+      <!-- 缩略图倒序（奶茶 / 购物 / 食谱 / 旅行 / 自定义） -->
+      <template v-if="listMode === 'thumbs' && !(type === 'drink' && drinkTab === 'stats')">
         <view v-if="!thumbList.length" class="empty">
           <text class="empty-face">▤</text>
           <text class="muted">这个本子还是空的，点右下角 ＋ 记一条</text>
@@ -115,7 +155,7 @@
         </view>
       </template>
 
-      <view class="fab" @click="addRecord">＋</view>
+      <view class="fab" v-if="!(type === 'drink' && drinkTab === 'stats')" @click="addRecord">＋</view>
       <export-canvas ref="exporter"></export-canvas>
     </view>
   </view>
@@ -123,19 +163,21 @@
 
 <script>
 import { ensureReady, saveState } from '@/common/store.js'
-import { getType, typeLabel as labelOfType } from '@/common/schema.js'
+import { getType, fullLabel, kindLabel } from '@/common/schema.js'
 import { sortTodos, sortByOccurredDesc, filterByDate, localDateOf } from '@/common/sort.js'
 import { shiftMonth, todayStr } from '@/common/date.js'
 import { saveOrShareImage } from '@/common/share.js'
+import { walkStateByDate, toggleWalk, weightRangeOf, normalizeWeightRange, weightPointsOf, WALKED } from '@/common/pet.js'
 
 import MonthCalendar from '@/components/MonthCalendar/MonthCalendar.vue'
 import RecordCard from '@/components/RecordCard/RecordCard.vue'
 import NoteListCard from '@/components/NoteListCard/NoteListCard.vue'
 import WeightChart from '@/components/WeightChart/WeightChart.vue'
+import DrinkStats from '@/components/DrinkStats/DrinkStats.vue'
 import ExportCanvas from '@/components/ExportCanvas/ExportCanvas.vue'
 
 export default {
-  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, ExportCanvas },
+  components: { MonthCalendar, RecordCard, NoteListCard, WeightChart, DrinkStats, ExportCanvas },
   data() {
     return {
       notebookId: '',
@@ -147,7 +189,9 @@ export default {
       month: new Date().getMonth(),
       selectedDate: '',
       tab: 'walk',
-      compareIds: []
+      drinkTab: 'list',
+      compareIds: [],
+      rangeDraft: { min: '', max: '' }
     }
   },
   computed: {
@@ -155,7 +199,12 @@ export default {
       return this.notebook ? this.notebook.type : 'custom'
     },
     typeLabel() {
-      return labelOfType(this.type)
+      return fullLabel(this.type, this.notebook ? this.notebook.kind : '')
+    },
+    headLabel() {
+      if (!this.notebook) return ''
+      if (this.type === 'review' && this.notebook.kind) return kindLabel(this.type, this.notebook.kind)
+      return this.typeLabel
     },
     cover() {
       return getType(this.type).cover
@@ -165,13 +214,22 @@ export default {
     },
     marks() {
       const marks = {}
+      if (this.listMode === 'checkin') {
+        const states = walkStateByDate(this.records)
+        const self = this
+        Object.keys(states).forEach(function (d) {
+          marks[d] = {
+            state: states[d],
+            colors: [states[d] === WALKED ? '#A5B494' : '#C4B8A8']
+          }
+        })
+        return marks
+      }
       const self = this
       this.records.forEach(function (r) {
-        if (self.listMode === 'checkin' && (!r.data || r.data.subtype !== 'walk')) return
         const d = localDateOf(r)
         if (!marks[d]) marks[d] = { colors: [] }
-        const color = self.listMode === 'checkin' ? '#A5B494' : '#9A6B45'
-        if (marks[d].colors.indexOf(color) < 0) marks[d].colors.push(color)
+        if (marks[d].colors.indexOf('#9A6B45') < 0) marks[d].colors.push('#9A6B45')
       })
       return marks
     },
@@ -200,17 +258,20 @@ export default {
         return nb.type === 'pet' && nb.id !== self.notebookId
       })
     },
+    weightRange() {
+      return weightRangeOf(this.notebook)
+    },
     weightSeries() {
       const series = []
       series.push({
         name: this.notebook ? this.notebook.title : '本子',
-        points: this.pointsOf(this.notebookId)
+        points: this.weightPoints(this.notebookId)
       })
       const self = this
       this.compareIds.forEach(function (id) {
         const nb = (self.state.notebooks || []).filter(function (n) { return n.id === id })[0]
         if (!nb) return
-        series.push({ name: nb.title, points: self.pointsOf(id) })
+        series.push({ name: nb.title, points: self.weightPoints(id) })
       })
       return series
     }
@@ -239,29 +300,20 @@ export default {
         self.records = (res.state.records || []).filter(function (r) { return r.notebookId === self.notebookId })
         self.loaded = true
         if (!self.selectedDate) self.selectedDate = todayStr()
+        const rng = weightRangeOf(self.notebook)
+        self.rangeDraft = {
+          min: rng ? String(rng.min) : '',
+          max: rng ? String(rng.max) : ''
+        }
         uni.setNavigationBarTitle({ title: self.notebook.title })
       }).catch(function () {
         uni.showToast({ title: '数据读取失败', icon: 'none' })
       })
     },
-    pointsOf(nbId) {
+    weightPoints(nbId) {
       if (!this.state) return []
-      const out = []
-      ;(this.state.records || []).forEach(function (r) {
-        if (r.notebookId !== nbId) return
-        if (!r.data) return
-        // 体重曲线与状态卡共用数据源：两种情况都进曲线
-        const isWeight = r.data.subtype === 'weight'
-        const isStatus = r.data.subtype === 'status'
-        if (!isWeight && !isStatus) return
-        const v = Number(r.data.weight)
-        if (!isFinite(v) || r.data.weight === null || r.data.weight === '') return
-        const t = new Date(r.data.date || r.occurredAt || 0).getTime()
-        if (!isFinite(t)) return
-        out.push({ t: t, v: v })
-      })
-      out.sort(function (a, b) { return a.t - b.t })
-      return out
+      const recs = (this.state.records || []).filter(function (r) { return r.notebookId === nbId })
+      return weightPointsOf(recs)
     },
     prevMonth() {
       const m = shiftMonth(this.year, this.month, -1)
@@ -275,11 +327,28 @@ export default {
     },
     onCalendarSelect(date) {
       this.selectedDate = date
+      if (this.listMode === 'checkin') {
+        this.toggleWalkDay(date)
+        return
+      }
       if (this.listMode === 'calendar') {
         const hit = filterByDate(this.records, date)[0]
         if (hit) this.openRecord(hit)
         else this.openEditor({ date: date })
       }
+    },
+    // 点日历格子直接切换「遛了 / 没遛」，不用进编辑页
+    toggleWalkDay(date) {
+      const self = this
+      const res = toggleWalk(this.state.records, this.notebookId, date)
+      const st = this.state
+      st.records = res.records
+      saveState(st).then(function () {
+        self.load()
+        uni.showToast({ title: res.status === WALKED ? '已标记遛了' : '已标记没遛', icon: 'none' })
+      }).catch(function () {
+        uni.showToast({ title: '标记失败', icon: 'none' })
+      })
     },
     openRecord(r) {
       uni.navigateTo({ url: '/pages/record/record?recordId=' + r.id })
@@ -291,6 +360,7 @@ export default {
         return this.openEditor({ subtype: 'walk', date: this.selectedDate })
       }
       if (this.listMode === 'todo') return this.openEditor({})
+      if (this.type === 'review') return this.openEditor({ date: this.selectedDate, kind: this.notebook.kind })
       this.openEditor({ date: this.selectedDate })
     },
     addWeight() { this.openEditor({ subtype: 'weight' }) },
@@ -299,7 +369,30 @@ export default {
       let url = '/pages/editor/editor?notebookId=' + this.notebookId
       if (extra && extra.date) url += '&date=' + extra.date
       if (extra && extra.subtype) url += '&subtype=' + extra.subtype
+      if (extra && extra.kind) url += '&subtype=' + extra.kind
       uni.navigateTo({ url: url })
+    },
+    onRangeInput(which, e) {
+      this.rangeDraft[which] = e.detail.value
+    },
+    saveRange() {
+      const self = this
+      const rng = normalizeWeightRange(this.rangeDraft.min, this.rangeDraft.max)
+      if (!rng) {
+        uni.showToast({ title: '上下限要填两个不同的数', icon: 'none' })
+        return
+      }
+      const st = this.state
+      st.notebooks.forEach(function (nb) {
+        if (nb.id !== self.notebookId) return
+        nb.meta = Object.assign({}, nb.meta || {}, { weightMin: rng.min, weightMax: rng.max })
+      })
+      saveState(st).then(function () {
+        self.load()
+        uni.showToast({ title: '基线已保存', icon: 'none' })
+      }).catch(function () {
+        uni.showToast({ title: '保存失败', icon: 'none' })
+      })
     },
     toggleTodo(r) {
       const self = this
@@ -383,6 +476,7 @@ export default {
 .empty-face { font-size: 110rpx; color: #D2BC96; margin-bottom: 18rpx; }
 .grid2 { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .cell { width: 48.5%; margin-bottom: 20rpx; overflow: hidden; }
+.row-cell { margin-bottom: 6rpx; }
 .todo-box { margin-top: 16rpx; background-color: #FFFDF4; border: 3rpx solid #EFE2CA; border-radius: 24rpx; overflow: hidden; }
 .todo-tip { text-align: center; margin-top: 14rpx; }
 .export-btn { margin-top: 20rpx; }
@@ -394,6 +488,27 @@ export default {
   border-radius: 20rpx; padding: 6rpx 20rpx; margin: 0 12rpx 10rpx 0;
 }
 .chip.on { background-color: #A5B494; color: #FFFDF4; border-color: #A5B494; }
+
+/* 体重基线 */
+.range-box {
+  margin: 14rpx 0 6rpx; padding: 16rpx 18rpx;
+  background-color: #FBFDF4; border: 3rpx dashed #CBD6BF; border-radius: 20rpx;
+}
+.range-head { display: flex; align-items: baseline; justify-content: space-between; }
+.range-title { font-size: 24rpx; color: #7C8C6C; }
+.range-state { font-size: 22rpx; color: #A5B494; }
+.range-state.off { color: #C4B8A8; }
+.range-row { display: flex; align-items: center; margin-top: 12rpx; }
+.range-input {
+  width: 150rpx; height: 76rpx; line-height: 76rpx; text-align: center;
+  background-color: #FFFDF4; border: 3rpx solid #CBD6BF; border-radius: 14rpx;
+  font-size: 30rpx; color: #5F6B4F;
+}
+.range-tilde { margin: 0 12rpx; color: #A5B494; }
+.range-unit { margin-left: 8rpx; font-size: 23rpx; color: #A5B494; }
+.range-save { margin-left: auto; border-color: #A5B494; color: #7C8C6C; }
+.range-tip { display: block; font-size: 20rpx; margin-top: 8rpx; }
+
 .fab {
   position: fixed; right: 40rpx; bottom: 70rpx;
   width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
