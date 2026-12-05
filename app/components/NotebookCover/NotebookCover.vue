@@ -43,7 +43,7 @@
 </template>
 
 <script>
-import { coverOfNotebook } from '@/common/covers.js'
+import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
 import { fullLabel } from '@/common/schema.js'
 
 export default {
@@ -65,7 +65,13 @@ export default {
       return { type: this.typeKey, kind: this.kind, title: this.title }
     },
     c() {
-      return coverOfNotebook(this.nb)
+      const nb = this.nb
+      if (!nb) return coverOfNotebook(null)
+      // 显式读 coverText，改封面字时 computed 才会重算（否则只改同一个对象不会触发）
+      const text = normalizeCoverText(nb.coverText)
+      const cover = coverOfNotebook(nb)
+      if (text) cover.mark = text
+      return cover
     },
     displayTitle() {
       if (this.title) return this.title
@@ -101,9 +107,9 @@ export default {
   opacity: 0.9;
 }
 .nbc-board {
-  position: relative; width: 100%; height: 292rpx; overflow: hidden;
+  position: relative; width: 100%; height: 300rpx; overflow: hidden;
   border: 4rpx solid #9A6B45;
-  border-radius: 14rpx 36rpx 16rpx 32rpx / 32rpx 16rpx 36rpx 14rpx;
+  border-radius: 12rpx 30rpx 14rpx 28rpx / 28rpx 14rpx 30rpx 12rpx;
   box-shadow: 3rpx 6rpx 0 rgba(154, 107, 69, 0.16);
   display: flex; align-items: center; justify-content: center;
 }
@@ -147,31 +153,32 @@ export default {
 
 /* 胶带 */
 .nbc-tape {
-  position: absolute; top: 16rpx; left: -18rpx; width: 150rpx; height: 38rpx;
+  position: absolute; top: 14rpx; left: -16rpx; width: 120rpx; height: 30rpx;
   transform: rotate(-8deg); border-radius: 3rpx;
+  z-index: 1;
 }
 .nbc-mini .nbc-tape { width: 60rpx; height: 16rpx; top: 6rpx; }
 
 /* 封面标签 */
 .nbc-label {
-  position: relative; z-index: 2;
-  min-width: 150rpx; padding: 14rpx 22rpx;
-  border: 3rpx solid #9A6B45; border-radius: 10rpx 22rpx 12rpx 20rpx;
+  position: relative; z-index: 3;
+  min-width: 124rpx; padding: 12rpx 18rpx;
+  border: 3rpx solid #9A6B45; border-radius: 10rpx 20rpx 12rpx 18rpx;
   display: flex; align-items: center; justify-content: center;
   transform: rotate(-2.5deg);
   box-shadow: 2rpx 3rpx 0 rgba(154, 107, 69, 0.2);
 }
-.nbc-mark { font-size: 62rpx; line-height: 1.05; }
+.nbc-mark { font-size: 50rpx; line-height: 1.05; }
 .nbc-mini .nbc-label { min-width: 44rpx; padding: 2rpx 6rpx; border-width: 2rpx; box-shadow: none; }
 .nbc-mini .nbc-mark { font-size: 26rpx; }
 
 .nbc-doodle {
-  position: absolute; right: 16rpx; bottom: 44rpx; font-size: 34rpx; opacity: 0.45;
+  position: absolute; z-index: 2; right: 16rpx; bottom: 44rpx; font-size: 34rpx; opacity: 0.45;
   transform: rotate(-8deg);
 }
 .nbc-mini .nbc-doodle { display: none; }
 .nbc-type {
-  position: absolute; bottom: 10rpx; left: 0; right: 0; text-align: center;
+  position: absolute; z-index: 2; bottom: 10rpx; left: 0; right: 0; text-align: center;
   font-size: 20rpx; opacity: 0.75;
 }
 .nbc-mini .nbc-type { display: none; }
@@ -188,14 +195,14 @@ export default {
 
 /* 贴纸：让封面中间不空 */
 .nbc-sticker {
-  position: absolute; right: 20rpx; top: 26rpx;
+  position: absolute; z-index: 1; right: 20rpx; top: 26rpx;
   font-size: 34rpx; opacity: 0.42; transform: rotate(12deg);
 }
 
 .nbc-name {
-  margin-top: 14rpx; font-size: 29rpx; color: #6B4F3F;
+  margin-top: 10rpx; font-size: 25rpx; color: #6B4F3F;
   max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-.nbc-count { font-size: 21rpx; color: #D2BC96; margin-top: 2rpx; }
+.nbc-count { font-size: 19rpx; color: #D2BC96; margin-top: 2rpx; }
 .nbc-mini .nbc-name, .nbc-mini .nbc-count { display: none; }
 </style>

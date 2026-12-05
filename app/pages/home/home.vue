@@ -5,12 +5,12 @@
       <view class="doodle doodle-heart">♡</view>
 
       <view class="topbar">
+        <icon-btn type="search" @select="goSearch"></icon-btn>
         <view class="title-box">
           <text class="app-sub">{{ notebooks.length }} 个本子</text>
         </view>
         <view class="flex1"></view>
-        <view class="top-btn" @click="goSearch">搜</view>
-        <view class="top-btn" @click="goSettings">设</view>
+        <icon-btn type="more" @select="goSettings"></icon-btn>
       </view>
 
       <view v-if="migrationError" class="paper-card err-card">
@@ -35,6 +35,7 @@
           class="slot"
           v-for="(nb, i) in notebooks"
           :key="nb.id"
+          :style="slotStyle(nb, i)"
           :class="{ dragging: drag.active && drag.index === i, sorting: sortMode }"
           @click="openNotebook(nb)"
           @longpress="openMenu(nb, i)"
@@ -48,13 +49,13 @@
       </view>
 
       <view v-if="sortMode" class="sort-tip">
-        <text class="sort-text">拖动本子调整顺序，松手保存</text>
+        <text class="sort-text">按住本子拖动，松手保存顺序</text>
         <view class="btn-hand mini" @click="exitSort">完成</view>
       </view>
 
-      <view class="fab" @click="openPicker">＋</view>
+      <view class="fab" v-if="!sortMode && !showPicker" @click="openPicker">＋</view>
 
-      <view v-if="showPicker" class="mask" @click="showPicker = false">
+      <view v-if="showPicker" class="mask picker-mask" @click="showPicker = false">
         <view class="picker" @click.stop="noop">
           <view class="picker-title">新建本子，先选类型</view>
           <view class="type-grid">
@@ -76,9 +77,13 @@
         :title="prompt.title"
         :value="prompt.value"
         :placeholder="prompt.placeholder"
+        :second-label="prompt.coverLabel"
+        :second-value="prompt.coverValue"
         @cancel="prompt.visible = false"
         @confirm="onPromptConfirm"
       />
+
+      <app-ui ref="ui"></app-ui>
     </view>
   </view>
 </template>
@@ -88,12 +93,18 @@ import { ensureReady, retryReady, saveState, exportLegacyV2 } from '@/common/sto
 import { TYPE_ORDER, TYPES } from '@/common/schema.js'
 import { newId } from '@/common/util.js'
 import { nowISO } from '@/common/date.js'
+import { coverOfNotebook, normalizeCoverText } from '@/common/covers.js'
+import uiMixin from '@/common/ui-mixin.js'
 
 import PromptDialog from '@/components/PromptDialog/PromptDialog.vue'
 import NotebookCover from '@/components/NotebookCover/NotebookCover.vue'
+import IconBtn from '@/components/IconBtn/IconBtn.vue'
+
+const COLS = 3
 
 export default {
-  components: { PromptDialog, NotebookCover },
+  components: { PromptDialog, NotebookCover, IconBtn },
+  mixins: [uiMixin],
   data() {
     return {
       loaded: false,
@@ -103,13 +114,16 @@ export default {
       migrationError: '',
       showPicker: false,
       sortMode: false,
-      drag: { active: false, index: -1, startX: 0, startY: 0 },
+      drag: { active: false, index: -1, startX: 0, startY: 0, grabX: 0, grabY: 0, offsetX: 0, offsetY: 0, metrics: null },
+      flipMap: {},
       suppressClickUntil: 0,
       prompt: {
         visible: false,
         title: '',
         value: '',
-        placeholder: '',
+        placeholder: '本子名',
+        coverLabel: '封面字',
+        coverValue: '',
         action: null
       }
     }
@@ -160,27 +174,31 @@ export default {
     goSettings() { uni.navigateTo({ url: '/pages/settings/settings' }) },
     retryMigrate() {
       const self = this
-      uni.showLoading({ title: '正在重试' })
+      this.uiLoading('正在重试')
       retryReady().then(function (res) {
-        uni.hideLoading()
+        self.uiHideLoading()
         if (res && res.ok) {
           self.migrationError = ''
           self.state = res.state
           self.layState()
-          uni.showToast({ title: '迁移完成', icon: 'none' })
+          self.uiToast('迁移完成')
         } else {
-          uni.showToast({ title: '仍失败，旧数据还在', icon: 'none' })
+          self.uiToast('仍失败，旧数据还在')
         }
-      }).catch(function () { uni.hideLoading() })
+      }).catch(function () { self.uiHideLoading() })
     },
     exportLegacy() {
+      const self = this
       exportLegacyV2().then(function (path) {
-        uni.showModal({ title: '已导出旧数据', content: '文件：' + path + '\n可在手机文件管理的应用目录找到。', showCancel: false })
+        self.uiAlert({ title: '已导出旧数据', content: '文件：' + path + '\n可在手机文件管理的应用目录找到。' })
       }).catch(function (e) {
-        uni.showToast({ title: (e && e.message) || '导出失败', icon: 'none' })
+        self.uiToast((e && e.message) || '导出失败')
       })
     },
-    openPicker() { this.showPicker = true },
+    openPicker() {
+      if (this.sortMode) return
+      this.showPicker = true
+    },
     chooseType(t) {
       this.showPicker = false
       this.prompt = {
@@ -188,115 +206,229 @@ export default {
         title: '给「' + t.label + '」本子起个名字',
         value: t.label,
         placeholder: '本子名',
+        coverLabel: '封面字',
+        coverValue: t.cover.mark,
         action: { kind: 'create', type: t.key }
       }
     },
     openMenu(nb, i) {
       const self = this
       this.suppressClickUntil = Date.now() + 800
-      uni.showActionSheet({
-        itemList: ['重命名', '拖动排序', '删除本子'],
-        success(res) {
-          if (res.tapIndex === 0) self.startRename(nb)
-          else if (res.tapIndex === 1) self.sortMode = true
-          else self.confirmDelete(nb)
-        }
+      this.uiSheet({
+        title: nb.title,
+        items: [
+          { label: '改名字 / 封面字' },
+          { label: '拖动排序' },
+          { label: '删除本子', danger: true }
+        ]
+      }).then(function (index) {
+        if (index === 0) self.startRename(nb)
+        else if (index === 1) self.enterSort()
+        else if (index === 2) self.confirmDelete(nb)
       })
     },
     startRename(nb) {
       this.prompt = {
         visible: true,
-        title: '修改本子名',
+        title: '改本子名',
         value: nb.title,
         placeholder: '本子名',
+        coverLabel: '封面字',
+        coverValue: normalizeCoverText(nb.coverText) || coverOfNotebook(nb).mark,
         action: { kind: 'rename', id: nb.id }
       }
     },
-    onPromptConfirm(value) {
+    onPromptConfirm(value, cover) {
       const action = this.prompt.action
       this.prompt.visible = false
       if (!action) return
       const self = this
       const st = this.state
+      const coverText = normalizeCoverText(cover)
       if (action.kind === 'create') {
         const maxOrder = (st.notebooks || []).reduce(function (m, n) { return Math.max(m, n.order) }, -1)
-        st.notebooks.push({
+        const nb = {
           id: newId('nb'),
           type: action.type,
           title: value,
           order: maxOrder + 1,
           createdAt: nowISO()
-        })
+        }
+        if (coverText) nb.coverText = coverText
+        st.notebooks.push(nb)
       } else if (action.kind === 'rename') {
-        st.notebooks.forEach(function (n) { if (n.id === action.id) n.title = value })
+        st.notebooks.forEach(function (n) {
+          if (n.id !== action.id) return
+          n.title = value
+          if (coverText) n.coverText = coverText
+          else delete n.coverText
+        })
       }
       saveState(st).then(function () { self.layState() })
     },
     confirmDelete(nb) {
       const self = this
-      uni.showModal({
+      this.uiConfirm({
         title: '删除「' + nb.title + '」？',
         content: '本子里的 ' + (this.counts[nb.id] || 0) + ' 条记录会一起删掉，删了找不回来。',
-        confirmText: '删除', cancelText: '再想想', confirmColor: '#C0654A',
-        success(res) {
-          if (!res.confirm) return
-          const st = self.state
-          st.notebooks = st.notebooks.filter(function (n) { return n.id !== nb.id })
-          st.records = st.records.filter(function (r) { return r.notebookId !== nb.id })
-          st.notebooks.forEach(function (n, i) { n.order = i })
-          saveState(st).then(function () {
-            self.layState()
-            uni.showToast({ title: '已删除', icon: 'none' })
-          })
-        }
+        confirmText: '删除',
+        cancelText: '再想想',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return
+        const st = self.state
+        st.notebooks = st.notebooks.filter(function (n) { return n.id !== nb.id })
+        st.records = st.records.filter(function (r) { return r.notebookId !== nb.id })
+        st.notebooks.forEach(function (n, i) { n.order = i })
+        saveState(st).then(function () {
+          self.layState()
+          self.uiToast('已删除')
+        })
       })
+    },
+
+    // ---------------- 拖动排序 ----------------
+    enterSort() {
+      this.sortMode = true
+      this.flipMap = {}
+      this.drag = { active: false, index: -1, startX: 0, startY: 0, grabX: 0, grabY: 0, offsetX: 0, offsetY: 0, metrics: null }
+      this.uiToast('按住本子拖动，松手保存')
     },
     exitSort() {
       this.sortMode = false
-      this.drag = { active: false, index: -1, startX: 0, startY: 0 }
+      this.flipMap = {}
+      this.drag = { active: false, index: -1, startX: 0, startY: 0, grabX: 0, grabY: 0, offsetX: 0, offsetY: 0, metrics: null }
+    },
+    measureShelf(cb) {
+      const q = uni.createSelectorQuery().in(this)
+      q.selectAll('.slot').boundingClientRect()
+      q.exec(function (res) {
+        const slots = (res && res[0]) || []
+        if (slots.length < 2) { cb(null); return }
+        const cellW = Math.max(1, slots[1].left - slots[0].left)
+        const cellH = slots.length > COLS ? Math.max(1, slots[COLS].top - slots[0].top) : (slots[0].height + 20)
+        cb({ left: slots[0].left, top: slots[0].top, cellW: cellW, cellH: cellH })
+      })
+    },
+    measureSlotsById(cb) {
+      const self = this
+      const q = uni.createSelectorQuery().in(this)
+      q.selectAll('.slot').boundingClientRect()
+      q.exec(function (res) {
+        const arr = (res && res[0]) || []
+        const map = {}
+        arr.forEach(function (r, i) {
+          const nb = self.notebooks[i]
+          if (nb) map[nb.id] = r
+        })
+        cb(map)
+      })
     },
     onTouchStart(e, i) {
       if (!this.sortMode) return
       const t = e.touches && e.touches[0]
       if (!t) return
-      this.drag = { active: true, index: i, startX: t.clientX, startY: t.clientY }
+      const self = this
+      this.suppressClickUntil = Date.now() + 600
+      this.measureShelf(function (m) {
+        if (!m) return
+        self.suppressClickUntil = Date.now() + 600
+        const cx = m.left + (i % COLS) * m.cellW + m.cellW / 2
+        const cy = m.top + Math.floor(i / COLS) * m.cellH + m.cellH / 2
+        self.drag = {
+          active: true,
+          index: i,
+          startX: t.clientX,
+          startY: t.clientY,
+          grabX: t.clientX - cx,
+          grabY: t.clientY - cy,
+          offsetX: 0,
+          offsetY: 0,
+          metrics: m
+        }
+      })
     },
     onTouchMove(e) {
       if (!this.sortMode || !this.drag.active) return
-      if (e && e.preventDefault) e.preventDefault()
       const t = e.touches && e.touches[0]
       if (!t) return
-      const info = uni.getSystemInfoSync()
-      const cellW = info.windowWidth / 2
-      const cellH = cellW * 1.45
-      const dx = t.clientX - this.drag.startX
-      const dy = t.clientY - this.drag.startY
-      let target = this.drag.index + Math.round(dy / cellH) * 2 + Math.round(dx / cellW)
+      if (e.preventDefault) e.preventDefault()
+      const m = this.drag.metrics
+      if (!m) return
+      const desiredX = t.clientX - this.drag.grabX
+      const desiredY = t.clientY - this.drag.grabY
+      let col = Math.floor((desiredX - m.left) / m.cellW)
+      col = Math.max(0, Math.min(COLS - 1, col))
+      let row = Math.floor((desiredY - m.top) / m.cellH)
+      row = Math.max(0, row)
+      let target = row * COLS + col
       target = Math.max(0, Math.min(this.notebooks.length - 1, target))
-      if (target !== this.drag.index) {
-        const list = this.notebooks.slice()
-        const item = list.splice(this.drag.index, 1)[0]
+      if (target !== this.drag.index) this.reorderTo(target)
+      const idx = this.drag.index
+      const cx = m.left + (idx % COLS) * m.cellW + m.cellW / 2
+      const cy = m.top + Math.floor(idx / COLS) * m.cellH + m.cellH / 2
+      this.drag.offsetX = desiredX - cx
+      this.drag.offsetY = desiredY - cy
+    },
+    reorderTo(target) {
+      const self = this
+      const draggedId = this.notebooks[this.drag.index] ? this.notebooks[this.drag.index].id : ''
+      this.measureSlotsById(function (before) {
+        const list = self.notebooks.slice()
+        const item = list.splice(self.drag.index, 1)[0]
         list.splice(target, 0, item)
-        this.notebooks = list
-        this.drag.index = target
-        this.drag.startX = t.clientX
-        this.drag.startY = t.clientY
-      }
+        self.notebooks = list
+        self.drag.index = target
+        self.$nextTick(function () {
+          self.measureSlotsById(function (after) {
+            const flip = {}
+            Object.keys(before).forEach(function (id) {
+              if (id === draggedId) return
+              const a = after[id]
+              if (!a) return
+              const dx = before[id].left - a.left
+              const dy = before[id].top - a.top
+              if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) flip[id] = { dx: dx, dy: dy }
+            })
+            self.flipMap = flip
+            setTimeout(function () { self.flipMap = {} }, 30)
+          })
+        })
+      })
     },
     onTouchEnd() {
-      if (!this.sortMode || !this.drag.active) {
-        this.drag.active = false
-        return
-      }
+      if (!this.drag.active) return
       this.drag.active = false
+      this.drag.metrics = null
+      this.drag.offsetX = 0
+      this.drag.offsetY = 0
       const st = this.state
+      if (!st) return
       const orderMap = {}
       this.notebooks.forEach(function (n, i) { orderMap[n.id] = i })
       st.notebooks.forEach(function (n) {
         if (orderMap[n.id] !== undefined) n.order = orderMap[n.id]
       })
       st.notebooks.sort(function (a, b) { return a.order - b.order })
-      saveState(st).then(() => {})
+      saveState(st).then(function () {})
+    },
+    slotStyle(nb, i) {
+      if (this.drag.active && this.drag.index === i) {
+        return {
+          transform: 'translate3d(' + Math.round(this.drag.offsetX) + 'px,' + Math.round(this.drag.offsetY) + 'px,0) scale(1.05) rotate(-1.2deg)',
+          transition: 'none',
+          zIndex: 30,
+          position: 'relative'
+        }
+      }
+      const f = this.flipMap[nb.id]
+      if (f) {
+        return {
+          transform: 'translate3d(' + f.dx + 'px,' + f.dy + 'px,0)',
+          transition: 'transform 0.18s ease'
+        }
+      }
+      return {}
     }
   }
 }
@@ -304,16 +436,10 @@ export default {
 
 <style>
 .wrap { padding: 20rpx 24rpx 180rpx; }
-.topbar { display: flex; align-items: center; margin-bottom: 10rpx; }
-.title-box { display: flex; flex-direction: column; }
-.app-title { font-size: 40rpx; color: #6B4F3F; }
-.app-sub { font-size: 22rpx; color: #D2BC96; margin-top: 2rpx; }
+.topbar { display: flex; align-items: center; margin-bottom: 6rpx; }
+.title-box { display: flex; flex-direction: column; margin-left: 10rpx; }
+.app-sub { font-size: 22rpx; color: #D2BC96; }
 .flex1 { flex: 1; }
-.top-btn {
-  width: 58rpx; height: 58rpx; line-height: 54rpx; text-align: center;
-  border: 3rpx solid #D2BC96; color: #9A6B45; font-size: 26rpx;
-  border-radius: 40% 60% 55% 45% / 50% 45% 60% 50%; margin-left: 14rpx;
-}
 .err-card { border-color: #C0654A; }
 .err-title { font-size: 32rpx; color: #C0654A; }
 .err-text { margin-top: 8rpx; line-height: 1.6; }
@@ -321,40 +447,50 @@ export default {
 .half { flex: 1; margin: 0 8rpx; }
 .empty { display: flex; flex-direction: column; align-items: center; padding: 140rpx 0; }
 .empty-face { font-size: 120rpx; color: #D2BC96; margin-bottom: 20rpx; }
-.shelf { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 16rpx; }
-.slot { width: 48%; margin-bottom: 34rpx; display: flex; flex-direction: column; align-items: center; }
-.slot.dragging { transform: scale(1.04) rotate(-1deg); opacity: 0.92; }
+
+/* 三列瘦长书架 */
+.shelf { display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: 14rpx; }
+.slot {
+  width: 31.6%; margin-right: 1.4%; margin-bottom: 30rpx;
+  display: flex; flex-direction: column; align-items: center;
+  transition: transform 0.18s ease;
+}
+.slot:nth-child(3n) { margin-right: 0; }
+.slot.dragging { opacity: 0.96; }
+.slot.sorting .nbc-stage { animation: shelf-breathe 1.6s ease-in-out infinite; }
+@keyframes shelf-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.985); }
+}
+
 .sort-tip {
-  position: fixed; left: 24rpx; right: 24rpx; bottom: 40rpx; z-index: 20;
+  position: fixed; left: 24rpx; right: 24rpx; bottom: 56rpx; z-index: 60;
   display: flex; align-items: center; justify-content: space-between;
   background-color: #FFF7DE; border: 3rpx solid #9A6B45; border-radius: 24rpx;
   padding: 16rpx 22rpx;
+  box-shadow: 0 8rpx 24rpx rgba(92, 64, 51, 0.16);
 }
 .sort-text { font-size: 24rpx; color: #9A6B45; }
 .mini { font-size: 24rpx; padding: 8rpx 22rpx; }
 .fab {
-  position: fixed; right: 40rpx; bottom: 90rpx;
+  position: fixed; right: 40rpx; bottom: 90rpx; z-index: 40;
   width: 110rpx; height: 110rpx; line-height: 100rpx; text-align: center;
   background-color: #9A6B45; color: #FDF9F0; font-size: 56rpx;
   border-radius: 45% 55% 48% 52% / 52% 48% 55% 45%;
   box-shadow: 0 6rpx 20rpx rgba(92, 64, 51, 0.3);
 }
 .mask {
-  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 999;
-  background-color: rgba(60, 40, 30, 0.35);
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 900;
+  background-color: rgba(60, 40, 30, 0.38);
   display: flex; align-items: flex-end;
 }
 .picker {
   width: 100%; background-color: #FDF9F0;
-  border-radius: 34rpx 34rpx 0 0; padding: 28rpx 24rpx 50rpx;
+  border-radius: 34rpx 34rpx 0 0; padding: 28rpx 24rpx calc(50rpx + env(safe-area-inset-bottom));
+  border-top: 3rpx solid #C9B79A;
 }
 .picker-title { font-size: 32rpx; color: #6B4F3F; text-align: center; margin-bottom: 20rpx; }
 .type-grid { display: flex; flex-wrap: wrap; }
 .type-item { width: 25%; display: flex; flex-direction: column; align-items: center; margin-bottom: 24rpx; }
-.type-mark {
-  width: 96rpx; height: 96rpx; line-height: 92rpx; text-align: center;
-  border: 3rpx solid #D2BC96; border-radius: 22rpx 34rpx 20rpx 30rpx / 30rpx 20rpx 34rpx 22rpx;
-  font-size: 40rpx;
-}
 .type-label { margin-top: 8rpx; font-size: 23rpx; color: #6B4F3F; }
 </style>

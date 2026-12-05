@@ -189,6 +189,8 @@ export function normalizeState(raw) {
       createdAt: nb.createdAt || nowISO()
     }
     if (kind) out.kind = kind
+    const coverText = typeof nb.coverText === 'string' ? nb.coverText.replace(/\s+/g, '').slice(0, 2) : ''
+    if (coverText) out.coverText = coverText
     if (nb.meta && typeof nb.meta === 'object') out.meta = Object.assign({}, nb.meta)
     return out
   })
