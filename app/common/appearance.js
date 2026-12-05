@@ -121,3 +121,26 @@ export function coverArtOf(styleId, type) {
   const t = style.files[type] ? type : 'custom'
   return staticFileUrl('covers/' + style.files[t])
 }
+
+// 旅行路线波浪弧度：两档切换
+export const ROUTE_WAVES = [
+  { id: 'small', name: '小波浪', amp: 26 },
+  { id: 'large', name: '大波浪', amp: 44 }
+]
+export const DEFAULT_ROUTE_WAVE = 'large'
+const K_ROUTE_WAVE = 'app_route_wave'
+
+export function routeWaveById(id) {
+  for (let i = 0; i < ROUTE_WAVES.length; i++) {
+    if (ROUTE_WAVES[i].id === id) return ROUTE_WAVES[i]
+  }
+  return ROUTE_WAVES[1]
+}
+
+export function waveAmpOf(id) { return routeWaveById(id).amp }
+export function getRouteWaveId() { return readKey(K_ROUTE_WAVE, DEFAULT_ROUTE_WAVE) }
+export function setRouteWaveId(id) {
+  const w = routeWaveById(id)
+  writeKey(K_ROUTE_WAVE, w.id)
+  return w.id
+}

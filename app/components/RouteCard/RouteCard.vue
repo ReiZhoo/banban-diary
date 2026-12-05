@@ -209,7 +209,6 @@ export default {
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
     },
     routeSegments() {
-      const A = 44
       const verts = []
       this.gridLayout.segments.forEach(function (s, si) {
         const dx = s.x2 - s.x1
@@ -218,6 +217,7 @@ export default {
         const nx = -dy / len
         const ny = dx / len
         const sign = si % 2 === 0 ? 1 : -1
+        const A = si % 2 === 0 ? 44 : 26
         function at (t, off) {
           return { x: s.x1 + dx * t + nx * off, y: s.y1 + dy * t + ny * off }
         }

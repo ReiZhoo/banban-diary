@@ -126,7 +126,7 @@ export default {
   onShow() {
     this.syncTheme()
     const self = this
-    self.appVersion = '2.4.21'
+    self.appVersion = '2.4.22'
     ensureReady().then(function (res) {
       if (res && res.ok) self.state = res.state
     })
@@ -236,6 +236,10 @@ export default {
 
 /* 主题选择 */
 /* 主题色 */
+  flex: 1; text-align: center; padding: 16rpx 0; margin-right: 16rpx;
+  border: 3rpx solid var(--muted, #D2BC96); border-radius: 16rpx;
+  font-size: 26rpx; color: var(--ink-soft, #9A7B5E);
+}
 .color-grid { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
 .color-item { width: 33.3%; display: flex; flex-direction: column; align-items: center; margin-bottom: 18rpx; }
 .color-dot {
