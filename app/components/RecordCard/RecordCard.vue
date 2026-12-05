@@ -4,7 +4,7 @@
     <receipt-card v-else-if="type === 'shopping'" :record="record" :notebook="notebook" :mode="mode"></receipt-card>
     <drink-tag-card v-else-if="type === 'drink'" :record="record" :notebook="notebook" :mode="mode"></drink-tag-card>
     <ticket-card v-else-if="type === 'review' && kind === 'film'" :record="record" :notebook="notebook" :mode="mode"></ticket-card>
-    <bookmark-card v-else-if="type === 'review' && kind === 'book'" :record="record" :notebook="notebook" :mode="mode"></bookmark-card>
+    <book-spread-card v-else-if="type === 'review' && kind === 'book'" :record="record" :notebook="notebook" :mode="mode"></book-spread-card>
     <player-card v-else-if="type === 'review'" :record="record" :notebook="notebook" :mode="mode"></player-card>
     <pet-card v-else-if="type === 'pet'" :record="record" :notebook="notebook" :mode="mode"></pet-card>
     <route-card v-else-if="type === 'travel'" :record="record" :notebook="notebook" :mode="mode"></route-card>
@@ -21,7 +21,7 @@ import DiaryCard from '@/components/DiaryCard/DiaryCard.vue'
 import ReceiptCard from '@/components/ReceiptCard/ReceiptCard.vue'
 import DrinkTagCard from '@/components/DrinkTagCard/DrinkTagCard.vue'
 import TicketCard from '@/components/TicketCard/TicketCard.vue'
-import BookmarkCard from '@/components/BookmarkCard/BookmarkCard.vue'
+import BookSpreadCard from '@/components/BookSpreadCard/BookSpreadCard.vue'
 import PlayerCard from '@/components/PlayerCard/PlayerCard.vue'
 import MenuCard from '@/components/MenuCard/MenuCard.vue'
 import PetCard from '@/components/PetCard/PetCard.vue'
@@ -30,7 +30,7 @@ import GenericCard from '@/components/GenericCard/GenericCard.vue'
 import NoteListCard from '@/components/NoteListCard/NoteListCard.vue'
 
 export default {
-  components: { DiaryCard, ReceiptCard, DrinkTagCard, TicketCard, BookmarkCard, PlayerCard, MenuCard, PetCard, RouteCard, GenericCard, NoteListCard },
+  components: { DiaryCard, ReceiptCard, DrinkTagCard, TicketCard, BookSpreadCard, PlayerCard, MenuCard, PetCard, RouteCard, GenericCard, NoteListCard },
   name: 'RecordCard',
   props: {
     record: { type: Object, default: function () { return {} } },

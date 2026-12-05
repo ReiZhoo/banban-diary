@@ -285,4 +285,34 @@ page {
 .jv-cat,
 .jv-tape,
 .journal-head-line { display: none !important; }
+
+/* 记录卡片长文本省略：最多 4 行，超出显示省略号 */
+.card-diary .bv-text,
+.card-receipt .bv-text,
+.card-ticket .bv-text,
+.card-bookmark .bv-text,
+.card-book .bv-text,
+.card-player .bv-text,
+.card-pet .bv-text,
+.card-menu .bv-text,
+.card-drink .bv-text,
+.card-note .bv-text,
+.card-generic .bv-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.card-diary .bv-line,
+.card-receipt .bv-line,
+.card-ticket .bv-line,
+.card-bookmark .bv-line,
+.card-book .bv-line,
+.card-player .bv-line,
+.card-pet .bv-line,
+.card-menu .bv-line,
+.card-drink .bv-line,
+.card-note .bv-line,
+.card-generic .bv-line { overflow: hidden; word-break: break-word; }
 </style>
