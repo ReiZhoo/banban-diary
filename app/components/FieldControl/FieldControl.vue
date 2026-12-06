@@ -75,19 +75,26 @@
       </picker>
     </view>
     <view v-else-if="kind === 'select'" class="fc-select-box">
-      <view class="fc-chips">
-        <view
-          class="fc-chip"
-          v-for="o in field.options"
-          :key="o"
-          :class="{ on: value === o }"
-          @click="toggleSelect(o)"
-        >
-          <text>{{ o }}</text>
-          <text v-if="field.allowCustom" class="fc-chip-x" @click.stop="removeOption(o)">✕</text>
+      <view class="fc-select-head">
+        <view class="fc-chips">
+          <text v-if="!field.options.length" class="fc-tags-empty">还没有标签，点「编辑」添加</text>
+          <view
+            class="fc-chip"
+            v-for="o in field.options"
+            :key="o"
+            :class="{ on: value === o }"
+            @click="toggleSelect(o)"
+          >
+            <text>{{ o }}</text>
+            <text v-if="field.allowCustom && tagEditing" class="fc-chip-x" @click.stop="removeOption(o)">✕</text>
+          </view>
+        </view>
+        <view v-if="field.allowCustom && tagEditing" class="fc-edit-btn reset" @click="$emit('custom-reset')">恢复预设</view>
+        <view v-if="field.allowCustom" class="fc-edit-btn" @click="tagEditing = !tagEditing">
+          {{ tagEditing ? '完成' : '编辑' }}
         </view>
       </view>
-      <view class="fc-check-add" v-if="field.allowCustom">
+      <view class="fc-check-add" v-if="field.allowCustom && tagEditing">
         <input
           class="fc-input fc-check-input"
           :value="customDraft"
@@ -158,7 +165,7 @@ export default {
     suggestions: { type: Array, default: function () { return [] } }
   },
   data() {
-    return { draft: '', customDraft: '' }
+    return { draft: '', customDraft: '', tagEditing: false }
   },
   computed: {
     kind() { return this.field.kind },
@@ -291,6 +298,11 @@ export default {
 }
 .fc-chip.on { background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); border-color: var(--primary, #9A6B45); }
 .fc-chip-x { margin-left: 8rpx; font-size: 20rpx; opacity: 0.85; }
+.fc-select-head { display: flex; align-items: flex-start; }
+.fc-select-head .fc-chips { flex: 1; min-width: 0; }
+.fc-edit-btn.reset { color: var(--muted, #D2BC96); margin-right: 6rpx; }
+.fc-tags-empty { font-size: 22rpx; color: var(--muted, #D2BC96); }
+.fc-edit-btn { flex-shrink: 0; margin-left: 12rpx; padding: 4rpx 14rpx; font-size: 22rpx; color: var(--primary, #9A6B45); border-bottom: 2rpx dashed var(--muted, #D2BC96); }
 .fc-bool { display: flex; align-items: center; }
 .fc-toggle {
   position: relative; width: 92rpx; height: 50rpx; border-radius: 26rpx;

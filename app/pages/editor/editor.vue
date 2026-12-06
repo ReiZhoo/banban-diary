@@ -100,6 +100,7 @@
           @input="setValue(f.key, $event)"
           @custom-add="onCustomOption(f, $event)"
           @custom-remove="removeCustomOption(f, $event)"
+          @custom-reset="resetCategories(f)"
         ></field-control>
       </view>
 
@@ -329,6 +330,10 @@ export default {
         this.customCategories = this.customCategories.filter(function (v) { return v !== text })
       }
       if (this.form[field.key] === text) this.setValue(field.key, '')
+      this.persistCategories()
+    },
+    resetCategories(field) {
+      this.hiddenCategories = []
       this.persistCategories()
     },
     persistCategories() {
