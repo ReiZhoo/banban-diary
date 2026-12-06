@@ -39,3 +39,22 @@ export function buildForTodoList(records, notebook) {
 export function hasBlocksContent(value) {
   return normalizeBlocks(value).length > 0
 }
+
+// 日记整天：把当天的多条记录竖向拼成一张图
+export function buildForDay(records, notebook, opts) {
+  const list = arrayOf(records)
+  const parts = list.map(function (r) { return buildExport(r, notebook, opts || {}) })
+  const width = parts.length ? parts[0].width : 750
+  const gap = 24
+  let y = 0
+  const ops = []
+  parts.forEach(function (part, i) {
+    part.ops.forEach(function (op) {
+      const c = Object.assign({}, op)
+      c.y = (c.y || 0) + y
+      ops.push(c)
+    })
+    y += part.height + (i < parts.length - 1 ? gap : 0)
+  })
+  return { width: width, height: y, ops: ops }
+}

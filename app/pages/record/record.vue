@@ -31,7 +31,7 @@ import { ensureReady, saveState } from '@/common/store.js'
 import { fullLabel } from '@/common/schema.js'
 import { shortDayText } from '@/common/card-helpers.js'
 import { saveOrShareImage } from '@/common/share.js'
-import { sortTodos } from '@/common/sort.js'
+import { sortTodos, sortDayRecords, localDateOf } from '@/common/sort.js'
 import uiMixin from '@/common/ui-mixin.js'
 
 import RecordCard from '@/components/RecordCard/RecordCard.vue'
@@ -111,9 +111,31 @@ export default {
         this.exportTodoList()
         return
       }
+      // 日记：导出当天所有记录拼成的一张图
+      if (this.notebook.type === 'diary') {
+        this.exportDiaryDay()
+        return
+      }
       const self = this
       this.uiLoading('正在生成图片')
       this.$refs.exporter.exportRecord(this.record, this.notebook).then(function (path) {
+        self.uiHideLoading()
+        saveOrShareImage(path)
+      }).catch(function (e) {
+        self.uiHideLoading()
+        self.uiAlert({ title: '导出失败', content: String((e && e.message) || e) })
+      })
+    },
+    exportDiaryDay() {
+      const self = this
+      const day = localDateOf(this.record)
+      const list = (this.state.records || []).filter(function (r) {
+        return r.notebookId === self.record.notebookId && localDateOf(r) === day
+      })
+      const sorted = sortDayRecords(list)
+      if (!sorted.length) sorted.push(this.record)
+      this.uiLoading('正在生成图片')
+      this.$refs.exporter.exportDay(sorted, this.notebook).then(function (path) {
         self.uiHideLoading()
         saveOrShareImage(path)
       }).catch(function (e) {

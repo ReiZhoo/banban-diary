@@ -11,6 +11,7 @@
         class="cell"
         v-for="(c, i) in cells"
         :key="'c' + i"
+        :class="{ selected: c.date === selected }"
         @click="onTap(c)"
       >
         <template v-if="c.day">
@@ -35,7 +36,8 @@ export default {
   props: {
     year: { type: Number, default: 2026 },
     month: { type: Number, default: 0 },
-    marks: { type: Object, default: function () { return {} } }
+    marks: { type: Object, default: function () { return {} } },
+    selected: { type: String, default: '' }
   },
   data() {
     return { dows: ['一', '二', '三', '四', '五', '六', '日'] }
@@ -89,6 +91,8 @@ export default {
 .ring-missed .daynum { color: #B3A595; }
 .daynum { font-size: 30rpx; }
 .daynum.today { color: var(--accent, #E09A66); }
+.cell.selected .daynum { background-color: var(--primary, #9A6B45); color: #fff; border-radius: 50%; width: 52rpx; height: 52rpx; line-height: 52rpx; text-align: center; }
+.cell.selected .ring { border-color: var(--primary, #9A6B45); }
 .dots { display: flex; }
 .dot { width: 10rpx; height: 10rpx; border-radius: 50%; margin: 0 3rpx; margin-top: 4rpx; }
 </style>

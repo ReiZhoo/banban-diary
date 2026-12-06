@@ -175,6 +175,20 @@ export default {
       return this.typeKey === 'review' && this.subtype === 'music'
     },
     // 奶茶名 / 店名的历史候选
+    shoppingShops() {
+      const st = this.state
+      if (!st || this.typeKey !== 'shopping') return []
+      const nbMap = {}
+      ;(st.notebooks || []).forEach(function (nb) { nbMap[nb.id] = nb })
+      const out = []
+      ;(st.records || []).forEach(function (r) {
+        const nb = nbMap[r.notebookId]
+        if (!nb || nb.type !== 'shopping') return
+        const shop = r.data && r.data.shop ? String(r.data.shop).trim() : ''
+        if (shop && out.indexOf(shop) < 0) out.push(shop)
+      })
+      return out
+    },
     drinkHistory() {
       const st = this.state
       if (!st || this.typeKey !== 'drink') return { names: [], shops: [] }

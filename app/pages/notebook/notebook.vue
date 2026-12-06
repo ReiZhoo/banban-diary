@@ -43,6 +43,7 @@
           :year="year"
           :month="month"
           :marks="marks"
+          :selected="selectedDate"
           :interactive="listMode === 'checkin'"
           @prev="prevMonth"
           @next="nextMonth"
@@ -56,6 +57,7 @@
           <view class="day-head">
             <text class="day-title">{{ selectedDate }}</text>
             <view class="flex1"></view>
+            <view class="btn-hand mini" v-if="type === 'diary' && dayRecords.length" @click="exportDay">导出当天</view>
             <view class="btn-hand mini" @click="addRecord">＋ 记一条</view>
           </view>
           <view v-if="!dayRecords.length" class="empty small">
@@ -113,7 +115,7 @@
           <view class="btn-hand mini" @click="addWeight">＋ 记体重</view>
         </view>
         <view v-if="!weightRecords.length" class="empty small"><text class="muted">还没有体重记录</text></view>
-        <view v-for="r in weightRecords" :key="r.id" @click="openRecord(r)">
+        <view v-for="r in weightRecords" :key="r.id" @click="onRecordTap(r)">
           <record-card :record="r" :notebook="notebook"></record-card>
         </view>
       </template>
@@ -126,7 +128,7 @@
           <view class="btn-hand mini" @click="addStatus">＋ 更新状态</view>
         </view>
         <view v-if="!statusRecords.length" class="empty small"><text class="muted">还没有状态卡</text></view>
-        <view v-for="r in statusRecords" :key="r.id" @click="openRecord(r)">
+        <view v-for="r in statusRecords" :key="r.id" @click="onRecordTap(r)">
           <record-card :record="r" :notebook="notebook"></record-card>
         </view>
       </template>
@@ -154,7 +156,7 @@
           <text class="empty-face">▤</text>
           <text class="muted">这个本子还是空的，点右下角 ＋ 记一条</text>
         </view>
-        <view class="row-cell" v-for="r in thumbList" :key="r.id" @click="openRecord(r)">
+        <view class="row-cell" v-for="r in thumbList" :key="r.id" @click="onRecordTap(r)">
           <record-card :record="r" :notebook="notebook"></record-card>
         </view>
       </template>
@@ -165,9 +167,11 @@
           <text class="empty-face">▤</text>
           <text class="muted">这个本子还是空的，点右下角 ＋ 记一条</text>
         </view>
-        <view class="grid2">
-          <view class="cell" v-for="r in thumbList" :key="r.id" @click="openRecord(r)">
-            <record-card :record="r" :notebook="notebook" mode="thumb"></record-card>
+        <view class="masonry">
+          <view class="mcol" v-for="(col, ci) in thumbColumns" :key="'mc' + ci">
+            <view class="cell" v-for="r in col" :key="r.id" @click="onRecordTap(r)">
+              <record-card :record="r" :notebook="notebook" mode="thumb"></record-card>
+            </view>
           </view>
         </view>
       </template>
@@ -277,6 +281,23 @@ export default {
     todoList() {
       return sortTodos(this.records)
     },
+    thumbColumns() {
+      const cols = [[], []]
+      const heights = [0, 0]
+      const self = this
+      this.thumbList.forEach(function (r) {
+        const idx = heights[0] <= heights[1] ? 0 : 1
+        cols[idx].push(r)
+        heights[idx] += self.thumbWeight(r)
+      })
+      return cols
+    },
+    thumbWeight(r) {
+      const d = (r && r.data) || {}
+      if (this.type === 'shopping') return 120 + ((d.items || []).length * 56)
+      if (d.content && d.content.length) return 160 + (d.content.length * 24)
+      return 220
+    },
     thumbList() {
       return sortByOccurredDesc(this.records)
     },
@@ -367,11 +388,6 @@ export default {
         this.toggleWalkDay(date)
         return
       }
-      if (this.listMode === 'calendar') {
-        const hit = filterByDate(this.records, date)[0]
-        if (hit) this.openRecord(hit)
-        else this.openEditor({ date: date })
-      }
     },
     // 点日历格子直接切换「遛了 / 没遛」，不用进编辑页
     toggleWalkDay(date) {
@@ -422,6 +438,13 @@ export default {
     // 长按之后如果系统又补发一次 click，别顺手把编辑页推开
     justLongPressed() {
       return this.longPressedAt && Date.now() - this.longPressedAt < 700
+    },
+    onRecordTap(r) {
+      if (this.type === 'pet') this.openEditRecord(r)
+      else this.openRecord(r)
+    },
+    openEditRecord(r) {
+      uni.navigateTo({ url: '/pages/editor/editor?notebookId=' + this.notebookId + '&recordId=' + r.id })
     },
     openRecord(r) {
       uni.navigateTo({ url: '/pages/record/record?recordId=' + r.id })
@@ -484,6 +507,21 @@ export default {
       const i = this.compareIds.indexOf(id)
       if (i >= 0) this.compareIds.splice(i, 1)
       else this.compareIds.push(id)
+    },
+    exportDay() {
+      const self = this
+      if (!this.dayRecords.length) {
+        this.uiToast('这一天还没有记录')
+        return
+      }
+      this.uiLoading('正在生成图片')
+      this.$refs.exporter.exportDay(this.dayRecords, this.notebook).then(function (path) {
+        self.uiHideLoading()
+        saveOrShareImage(path)
+      }).catch(function (e) {
+        self.uiHideLoading()
+        self.uiAlert({ title: '导出失败', content: String((e && e.message) || e) })
+      })
     },
     exportTodo() {
       const self = this
@@ -579,7 +617,8 @@ export default {
 .empty { display: flex; flex-direction: column; align-items: center; padding: 120rpx 0; }
 .empty.small { padding: 40rpx 0; }
 .empty-face { font-size: 110rpx; color: var(--muted, #D2BC96); margin-bottom: 18rpx; }
-.grid2 { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.masonry { display: flex; justify-content: space-between; align-items: flex-start; }
+.mcol { width: 48.5%; }
 .cell { width: 48.5%; margin-bottom: 20rpx; overflow: hidden; }
 .row-cell { margin-bottom: 6rpx; }
 .todo-box { margin-top: 16rpx; background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 24rpx; overflow: hidden; }

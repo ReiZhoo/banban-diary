@@ -10,6 +10,7 @@
           :year="calYear"
           :month="calMonth"
           :marks="emptyMarks"
+          :selected="draftDate"
           @prev="shift(-1)"
           @next="shift(1)"
           @select="pickDate"

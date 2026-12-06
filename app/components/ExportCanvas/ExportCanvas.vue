@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { buildForRecord, buildForTodoList, collectImages } from '@/common/export/index.js'
+import { buildForRecord, buildForTodoList, buildForDay, collectImages } from '@/common/export/index.js'
 import { paint, scaleOps } from '@/common/export/draw.js'
 import { resolvePath } from '@/common/store.js'
 
@@ -24,6 +24,17 @@ export default {
       const self = this
       return this.prepare(collectImages(record)).then(function (sizes) {
         return self.draw(buildForRecord(record, notebook, { imageSizes: sizes }))
+      })
+    },
+    // 日记：当天全部记录拼成一张
+    exportDay(records, notebook) {
+      const self = this
+      const paths = []
+      ;(records || []).forEach(function (r) {
+        collectImages(r).forEach(function (p) { if (paths.indexOf(p) < 0) paths.push(p) })
+      })
+      return this.prepare(paths).then(function (sizes) {
+        return self.draw(buildForDay(records, notebook, { imageSizes: sizes }))
       })
     },
     // 待办：整张清单

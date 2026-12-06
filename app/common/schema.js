@@ -55,7 +55,7 @@ export const TYPES = {
     card: 'ReceiptCard',
     cover: { bg: '#F6E7D2', ink: '#9A6B45', mark: '购' },
     fields: [
-      { key: 'shop', label: '店名/渠道', kind: 'text', required: true, placeholder: '线上或线下店名' },
+      { key: 'shop', label: '店名/渠道', kind: 'text', required: true, placeholder: '线上或线下店名', suggest: 'shopNames' },
       { key: 'purchased_at', label: '购物日期', kind: 'datetime', required: true },
       { key: 'category', label: '分类标签', kind: 'select', options: CATEGORY_OPTIONS },
       { key: 'note', label: '小票备注', kind: 'longtext', placeholder: '备注印在小票底部' },
@@ -67,7 +67,8 @@ export const TYPES = {
           { key: 'price', label: '价格', kind: 'money' },
           { key: 'rating', label: '评价', kind: 'text' },
           { key: 'repurchase', label: '是否回购', kind: 'bool' },
-          { key: 'stockpile', label: '是否囤货', kind: 'bool' }
+          { key: 'stockpile', label: '是否囤货', kind: 'bool' },
+          { key: 'tags', label: '标签', kind: 'checks', options: [], allowCustom: true, placeholder: '自定义标签' }
         ]
       }
     ]
@@ -139,7 +140,7 @@ export const TYPES = {
     subtypes: {
       walk: { label: '遛狗打卡', fields: ['date', 'duration', 'place', 'photo'], required: ['date'] },
       weight: { label: '体重', fields: ['date', 'weight'], required: ['date', 'weight'] },
-      status: { label: '状态卡', fields: ['health'], required: [] }
+      status: { label: '状态卡', fields: ['date', 'health'], required: [] }
     },
     defaultSubtype: 'walk',
     fields: [
@@ -302,6 +303,7 @@ export function defaultData(typeKey, subtype) {
   if (typeKey === 'diary') {
     data.date = todayStr()
     data.time = fmtTime(new Date())
+    data.next_day = false
   }
   if (typeKey === 'todo') data.done = false
   return data
