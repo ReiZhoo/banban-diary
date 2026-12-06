@@ -1,4 +1,4 @@
-# ---------- HBuilderX ----------
+﻿# ---------- HBuilderX ----------
 # 编译产物 / 真机基座临时文件，每次打包都会重新生成，不要入库
 unpackage/
 .hbuilderx/
@@ -38,3 +38,5 @@ diary-*.html
 
 # ---------- 单测输出 ----------
 tools/test/result.json
+
+tmp/
