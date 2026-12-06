@@ -13,11 +13,10 @@
             <text class="item-name">{{ it.name }}</text>
             <text class="item-price" v-if="it.price !== null && it.price !== undefined && it.price !== ''">{{ moneyText(it.price) }}</text>
           </view>
-          <view class="item-sub" v-if="hasText(it.qty) || hasText(it.rating) || it.repurchase || it.stockpile || (it.tags && it.tags.length)">
+          <view class="item-sub" v-if="hasText(it.qty) || hasText(it.rating) || it.repurchase || it.stockpile">
             <text class="qty" v-if="hasText(it.qty)">×{{ numberText(it.qty) }}</text>
             <text class="rating" v-if="hasText(it.rating)">{{ it.rating }}</text>
             <text class="chip" v-if="it.repurchase">回购</text>
-          <text class="chip" v-for="(t, ti) in (it.tags || [])" :key="ti">{{ t }}</text>
             <text class="chip" v-if="it.stockpile">囤货</text>
           </view>
         </view>

@@ -57,7 +57,7 @@ export const TYPES = {
     fields: [
       { key: 'shop', label: '店名/渠道', kind: 'text', required: true, placeholder: '线上或线下店名', suggest: 'shopNames' },
       { key: 'purchased_at', label: '购物日期', kind: 'datetime', required: true },
-      { key: 'category', label: '分类标签', kind: 'select', options: CATEGORY_OPTIONS },
+      { key: 'category', label: '分类标签', kind: 'select', options: CATEGORY_OPTIONS, allowCustom: true },
       { key: 'note', label: '小票备注', kind: 'longtext', placeholder: '备注印在小票底部' },
       {
         key: 'items', label: '商品行', kind: 'items', required: true,
@@ -67,8 +67,7 @@ export const TYPES = {
           { key: 'price', label: '价格', kind: 'money' },
           { key: 'rating', label: '评价', kind: 'text' },
           { key: 'repurchase', label: '是否回购', kind: 'bool' },
-          { key: 'stockpile', label: '是否囤货', kind: 'bool' },
-          { key: 'tags', label: '标签', kind: 'checks', options: [], allowCustom: true, placeholder: '自定义标签' }
+          { key: 'stockpile', label: '是否囤货', kind: 'bool' }
         ]
       }
     ]

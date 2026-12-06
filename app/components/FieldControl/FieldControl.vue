@@ -74,14 +74,30 @@
         <view class="fc-time-box">{{ value || '选择时间' }}</view>
       </picker>
     </view>
-    <view v-else-if="kind === 'select'" class="fc-chips">
-      <view
-        class="fc-chip"
-        v-for="o in field.options"
-        :key="o"
-        :class="{ on: value === o }"
-        @click="toggleSelect(o)"
-      >{{ o }}</view>
+    <view v-else-if="kind === 'select'" class="fc-select-box">
+      <view class="fc-chips">
+        <view
+          class="fc-chip"
+          v-for="o in field.options"
+          :key="o"
+          :class="{ on: value === o }"
+          @click="toggleSelect(o)"
+        >
+          <text>{{ o }}</text>
+          <text v-if="isCustomOption(o)" class="fc-chip-x" @click.stop="removeOption(o)">✕</text>
+        </view>
+      </view>
+      <view class="fc-check-add" v-if="field.allowCustom">
+        <input
+          class="fc-input fc-check-input"
+          :value="customDraft"
+          placeholder="自定义标签"
+          :maxlength="12"
+          @input="onCustomInput"
+          @confirm="emitCustomOption"
+        />
+        <view class="fc-add-btn" @click="emitCustomOption">加入</view>
+      </view>
     </view>
     <view v-else-if="kind === 'multi'" class="fc-chips">
       <view
@@ -235,6 +251,19 @@ export default {
     removeCustomCheck(name) {
       const list = (Array.isArray(this.value) ? this.value : []).filter(function (v) { return v !== name })
       this.emit(list)
+    },
+    // 单选字段的自定义选项（如购物分类标签）
+    isCustomOption(name) {
+      return (this.field.customOptions || []).indexOf(name) >= 0
+    },
+    removeOption(name) {
+      this.$emit('custom-remove', name)
+    },
+    emitCustomOption() {
+      const text = String(this.customDraft || '').trim()
+      if (!text) return
+      this.customDraft = ''
+      this.$emit('custom-add', text)
     }
   }
 }

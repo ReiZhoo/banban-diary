@@ -98,6 +98,8 @@
           :value="form[f.key]"
           :suggestions="suggestionsFor(f)"
           @input="setValue(f.key, $event)"
+          @custom-add="onCustomOption(f, $event)"
+          @custom-remove="removeCustomOption(f, $event)"
         ></field-control>
       </view>
 
@@ -148,6 +150,7 @@ export default {
       form: {},
       occurredAt: nowISO(),
       saving: false,
+      customCategories: []
     }
   },
   computed: {
@@ -157,18 +160,32 @@ export default {
     subtypes() { return this.typeDef.subtypes || null },
     visibleFields() {
       const t = this.typeDef
-      if (!t.subtypes) return t.fields
-      const subKey = t.subtypes[this.subtype] ? this.subtype : t.defaultSubtype
-      const sub = t.subtypes[subKey]
-      if (!sub) return t.fields
-      // 同一个字段在不同小分类下选项不同（观后感的标签 vs 读后感的标签）
-      return t.fields.filter(function (f) { return sub.fields.indexOf(f.key) >= 0 })
-        .map(function (f) {
-          if (f.optionsBySubtype && f.optionsBySubtype[subKey]) {
+      const self = this
+      let fields = t.fields
+      if (t.subtypes) {
+        const subKey = t.subtypes[this.subtype] ? this.subtype : t.defaultSubtype
+        const sub = t.subtypes[subKey]
+        if (sub) {
+          fields = t.fields.filter(function (f) { return sub.fields.indexOf(f.key) >= 0 })
+        }
+      }
+      return fields.map(function (f) {
+        // 购物的分类标签：内置选项 + 自定义选项（保存在 notebook.meta.categories）
+        if (self.typeKey === 'shopping' && f.key === 'category' && (self.customCategories || []).length) {
+          const custom = self.customCategories || []
+          return Object.assign({}, f, {
+            options: (f.options || []).concat(custom),
+            customOptions: custom
+          })
+        }
+        if (f.optionsBySubtype && t.subtypes) {
+          const subKey = t.subtypes[self.subtype] ? self.subtype : t.defaultSubtype
+          if (f.optionsBySubtype[subKey]) {
             return Object.assign({}, f, { options: f.optionsBySubtype[subKey] })
           }
-          return f
-        })
+        }
+        return f
+      })
     },
     showOccurred() {
       if (OCCURRED_TYPES.indexOf(this.typeKey) >= 0) return true
@@ -225,6 +242,7 @@ export default {
         }
         self.notebook = nb
         self.typeKey = nb.type
+        self.customCategories = (nb.meta && Array.isArray(nb.meta.categories)) ? nb.meta.categories.slice() : []
         if (self.recordId) {
           const rec = (res.state.records || []).filter(function (r) { return r.id === self.recordId })[0]
           if (rec) {
@@ -292,6 +310,26 @@ export default {
       if (!list || !list[idx]) return
       list[idx][subKey] = v
       this.form[fieldKey] = list.slice()
+    },
+    // 购物分类标签：自定义项保存在本子 meta，增删后立即落盘
+    onCustomOption(field, text) {
+      const value = String(text || '').trim()
+      if (!value) return
+      if (this.customCategories.indexOf(value) < 0) this.customCategories.push(value)
+      this.setValue(field.key, value)
+      this.persistCategories()
+    },
+    removeCustomOption(field, text) {
+      this.customCategories = this.customCategories.filter(function (v) { return v !== text })
+      if (this.form[field.key] === text) this.setValue(field.key, '')
+      this.persistCategories()
+    },
+    persistCategories() {
+      const nb = this.notebook
+      if (!nb) return
+      if (!nb.meta) nb.meta = {}
+      nb.meta.categories = this.customCategories.slice()
+      if (this.state) saveState(this.state)
     },
     addItem(fieldKey) {
       const item = newItem(this.typeKey, fieldKey)
