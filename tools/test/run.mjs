@@ -12,6 +12,7 @@ const routeMod = await import('../../app/common/route-layout.js')
 const searchMod = await import('../../app/common/search.js')
 const blocks = await import('../../app/common/blocks.js')
 const dateMod = await import('../../app/common/date.js')
+const masonryMod = await import('../../app/common/masonry.js')
 const stylesMod = await import('../../app/common/export/styles.js')
 const drawMod = await import('../../app/common/export/draw.js')
 const importMod = await import('../../app/common/import.js')
@@ -392,6 +393,21 @@ check('sort: 标记第二天的记录排最后', (function () {
 check('schema: 日记 occurredAt 使用 time', (function () {
   const d = new Date(schema.resolveOccurredAt('diary', { date: '2026-12-05', time: '14:30' }))
   return d.getHours() === 14 && d.getMinutes() === 30
+})())
+// ---------- 两列瀑布流 ----------
+check('masonry: 一短一长一短，第二张短卡补在第一列', (function () {
+  const list = [
+    { id: 'a', h: 100 },
+    { id: 'b', h: 400 },
+    { id: 'c', h: 120 }
+  ]
+  const cols = masonryMod.assignColumns(list, function (r) { return r.h })
+  return cols[0].map(function (r) { return r.id }).join(',') === 'a,c' &&
+    cols[1].map(function (r) { return r.id }).join(',') === 'b'
+})())
+check('masonry: 空列表返回两列空数组', (function () {
+  const cols = masonryMod.assignColumns([], function () { return 1 })
+  return cols.length === 2 && cols[0].length === 0 && cols[1].length === 0
 })())
 // ---------- 汇总 ----------
 const failed = results.filter((r) => !r.ok)

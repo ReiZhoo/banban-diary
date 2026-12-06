@@ -32,6 +32,7 @@
         >
           <text class="fc-box">{{ checkHas(o) ? '☑' : '☐' }}</text>
           <text>{{ o }}</text>
+          <text v-if="isCustomCheck(o)" class="fc-chip-x" @click.stop="removeCustomCheck(o)">✕</text>
         </view>
       </view>
       <view class="fc-check-add" v-if="field.allowCustom">
@@ -226,6 +227,14 @@ export default {
       if (list.indexOf(text) < 0) list.push(text)
       this.customDraft = ''
       this.emit(list)
+    },
+    isCustomCheck(name) {
+      return (this.field.options || []).indexOf(name) < 0
+    },
+    // 自定义标签：点 ✕ 从已选列表里移除，删除后不再出现
+    removeCustomCheck(name) {
+      const list = (Array.isArray(this.value) ? this.value : []).filter(function (v) { return v !== name })
+      this.emit(list)
     }
   }
 }
@@ -252,6 +261,7 @@ export default {
   padding: 8rpx 22rpx; margin: 0 12rpx 12rpx 0;
 }
 .fc-chip.on { background-color: var(--primary, #9A6B45); color: var(--bg, #FDF9F0); border-color: var(--primary, #9A6B45); }
+.fc-chip-x { margin-left: 8rpx; font-size: 20rpx; opacity: 0.85; }
 .fc-bool { display: flex; align-items: center; }
 .fc-toggle {
   position: relative; width: 92rpx; height: 50rpx; border-radius: 26rpx;

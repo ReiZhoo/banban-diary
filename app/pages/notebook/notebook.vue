@@ -168,8 +168,8 @@
           <text class="muted">这个本子还是空的，点右下角 ＋ 记一条</text>
         </view>
         <view class="masonry">
-          <view class="mcol" v-for="(col, ci) in thumbColumns" :key="'mc' + ci">
-            <view class="cell" v-for="r in col" :key="r.id" @click="onRecordTap(r)">
+          <view class="mcol" v-for="(col, ci) in thumbCols" :key="'mc' + ci">
+            <view class="cell" v-for="r in col" :key="r.id" :data-id="r.id" @click="onRecordTap(r)">
               <record-card :record="r" :notebook="notebook" mode="thumb"></record-card>
             </view>
           </view>
@@ -191,6 +191,7 @@ import { shiftMonth, todayStr } from '@/common/date.js'
 import { saveOrShareImage } from '@/common/share.js'
 import { walkStateByDate, toggleWalk, weightRangeOf, normalizeWeightRange, weightPointsOf, WALKED } from '@/common/pet.js'
 import { coverOfNotebook } from '@/common/covers.js'
+import { assignColumns } from '@/common/masonry.js'
 import { FAB_ICONS } from '@/common/fab-icons.js'
 import uiMixin from '@/common/ui-mixin.js'
 import { staticFileUrl } from '@/common/appearance.js'
@@ -224,7 +225,8 @@ export default {
       drinkTab: 'list',
       compareIds: [],
       rangeDraft: { min: '', max: '' },
-      longPressedAt: 0
+      longPressedAt: 0,
+      thumbCols: [[], []]
     }
   },
   computed: {
@@ -281,21 +283,6 @@ export default {
     todoList() {
       return sortTodos(this.records)
     },
-    thumbColumns() {
-      const cols = [[], []]
-      const heights = [0, 0]
-      const self = this
-      this.thumbList.forEach(function (r) {
-        const idx = heights[0] <= heights[1] ? 0 : 1
-        cols[idx].push(r)
-        const d = (r && r.data) || {}
-        let w = 220
-        if (self.type === 'shopping') w = 120 + ((d.items || []).length * 56)
-        else if (d.content && d.content.length) w = 160 + (d.content.length * 24)
-        heights[idx] += w
-      })
-      return cols
-    },
     thumbList() {
       return sortByOccurredDesc(this.records)
     },
@@ -337,7 +324,50 @@ export default {
     this.syncTheme()
     this.load()
   },
+  watch: {
+    thumbList: {
+      immediate: true,
+      handler() {
+        this.layoutThumbs()
+      }
+    }
+  },
   methods: {
+    // 两列瀑布流：先按估算高度分配，渲染后用真实高度再平衡一次，
+    // 这样「一短一长一短」时第二张短卡会补在第一列下面，而不是留一大片空。
+    layoutThumbs() {
+      const self = this
+      const list = this.thumbList
+      this.thumbCols = assignColumns(list, function (r) { return self.estimateThumbWeight(r) })
+      this.$nextTick(function () { self.measureThumbs() })
+    },
+    measureThumbs() {
+      const self = this
+      const list = this.thumbList
+      if (!list.length) return
+      const query = uni.createSelectorQuery().in(this)
+      query.selectAll('.masonry .cell').boundingClientRect(function (rects) {
+        if (!rects || !rects.length) return
+        const byId = {}
+        rects.forEach(function (rc) {
+          const id = rc.dataset && rc.dataset.id ? rc.dataset.id : rc.id
+          if (id) byId[id] = rc.height
+        })
+        self.thumbCols = assignColumns(list, function (r) {
+          return byId[r.id] || self.estimateThumbWeight(r)
+        })
+      }).exec()
+    },
+    estimateThumbWeight(r) {
+      const d = (r && r.data) || {}
+      if (this.type === 'shopping') {
+        let w = 150 + ((d.items || []).length * 70)
+        if (d.note && d.note.length) w += 40
+        return w
+      }
+      if (d.content && d.content.length) return 160 + (d.content.length * 24)
+      return 220
+    },
     load() {
       const self = this
       ensureReady().then(function (res) {
@@ -617,7 +647,7 @@ export default {
 .empty-face { font-size: 110rpx; color: var(--muted, #D2BC96); margin-bottom: 18rpx; }
 .masonry { display: flex; justify-content: space-between; align-items: flex-start; }
 .mcol { width: 48.5%; }
-.cell { width: 48.5%; margin-bottom: 20rpx; overflow: hidden; }
+.cell { width: 100%; margin-bottom: 20rpx; overflow: hidden; }
 .row-cell { margin-bottom: 6rpx; }
 .todo-box { margin-top: 16rpx; background-color: var(--card-soft, #FFFDF4); border: 3rpx solid var(--line-soft, #EFE2CA); border-radius: 24rpx; overflow: hidden; }
 .todo-tip { text-align: center; margin-top: 14rpx; }
