@@ -288,15 +288,13 @@ export default {
       this.thumbList.forEach(function (r) {
         const idx = heights[0] <= heights[1] ? 0 : 1
         cols[idx].push(r)
-        heights[idx] += self.thumbWeight(r)
+        const d = (r && r.data) || {}
+        let w = 220
+        if (self.type === 'shopping') w = 120 + ((d.items || []).length * 56)
+        else if (d.content && d.content.length) w = 160 + (d.content.length * 24)
+        heights[idx] += w
       })
       return cols
-    },
-    thumbWeight(r) {
-      const d = (r && r.data) || {}
-      if (this.type === 'shopping') return 120 + ((d.items || []).length * 56)
-      if (d.content && d.content.length) return 160 + (d.content.length * 24)
-      return 220
     },
     thumbList() {
       return sortByOccurredDesc(this.records)

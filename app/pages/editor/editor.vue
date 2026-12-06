@@ -268,7 +268,9 @@ export default {
       if (key === 'todo') f.done = false
     },
     suggestionsFor(field) {
-      if (!field || (field.suggest !== 'drinkNames' && field.suggest !== 'drinkShops')) return []
+      if (!field || !field.suggest) return []
+      if (field.suggest === 'shopNames') return this.shoppingShops
+      if (field.suggest !== 'drinkNames' && field.suggest !== 'drinkShops') return []
       const h = this.drinkHistory
       return field.suggest === 'drinkNames' ? h.names : h.shops
     },
@@ -291,7 +293,6 @@ export default {
       list[idx][subKey] = v
       this.form[fieldKey] = list.slice()
     },
-    addItem(fieldKey) {
       const item = newItem(this.typeKey, fieldKey)
       if (this.typeKey === 'travel') item.arrived_at = nowISO()
       this.form[fieldKey] = (this.form[fieldKey] || []).concat([item])
