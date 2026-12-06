@@ -84,7 +84,7 @@
           @click="toggleSelect(o)"
         >
           <text>{{ o }}</text>
-          <text v-if="isCustomOption(o)" class="fc-chip-x" @click.stop="removeOption(o)">✕</text>
+          <text v-if="field.allowCustom" class="fc-chip-x" @click.stop="removeOption(o)">✕</text>
         </view>
       </view>
       <view class="fc-check-add" v-if="field.allowCustom">

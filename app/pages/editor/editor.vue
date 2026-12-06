@@ -120,7 +120,7 @@
 <script>
 import { ensureReady, saveState } from '@/common/store.js'
 import {
-  getType, typeLabel, defaultData, validateRecord, resolveOccurredAt, newItem
+  getType, typeLabel, defaultData, validateRecord, resolveOccurredAt, newItem, CATEGORY_OPTIONS
 } from '@/common/schema.js'
 import { composeISO, nowISO, todayStr, fmtTime } from '@/common/date.js'
 import { newId, clone } from '@/common/util.js'
@@ -150,7 +150,8 @@ export default {
       form: {},
       occurredAt: nowISO(),
       saving: false,
-      customCategories: []
+      customCategories: [],
+      hiddenCategories: []
     }
   },
   computed: {
@@ -171,10 +172,11 @@ export default {
       }
       return fields.map(function (f) {
         // 购物的分类标签：内置选项 + 自定义选项（保存在 notebook.meta.categories）
-        if (self.typeKey === 'shopping' && f.key === 'category' && (self.customCategories || []).length) {
+        if (self.typeKey === 'shopping' && f.key === 'category') {
           const custom = self.customCategories || []
+          const hidden = self.hiddenCategories || []
           return Object.assign({}, f, {
-            options: (f.options || []).concat(custom),
+            options: (f.options || []).filter(function (o) { return hidden.indexOf(o) < 0 }).concat(custom),
             customOptions: custom
           })
         }
@@ -243,6 +245,7 @@ export default {
         self.notebook = nb
         self.typeKey = nb.type
         self.customCategories = (nb.meta && Array.isArray(nb.meta.categories)) ? nb.meta.categories.slice() : []
+        self.hiddenCategories = (nb.meta && Array.isArray(nb.meta.hiddenCategories)) ? nb.meta.hiddenCategories.slice() : []
         if (self.recordId) {
           const rec = (res.state.records || []).filter(function (r) { return r.id === self.recordId })[0]
           if (rec) {
@@ -320,7 +323,11 @@ export default {
       this.persistCategories()
     },
     removeCustomOption(field, text) {
-      this.customCategories = this.customCategories.filter(function (v) { return v !== text })
+      if (CATEGORY_OPTIONS.indexOf(text) >= 0) {
+        if (this.hiddenCategories.indexOf(text) < 0) this.hiddenCategories.push(text)
+      } else {
+        this.customCategories = this.customCategories.filter(function (v) { return v !== text })
+      }
       if (this.form[field.key] === text) this.setValue(field.key, '')
       this.persistCategories()
     },
@@ -329,6 +336,7 @@ export default {
       if (!nb) return
       if (!nb.meta) nb.meta = {}
       nb.meta.categories = this.customCategories.slice()
+      nb.meta.hiddenCategories = this.hiddenCategories.slice()
       if (this.state) saveState(this.state)
     },
     addItem(fieldKey) {
