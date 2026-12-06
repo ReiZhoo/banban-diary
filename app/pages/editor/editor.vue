@@ -293,6 +293,7 @@ export default {
       list[idx][subKey] = v
       this.form[fieldKey] = list.slice()
     },
+    addItem(fieldKey) {
       const item = newItem(this.typeKey, fieldKey)
       if (this.typeKey === 'travel') item.arrived_at = nowISO()
       this.form[fieldKey] = (this.form[fieldKey] || []).concat([item])
